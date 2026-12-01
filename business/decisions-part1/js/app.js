@@ -52,6 +52,14 @@
     s.student = s.student || { name: '', period: '' };
     s.parts = s.parts || {};
     DATA.parts.forEach(function (p) { if (!s.parts[p.id]) s.parts[p.id] = blankPart(p); });
+    // Saved progress from before a reflection was added (or its size changed) still gets every row.
+    DATA.parts.forEach(function (p) {
+      var ps = s.parts[p.id], want = p.reflection ? p.reflection.changeCount : 0;
+      if (!ps.reflection) ps.reflection = { change: [], factors: {} };
+      if (!ps.reflection.change) ps.reflection.change = [];
+      if (!ps.reflection.factors) ps.reflection.factors = {};
+      while (ps.reflection.change.length < want) ps.reflection.change.push({ n: '', why: '' });
+    });
     return s;
   }
   function save() {
