@@ -35,6 +35,10 @@ window.DECISIONS_DATA = {
       intro: "You have $6,000 in savings. Over 17 situations you will set up a household, borrow for a car, buy insurance, keep records, and invest.",
       startLabel: "Savings",
       startBalance: 6000,
+      reflection: {
+        changeCount: 2,
+        factors: [2, 3, 8, 12]
+      },
       situations: [
         {
           n: 1, type: "decision", topic: "Family Status",
