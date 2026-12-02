@@ -1,0 +1,79 @@
+/* ============================================================
+   U2 L13 practice: CSS Grid
+   Everything above the line at the bottom is already written:
+   the reset, a palette, the page, the link states, the Lesson 12
+   nav, and what each part LOOKS like. Where each part SITS is
+   today's job, and those rules go BELOW that line.
+   ============================================================ */
+
+* { box-sizing: border-box; }
+
+:root {
+  --dark:       #1b4332;   /* headings, the footer */
+  --light:      #e9f1ec;   /* tiles, the aside, hovered links */
+  --background: #ffffff;   /* the page */
+  --accent:     #c9552e;   /* hovered text, the numbers */
+  --text:       #222222;
+  --line:       #c5d1c9;
+}
+
+body {
+  margin: 0 auto;
+  padding: 0 1.5rem 3rem;
+  max-width: 64rem;
+  color: var(--text);
+  background-color: var(--background);
+  font-family: "Segoe UI", Arial, sans-serif;
+  line-height: 1.6;
+}
+
+h1, h2 { color: var(--dark); line-height: 1.2; }
+
+/* the four link states, in LVHA order, from Lesson 6 */
+a:link    { color: var(--dark); }
+a:visited { color: #5b4a7a; }
+a:hover   { color: var(--accent); }
+a:active  { color: var(--accent); }
+
+header {
+  padding: 1rem 0 0;
+  p { margin: 0; }
+  .logo { font-size: 1.5rem; font-weight: 700; }
+}
+
+/* Lesson 12, step 2: the nav is a flex row already */
+nav {
+  border-top: 2px solid var(--dark);
+  border-bottom: 2px solid var(--dark);
+  ul { display: flex; gap: .5rem; list-style-type: none; margin: 0; padding: 0; }
+  a  { display: block; padding: .5rem .75rem; text-decoration: none; font-weight: 600; }
+  a:hover { background-color: var(--light); }
+}
+
+.tile {
+  margin: 0; background-color: var(--light); border: 1px solid var(--line);
+  img { display: block; width: 100%; height: auto; }
+  figcaption { padding: .35rem .75rem; font-size: .9rem; }
+}
+
+.stat {
+  padding: .75rem 1rem; border: 1px solid var(--line); text-align: center;
+  strong { display: block; font-size: 2rem; color: var(--accent); }
+}
+
+aside {
+  padding: 1rem;
+  background-color: var(--light);
+  h2 { margin-top: 0; }
+}
+
+footer {
+  padding: 1rem; font-size: .9rem;
+  background-color: var(--dark); color: #ffffff;
+  p { margin: 0; }
+  a:link, a:visited { color: #ffffff; }
+}
+
+/* ============================================================
+   YOUR RULES GO BELOW THIS LINE
+   ============================================================ */

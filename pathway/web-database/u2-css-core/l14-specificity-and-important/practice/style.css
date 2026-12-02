@@ -1,0 +1,79 @@
+/* ============================================================
+   U2 L14 practice: gradients and transitions
+   Everything above the line at the bottom is already written:
+   the palette, the page, and what each part looks like, including
+   what the buttons, bars and tiles change to when you point at
+   them. Today's rules go BELOW that line.
+   ============================================================ */
+* { box-sizing: border-box; }
+
+:root {
+  --dark:   #1b4332;   /* the header, the footer, buttons, bars */
+  --bright: #52b788;   /* the lighter green */
+  --accent: #c9552e;   /* hovered buttons and bars */
+  --gold:   #f2c14e;
+  --light:  #e9f1ec;
+  --line:   #c5d1c9;
+  --text:   #222222;
+}
+
+body {
+  margin: 0 auto;
+  padding: 0 1.5rem 3rem;
+  max-width: 52rem;
+  color: var(--text);
+  background-color: #ffffff;
+  font-family: "Segoe UI", Arial, sans-serif;
+  line-height: 1.6;
+}
+
+h1, h2 { color: var(--dark); line-height: 1.2; }
+
+header {
+  padding: 2rem 1.5rem;
+  color: #ffffff; background-color: var(--dark);
+  p { margin: 0; }
+  .logo { font-size: 1.5rem; font-weight: 700; }
+}
+
+.swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+.swatch {
+  height: 7rem; padding: .5rem;
+  background-color: var(--dark); border: 1px solid var(--line);
+  span { padding: .1rem .5rem; background-color: #ffffff; font-size: .9rem; }
+}
+
+.button {
+  display: inline-block; padding: .6rem 1.25rem;
+  color: #ffffff; background-color: var(--dark);
+  text-decoration: none; font-weight: 600;
+  &:hover { background-color: var(--accent); }
+}
+
+/* the bar is a quarter of its track, and all of it when you point at the track */
+.track {
+  margin-bottom: .75rem;
+  background-color: var(--light); border: 1px solid var(--line);
+  .bar { width: 25%; height: 1.5rem; background-color: var(--dark); }
+  &:hover .bar { width: 100%; background-color: var(--accent); }
+}
+
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.tile {
+  margin: 0; opacity: .4;
+  background-color: var(--light); border: 1px solid var(--line);
+  img { display: block; width: 100%; height: auto; }
+  figcaption { padding: .35rem .75rem; font-size: .9rem; }
+  &:hover { opacity: 1; }
+}
+
+footer {
+  margin-top: 2rem; padding: 1rem 1.5rem; font-size: .9rem;
+  color: #ffffff; background-color: var(--dark);
+  p { margin: 0; }
+  a { color: #ffffff; }
+}
+
+/* ============================================================
+   YOUR RULES GO BELOW THIS LINE
+   ============================================================ */
