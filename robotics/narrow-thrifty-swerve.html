@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Narrow Thrifty Swerve Gear Train</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a drafting sheet. Animated plan view on the left, live numbers and stage tables on the right. */
+:root{
+  --bg:#eaeef0; --panel:#ffffff; --ink:#17232a; --muted:#55666f; --line:#c8d1d6;
+  --drive:#1a5ca8; --steer:#bd5417; --carrier:#5a6d64;
+  --display:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0e1519; --panel:#162027; --ink:#e5ecef; --muted:#98a9b2; --line:#2b3a43;
+    --drive:#6dacf0; --steer:#f2965d; --carrier:#93ab9f;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0e1519; --panel:#162027; --ink:#e5ecef; --muted:#98a9b2; --line:#2b3a43;
+  --drive:#6dacf0; --steer:#f2965d; --carrier:#93ab9f;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 48px}
+header h1{font-family:var(--display);font-weight:600;font-size:34px;line-height:1.1;margin:0 0 6px;text-wrap:balance;letter-spacing:.01em}
+header p{margin:0;color:var(--muted);max-width:68ch}
+h2{font-family:var(--display);font-weight:600;font-size:20px;margin:0 0 10px;letter-spacing:.02em}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;margin-top:22px;align-items:start}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px}
+figure{margin:0}
+svg#stage{display:block;width:100%;height:auto;max-width:100%}
+figcaption{color:var(--muted);font-size:13px;margin-top:8px;max-width:70ch}
+.controls{display:flex;flex-direction:column;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.row > .lab{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);min-width:118px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:4px;padding:6px 11px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--drive);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button:disabled:hover{border-color:var(--line)}
+input[type=range]{accent-color:var(--drive);width:180px;max-width:100%}
+.note{font-size:12.5px;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:4px;padding:10px 10px 8px;border-top-width:3px}
+.tile.d{border-top-color:var(--drive)} .tile.s{border-top-color:var(--steer)} .tile.c{border-top-color:var(--carrier)}
+.tile .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.tile .v{font-family:var(--mono);font-weight:500;font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile .u{font-size:12px;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.tw{overflow-x:auto}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:baseline}
+.sw.d{background:var(--drive)} .sw.s{background:var(--steer)} .sw.c{background:var(--carrier)}
+.total{margin:8px 0 0;font-size:14px}
+.total b{font-family:var(--mono);font-weight:500}
+.ratios button{width:100%;font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.ratios td{padding:5px 6px}
+.tag{font-family:var(--body);font-size:11px;color:var(--muted);display:block;text-align:right}
+button[aria-pressed="true"] + .tag{color:var(--ink)}
+ul.plain{margin:0;padding-left:18px}
+ul.plain li{margin:4px 0}
+/* SVG parts */
+.g-drive{fill:var(--drive);fill-opacity:.2;stroke:var(--drive);stroke-width:.45;fill-rule:evenodd;stroke-linejoin:round}
+.g-steer{fill:var(--steer);fill-opacity:.2;stroke:var(--steer);stroke-width:.45;fill-rule:evenodd;stroke-linejoin:round}
+.mark-d{fill:var(--drive)} .mark-s{fill:var(--steer)} .mark-c{fill:var(--carrier)}
+.carrier{fill:var(--carrier);fill-opacity:.1;stroke:var(--carrier);stroke-width:.4}
+.foot{fill:none;stroke:var(--carrier);stroke-width:.4;stroke-dasharray:1.6 1.4}
+.motor{fill:none;stroke:var(--muted);stroke-width:.35;stroke-dasharray:1.2 1.6}
+.lead{stroke:var(--muted);stroke-width:.3;fill:none}
+svg text{font-family:var(--body);fill:var(--ink)}
+.t-lab{font-size:4.1px;fill:var(--muted)}
+.t-n{font-size:4.2px;font-weight:600;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--panel);stroke-width:1.4px;stroke-linejoin:round}
+.t-num{font-family:var(--mono);font-size:4.6px;text-anchor:middle}
+.wheel{fill:var(--carrier);fill-opacity:.12;stroke:var(--ink);stroke-width:.6}
+.wheel-l{stroke:var(--ink);stroke-width:.5}
+.ground{stroke:var(--muted);stroke-width:.5}
+svg#side{display:block;width:100%;max-width:600px;height:auto;margin:0 auto}
+.tooth-d{stroke:var(--drive);stroke-width:.35;fill:none}
+.tooth-w{stroke:var(--ink);stroke-width:.4;fill:none;opacity:.55}
+.s-wheel{fill:var(--carrier);fill-opacity:.14;stroke:var(--ink);stroke-width:.5}
+.s-recess{fill:var(--panel);fill-opacity:.6;stroke:var(--carrier);stroke-width:.3;stroke-dasharray:1.4 1.2}
+.s-shaft{fill:var(--drive);fill-opacity:.35;stroke:var(--drive);stroke-width:.4}
+.axis{stroke:var(--muted);stroke-width:.3;stroke-dasharray:5 1.5 1 1.5;fill:none}
+.dim{stroke:var(--muted);stroke-width:.3;fill:none}
+.t-lab.e{text-anchor:end}
+@media (max-width:860px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  header h1{font-size:28px}
+}
+@media (max-width:430px){
+  .tiles{grid-template-columns:minmax(0,1fr)}
+  .row > .lab{min-width:100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Narrow Thrifty Swerve Gear Train</h1>
+    <p>TTB-1706N with a Kraken X60 on drive and a Kraken X44 on steer. Every gear below turns at its true relative speed, laid out to scale from the shaft bores in the plates.</p>
+  </header>
+
+  <div class="grid">
+    <div class="col">
+      <section class="panel">
+        <figure>
+          <svg id="stage" viewBox="0 0 236 134" role="img" aria-label="Animated plan view of the swerve module gear train. The steer motor turns the wheel carrier through a 10 tooth pinion, a 40 tooth gear, a 12 tooth pinion and a 72 tooth ring. The drive motor turns the wheel through a 12 tooth pinion, a 50 tooth idler, a 36 and 24 tooth centre gear, a 16 tooth gear on an offset shaft that orbits with the carrier, and a 15 to 45 tooth bevel pair.">
+            <circle class="motor" cx="154.97" cy="80.34" r="30"/>
+            <circle class="motor" cx="133.57" cy="31.5" r="22"/>
+            <g id="carrier">
+              <circle class="carrier" r="41.275"/>
+              <rect class="foot" x="-20" y="-50" width="40" height="100" rx="3"/>
+              <path class="mark-c" d="M0 -57 L-3.4 -51.2 L3.4 -51.2 Z"/>
+            </g>
+            <g id="ring"><path class="g-steer" id="p-ring"/><circle class="mark-s" cx="43.4" cy="0" r="1"/></g>
+            <g id="az"><path class="g-steer" id="p-az"/></g>
+            <g id="g36"><path class="g-drive" id="p-36"/><circle class="mark-d" cx="19.4" cy="0" r="1"/></g>
+            <g id="g50"><path class="g-drive" id="p-50"/><circle class="mark-d" cx="27.6" cy="0" r="1.1"/></g>
+            <g id="pinD"><path class="g-drive" id="p-pinD"/><circle class="mark-d" cx="5.3" cy="0" r=".9"/></g>
+            <g id="g24"><path class="g-drive" id="p-24"/></g>
+            <g id="planet"><path class="g-drive" id="p-planet"/><circle class="mark-d" cx="7.6" cy="0" r=".9"/></g>
+            <g id="g40"><path class="g-steer" id="p-40"/><circle class="mark-s" cx="21.4" cy="0" r="1.1"/></g>
+            <g id="pinE"><path class="g-steer" id="p-pinE"/><circle class="mark-s" cx="4.3" cy="0" r=".9"/></g>
+
+            <text class="t-n" x="60" y="73">24T / 36T</text>
+            <text class="t-n" x="101" y="36.93">40T + 12T</text>
+            <text class="t-n" x="114.44" y="77.32">50T</text>
+            <text class="t-n" id="lab-pinD" x="154.97" y="80.34">12T</text>
+            <text class="t-n" x="133.57" y="31.5">10T</text>
+            <text class="t-n" id="lab-planet" x="33" y="73">16T</text>
+
+            <path class="lead" d="M27 13.5 L30.5 37"/>
+            <text class="t-lab" x="6" y="11">72T ring, pinned to wheel carrier</text>
+            <path class="lead" d="M150 11.5 L146.5 15"/>
+            <text class="t-lab" x="150" y="9.5">Kraken X44, steer</text>
+            <path class="lead" d="M176 119 L173 105"/>
+            <text class="t-lab" x="150" y="124">Kraken X60, drive</text>
+            <text class="t-lab" x="6" y="130">Triangle marks wheel heading. Dashed outlines: motors and wheel footprint.</text>
+
+            <text class="t-lab" x="214" y="20" text-anchor="middle">Wheel, side view</text>
+            <g id="wheel" transform="translate(214 44)">
+              <circle class="wheel" r="16"/>
+              <path class="wheel-l" d="M-16 0 H16 M0 -16 V16"/>
+              <circle class="mark-d" cx="0" cy="-12.5" r="1.7"/>
+            </g>
+            <path class="ground" d="M192 60.6 H236"/>
+            <text class="t-num" id="lab-wheel" x="214" y="69">0.00 turns</text>
+            <text class="t-lab" x="214" y="76" text-anchor="middle">via 15T to 45T bevels</text>
+          </svg>
+          <figcaption>Seen facing the motor shaft ends, so a positive Kraken turns counterclockwise here, as it does with no inversion set. Blue is the drive path and orange is the steer path. Gears that overlap sit at different heights on the same shaft or on neighbouring shafts. The offset-shaft gear (16T or 18T) rides on the wheel carrier, so it orbits the centre gear whenever the module steers.</figcaption>
+        </figure>
+
+        <div class="controls">
+          <div class="row">
+            <span class="lab" id="l-mode">Show</span>
+            <div class="seg" role="group" aria-labelledby="l-mode">
+              <button id="m-drive" data-mode="drive" aria-pressed="false">Drive only</button>
+              <button id="m-held" data-mode="held" aria-pressed="false">Steer, drive motor held</button>
+              <button id="m-comp" data-mode="comp" aria-pressed="false">Steer, wheel held</button>
+              <button id="m-both" data-mode="both" aria-pressed="true">Drive and steer</button>
+            </div>
+          </div>
+          <div class="row">
+            <span class="lab" id="l-pin">Drive pinion</span>
+            <div class="seg" role="group" aria-labelledby="l-pin">
+              <button id="p-12" data-pin="12" aria-pressed="true">12T</button>
+              <button id="p-13" data-pin="13" aria-pressed="false">13T</button>
+              <button id="p-14" data-pin="14" aria-pressed="false">14T</button>
+            </div>
+            <span class="lab" id="l-bev" style="min-width:auto">Offset-shaft gear</span>
+            <div class="seg" role="group" aria-labelledby="l-bev">
+              <button id="b-16" data-bev="16" aria-pressed="true">16T</button>
+              <button id="b-18" data-bev="18" aria-pressed="false">18T</button>
+            </div>
+          </div>
+          <div class="row">
+            <span class="lab" id="l-dd">Drive motor</span>
+            <div class="seg" role="group" aria-labelledby="l-dd">
+              <button id="dd-pos" data-dird="1" aria-pressed="true">Positive</button>
+              <button id="dd-neg" data-dird="-1" aria-pressed="false">Negative</button>
+            </div>
+            <span class="lab" id="l-ds" style="min-width:auto">Steer motor</span>
+            <div class="seg" role="group" aria-labelledby="l-ds">
+              <button id="ds-pos" data-dirs="1" aria-pressed="true">Positive</button>
+              <button id="ds-neg" data-dirs="-1" aria-pressed="false">Negative</button>
+            </div>
+          </div>
+          <div class="row">
+            <label class="lab" for="speed">Speed</label>
+            <input type="range" id="speed" min="0.2" max="3" step="0.1" value="1">
+            <button id="play" aria-pressed="false">Pause</button>
+            <button id="reset">Reset turn counts</button>
+          </div>
+          <p class="note" id="modeNote"></p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Side view of the wheel drive</h2>
+        <figure>
+          <svg id="side" viewBox="0 0 200 172" role="img" aria-label="Animated side view looking along the rolling direction. The centre gear on the azimuth axis turns a gear on a vertical shaft offset 26.67 millimetres to one side. A 15 tooth bevel pinion at the bottom of that shaft turns a 45 tooth bevel gear on the wheel.">
+            <path class="axis" d="M80 6 V166"/>
+            <rect class="s-wheel" x="58.92" y="61.2" width="42.16" height="101.6" rx="2.5"/>
+            <rect class="s-recess" x="91.5" y="72" width="9.58" height="80"/>
+            <path class="tooth-w" id="sv-wheel"/>
+            <path class="ground" d="M30 162.8 H140"/>
+            <path class="dim" d="M52 112 H112"/>
+
+            <path class="g-drive" d="M92.8 83.6 H97.4 L99.5 90.5 V133.5 L97.4 140.4 H92.8 Z"/>
+            <path class="tooth-d" id="sv-b45"/>
+
+            <rect class="s-shaft" x="103.17" y="36" width="7" height="48"/>
+            <path class="g-drive" d="M97.07 83.6 H116.27 L113.87 90.5 H99.47 Z"/>
+            <path class="tooth-d" id="sv-b15"/>
+
+            <rect class="g-drive" x="95.24" y="40.1" width="22.86" height="9.9"/>
+            <path class="tooth-d" id="sv-planet"/>
+
+            <path class="g-drive" d="M64.76 40.1 H95.24 V50 H64.76 Z M67.3 23 H92.7 V40.1 H67.3 Z M57.14 13.9 H102.86 V23 H57.14 Z"/>
+            <path class="tooth-d" id="sv-24"/>
+            <path class="tooth-d" id="sv-36"/>
+
+            <path class="dim" d="M80 4 V9 M106.67 4 V9 M80 6.5 H106.67"/>
+            <text class="t-lab" x="110" y="8">26.67 mm offset</text>
+
+            <path class="lead" d="M50 18.5 H57"/>
+            <text class="t-lab e" x="48" y="20">36T centre gear</text>
+            <path class="lead" d="M50 45 H64.5"/>
+            <text class="t-lab e" x="48" y="46.5">24T, same part</text>
+            <path class="lead" d="M50 100 H58.6"/>
+            <text class="t-lab e" x="48" y="101.5">Wheel, 4 in</text>
+            <text class="t-lab e" x="48" y="113.5">Axle</text>
+            <text class="t-lab" x="82" y="170">Azimuth axis</text>
+
+            <path class="lead" d="M118.4 45 H127"/>
+            <text class="t-lab" x="129" y="46.5"><tspan id="sv-bevlab">16T</tspan> gear, offset shaft</text>
+            <path class="lead" d="M110.4 62 H127"/>
+            <text class="t-lab" x="129" y="63.5">Offset shaft, rides on</text>
+            <text class="t-lab" x="129" y="68.5">the wheel carrier</text>
+            <path class="lead" d="M115.4 87 H127"/>
+            <text class="t-lab" x="129" y="88.5">15T bevel pinion</text>
+            <path class="lead" d="M98.6 137 L127 137"/>
+            <text class="t-lab" x="129" y="138.5">45T bevel gear, set</text>
+            <text class="t-lab" x="129" y="143.5">into the wheel hub</text>
+            <text class="t-lab" x="129" y="161.5">Ground</text>
+          </svg>
+          <figcaption>Looking along the rolling direction, with the view turning with the wheel fork. Lines on each gear are teeth passing the front face. In the steer-only views the centre gear appears to spin here: that relative motion is the coupling. Gear sizes and the 26.67 mm offset are to scale. Heights and the wheel's sideways position are approximate.</figcaption>
+        </figure>
+      </section>
+
+      <section class="panel">
+        <h2>Drive ratio options</h2>
+        <p class="note" style="margin:0 0 8px">Motor turns per wheel turn. Pick a cell to load that combination into the animation.</p>
+        <div class="tw">
+          <table class="ratios" id="ratioTable">
+            <thead><tr><th>Drive pinion</th><th class="n">16T offset-shaft gear</th><th class="n">18T offset-shaft gear</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="panel">
+        <h2>Ratios for this setup</h2>
+        <div class="tiles">
+          <div class="tile d"><div class="k">Drive</div><div class="v" id="v-drive">6.00:1</div><div class="u">motor per wheel turn</div></div>
+          <div class="tile s"><div class="k">Steer</div><div class="v">24:1</div><div class="u">motor per azimuth turn</div></div>
+          <div class="tile c"><div class="k">Coupling</div><div class="v" id="v-couple">+3.000</div><div class="u">drive motor per azimuth turn</div></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Turns since reset</h2>
+        <div class="tw"><table>
+          <tbody>
+            <tr><td><span class="sw d"></span>Drive motor</td><td class="n" id="c-drive">0.00</td></tr>
+            <tr><td><span class="sw s"></span>Steer motor</td><td class="n" id="c-steer">0.00</td></tr>
+            <tr><td><span class="sw c"></span>Azimuth (wheel carrier)</td><td class="n" id="c-az">0.00</td></tr>
+            <tr><td><span class="sw d"></span>Wheel, relative to its fork</td><td class="n" id="c-wheel">0.00</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note" style="margin:8px 0 0">Positive wheel turns mean the direction a positive drive motor produces.</p>
+      </section>
+
+      <section class="panel">
+        <h2><span class="sw s"></span>Steer stages</h2>
+        <div class="tw"><table>
+          <thead><tr><th>Stage</th><th>Driving to driven</th><th class="n">Ratio</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>10T pinion on the X44 to 40T on shaft B</td><td class="n">4:1</td></tr>
+            <tr><td>2</td><td>12T azimuth pinion on shaft B to 72T ring</td><td class="n">6:1</td></tr>
+          </tbody>
+        </table></div>
+        <p class="total">Total <b>24:1</b></p>
+      </section>
+
+      <section class="panel">
+        <h2><span class="sw d"></span>Drive stages</h2>
+        <div class="tw"><table>
+          <thead><tr><th>Stage</th><th>Driving to driven</th><th class="n">Ratio</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><span id="s1-pin">12T</span> pinion on the X60 to 36T centre gear, through the 50T idler on shaft C</td><td class="n" id="s1-r">3.00:1</td></tr>
+            <tr><td>2</td><td>24T centre gear to <span id="s2-bev">16T</span> on the offset shaft</td><td class="n" id="s2-r">1:1.50</td></tr>
+            <tr><td>3</td><td>15T bevel to 45T bevel on the wheel</td><td class="n">3.00:1</td></tr>
+          </tbody>
+        </table></div>
+        <p class="total">Total <b id="s-total">6.00:1</b></p>
+      </section>
+
+      <section class="panel">
+        <h2>How far to trust this</h2>
+        <ul class="plain">
+          <li><strong>Measured from the STEP files:</strong> every spur tooth count shown for the 12T and 16T setup, the shaft spacings, and the 26.67 mm offset of the bevel shaft.</li>
+          <li><strong>Inferred from spacing:</strong> which gears mesh. The export has no assembly positions, so gear heights are not checked.</li>
+          <li><strong>From part names only:</strong> the 15T and 45T bevel counts.</li>
+          <li><strong>Calculated, not in the files:</strong> the 13T, 14T and 18T options. Check them against Thrifty's ratio table.</li>
+          <li><strong>Coupling sign:</strong> positive with no inversion in code and azimuth read from the X44. An absolute encoder used as the azimuth source could flip it.</li>
+          <li><strong>Left and right:</strong> the files do not show which face of the plates the motors sit on, so the plan view may be a mirror image of the real module. Rotation directions relative to the shafts are unaffected.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TAU = Math.PI * 2;
+  // Shaft centres in mm, from the plate bores (rotated to landscape).
+  var A = [60, 73], B = [101, 36.93], C = [114.44, 77.32], D = [154.97, 80.34], E = [133.57, 31.5];
+  var OFFSET = 26.67;
+
+  function gearPath(N, r, bore) {
+    var add = 1.15, ded = 1.45, p = TAU / N, d = "";
+    for (var k = 0; k < N; k++) {
+      var c = k * p;
+      var pts = [[c - 0.30 * p, r - ded], [c - 0.13 * p, r + add], [c + 0.13 * p, r + add], [c + 0.30 * p, r - ded]];
+      for (var i = 0; i < 4; i++) {
+        var a = pts[i][0], rr = pts[i][1];
+        d += (k === 0 && i === 0 ? "M" : "L") + (rr * Math.cos(a)).toFixed(3) + " " + (rr * Math.sin(a)).toFixed(3);
+      }
+    }
+    d += "Z";
+    if (bore) {
+      d += "M" + bore + " 0A" + bore + " " + bore + " 0 1 0 " + (-bore) + " 0A" + bore + " " + bore + " 0 1 0 " + bore + " 0Z";
+    }
+    return d;
+  }
+  function el(id) { return document.getElementById(id); }
+  function setPath(id, N, r, bore) { el(id).setAttribute("d", gearPath(N, r, bore)); }
+
+  // Angle of gear 2 so its teeth interleave with gear 1 along the line of centres at angle alpha.
+  function mesh(n1, th1, n2, alpha) {
+    return (n1 * (alpha - th1) + n2 * (alpha + Math.PI) - Math.PI) / n2;
+  }
+  function ang(p, q) { return Math.atan2(q[1] - p[1], q[0] - p[0]); }
+  function place(id, c, th) {
+    el(id).setAttribute("transform", "translate(" + c[0].toFixed(3) + " " + c[1].toFixed(3) + ") rotate(" + (th * 360 / TAU).toFixed(3) + ")");
+  }
+
+  var st = { pin: 12, bev: 16, mode: "both", playing: true, speed: 1, dirD: 1, dirS: 1,
+             phiD: 0, phiE: 0, tDrive: 0, tSteer: 0, tAz: 0, tWheel: 0, relS: 0, relP: 0, wh: 0 };
+
+  var aDC = ang(D, C), aCA = ang(C, A), aEB = ang(E, B), aBA = ang(B, A);
+  var ring0 = mesh(12, mesh(10, 0, 40, aEB), 72, aBA);
+  var PLANET0 = Math.PI; // start with the offset shaft on the far side from the motors
+
+  setPath("p-ring", 72, 45.72, 41.275);
+  setPath("p-az", 12, 8.89, 0);
+  setPath("p-36", 36, 22.86, 0);
+  setPath("p-24", 24, 15.24, 4.8);
+  setPath("p-50", 50, 31.75, 4.8);
+  setPath("p-40", 40, 25.4, 0);
+  setPath("p-pinE", 10, 7.62, 0);
+
+  function rebuild() {
+    setPath("p-pinD", st.pin, 8.89, 0);
+    setPath("p-planet", st.bev, 11.43, 0);
+    el("lab-pinD").textContent = st.pin + "T";
+    el("lab-planet").textContent = st.bev + "T";
+    el("sv-bevlab").textContent = st.bev + "T";
+  }
+
+  // Side view: teeth drawn as lines crossing the visible front face of each gear.
+  var SX = 80, SCX = 106.67, SAY = 112;
+  function vTeeth(cx, r, y1, y2, N, turns) {   // gear on a vertical axis, seen edge-on
+    var d = "", ph = turns * TAU;
+    for (var k = 0; k < N; k++) {
+      var a = ph + k * TAU / N;
+      if (Math.cos(a) > 0.08) { var x = (cx + r * Math.sin(a)).toFixed(2); d += "M" + x + " " + y1 + "V" + y2; }
+    }
+    return d;
+  }
+  function coneTeethV(cx, rA, yA, rB, yB, N, turns) {  // bevel pinion on the vertical shaft
+    var d = "", ph = turns * TAU;
+    for (var k = 0; k < N; k++) {
+      var a = ph + k * TAU / N;
+      if (Math.cos(a) > 0.08) { var s = Math.sin(a); d += "M" + (cx + rA * s).toFixed(2) + " " + yA + "L" + (cx + rB * s).toFixed(2) + " " + yB; }
+    }
+    return d;
+  }
+  function coneTeethH(xA, rA, xB, rB, N, turns) {  // bevel gear on the axle
+    var d = "", ph = turns * TAU;
+    for (var k = 0; k < N; k++) {
+      var a = ph + k * TAU / N;
+      if (Math.cos(a) > 0.08) { var s = Math.sin(a); d += "M" + xA + " " + (SAY - rA * s).toFixed(2) + "L" + xB + " " + (SAY - rB * s).toFixed(2); }
+    }
+    return d;
+  }
+  function hTeeth(x1, x2, r, N, turns) {  // wheel tread
+    var d = "", ph = turns * TAU;
+    for (var k = 0; k < N; k++) {
+      var a = ph + k * TAU / N;
+      if (Math.cos(a) > 0.08) { d += "M" + x1 + " " + (SAY - r * Math.sin(a)).toFixed(2) + "H" + x2; }
+    }
+    return d;
+  }
+  function drawSide() {
+    el("sv-36").setAttribute("d", vTeeth(SX, 22.86, 13.9, 23, 36, st.relS));
+    el("sv-24").setAttribute("d", vTeeth(SX, 15.24, 40.1, 50, 24, st.relS));
+    el("sv-planet").setAttribute("d", vTeeth(SCX, 11.43, 40.1, 50, st.bev, st.relP));
+    el("sv-b15").setAttribute("d", coneTeethV(SCX, 9.6, 83.6, 7.2, 90.5, 15, st.relP));
+    el("sv-b45").setAttribute("d", coneTeethH(97.4, 28.4, 99.5, 21.5, 45, st.wh));
+    el("sv-wheel").setAttribute("d", hTeeth(58.92, 91.5, 50.8, 18, st.wh));
+  }
+
+  function driveRatio(pin, bev) { return (36 / pin) * (bev / 24) * 3; }
+
+  function rates() {
+    // visual motor speeds in turns per second
+    var d = 0.5 * st.speed * st.dirD, s = 1.5 * st.speed * st.dirS, wd = 0, ws = 0;
+    if (st.mode === "drive") { wd = d; }
+    else if (st.mode === "held") { ws = s; }
+    else if (st.mode === "comp") { ws = s; wd = (36 / st.pin) * (ws / 24); }
+    else { wd = d; ws = s; }
+    return [wd, ws];
+  }
+
+  function draw() {
+    // Kraken convention: positive is counterclockwise when facing the shaft. SVG angles run clockwise, so negate.
+    var thD = -st.phiD, thE = -st.phiE;
+    var th50 = mesh(st.pin, thD, 50, aDC);
+    var thS = mesh(50, th50, 36, aCA);
+    var th40 = mesh(10, thE, 40, aEB);
+    var thR = mesh(12, th40, 72, aBA);
+    var carrier = thR - ring0;
+    var aP = PLANET0 + carrier;
+    var P = [A[0] + OFFSET * Math.cos(aP), A[1] + OFFSET * Math.sin(aP)];
+    var thP = mesh(24, thS, st.bev, aP);
+
+    place("pinD", D, thD); place("g50", C, th50); place("g36", A, thS); place("g24", A, thS);
+    place("pinE", E, thE); place("g40", B, th40); place("az", B, th40); place("ring", A, thR);
+    place("carrier", A, carrier); place("planet", P, thP);
+    el("lab-planet").setAttribute("x", P[0].toFixed(2));
+    el("lab-planet").setAttribute("y", P[1].toFixed(2));
+    el("wheel").setAttribute("transform", "translate(214 44) rotate(" + (st.wh * 360).toFixed(2) + ")");
+    drawSide();
+    el("lab-wheel").textContent = fmt(st.tWheel) + " turns";
+    el("c-drive").textContent = fmt(st.tDrive);
+    el("c-steer").textContent = fmt(st.tSteer);
+    el("c-az").textContent = fmt(st.tAz);
+    el("c-wheel").textContent = fmt(st.tWheel);
+  }
+  function fmt(x) { var v = Math.abs(x) < 0.005 ? 0 : x; return (v > 0 ? "+" : "") + v.toFixed(2); }
+
+  function step(dt) {
+    var r = rates(), wd = r[0], ws = r[1];
+    var wc = ws / 24, wS = wd * st.pin / 36;
+    var ww = (24 / st.bev) * (wS - wc) / 3;
+    st.phiD += TAU * wd * dt; st.phiE += TAU * ws * dt;
+    st.tDrive += wd * dt; st.tSteer += ws * dt; st.tAz += wc * dt; st.tWheel += ww * dt;
+    st.relS += (wS - wc) * dt; st.relP += -(24 / st.bev) * (wS - wc) * dt; st.wh += ww * dt;
+  }
+
+  var notes = {
+    drive: "Drive only. The steer motor is still, so the 16T or 18T gear spins in place and the wheel turns once for each drive-ratio count of motor turns.",
+    held: "Steer with the drive motor held still. The offset gear walks around the stationary centre gear, so the wheel rolls as the module steers: negative for positive steer, positive for negative steer.",
+    comp: "Steer with the wheel held still. The drive motor has to follow the azimuth in the same direction, turning by the coupling ratio for every azimuth turn.",
+    both: "Drive and steer together. Wheel speed is the drive motor's contribution minus the steering coupling."
+  };
+
+  function refresh() {
+    var dr = driveRatio(st.pin, st.bev);
+    el("v-drive").textContent = dr.toFixed(2) + ":1";
+    el("v-couple").textContent = "+" + (36 / st.pin).toFixed(3);
+    el("s1-pin").textContent = st.pin + "T";
+    el("s1-r").textContent = (36 / st.pin).toFixed(2) + ":1";
+    el("s2-bev").textContent = st.bev + "T";
+    el("s2-r").textContent = "1:" + (24 / st.bev).toFixed(2);
+    el("s-total").textContent = dr.toFixed(2) + ":1";
+    var note = notes[st.mode];
+    if (st.mode === "held") note += " That is " + (3 / dr * (36 / st.pin) / 3).toFixed(3) + " wheel turns per azimuth turn with this setup.";
+    if (st.mode === "comp") note += " Here that is " + (36 / st.pin).toFixed(3) + ".";
+    el("modeNote").textContent = note;
+    var bs = document.querySelectorAll("button[data-mode],button[data-pin],button[data-bev],button[data-combo],button[data-dird],button[data-dirs]");
+    for (var i = 0; i < bs.length; i++) {
+      var b = bs[i], on = false;
+      if (b.dataset.mode) on = b.dataset.mode === st.mode;
+      else if (b.dataset.combo) on = b.dataset.combo === st.pin + "-" + st.bev;
+      else if (b.dataset.pin) on = +b.dataset.pin === st.pin;
+      else if (b.dataset.bev) on = +b.dataset.bev === st.bev;
+      else if (b.dataset.dird) { on = +b.dataset.dird === st.dirD; b.disabled = st.mode === "held" || st.mode === "comp"; }
+      else if (b.dataset.dirs) { on = +b.dataset.dirs === st.dirS; b.disabled = st.mode === "drive"; }
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    el("play").textContent = st.playing ? "Pause" : "Play";
+    rebuild(); draw();
+  }
+
+  // ratio table
+  var tb = document.querySelector("#ratioTable tbody"), pins = [12, 13, 14], bevs = [16, 18], html = "";
+  for (var i = 0; i < pins.length; i++) {
+    html += "<tr><td>" + pins[i] + "T</td>";
+    for (var j = 0; j < bevs.length; j++) {
+      var measured = pins[i] === 12 && bevs[j] === 16;
+      html += '<td><button id="r-' + pins[i] + "-" + bevs[j] + '" data-combo="' + pins[i] + "-" + bevs[j] + '" aria-pressed="false">' +
+        driveRatio(pins[i], bevs[j]).toFixed(2) + ':1</button><span class="tag">' + (measured ? "measured from CAD" : "calculated") + "</span></td>";
+    }
+    html += "</tr>";
+  }
+  tb.innerHTML = html;
+
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest("button"); if (!b) return;
+    if (b.dataset.mode) st.mode = b.dataset.mode;
+    else if (b.dataset.combo) { var c = b.dataset.combo.split("-"); st.pin = +c[0]; st.bev = +c[1]; }
+    else if (b.dataset.pin) st.pin = +b.dataset.pin;
+    else if (b.dataset.bev) st.bev = +b.dataset.bev;
+    else if (b.dataset.dird) st.dirD = +b.dataset.dird;
+    else if (b.dataset.dirs) st.dirS = +b.dataset.dirs;
+    else if (b.id === "play") st.playing = !st.playing;
+    else if (b.id === "reset") { st.tDrive = st.tSteer = st.tAz = st.tWheel = 0; }
+    else return;
+    refresh();
+  });
+  el("speed").addEventListener("input", function (e) { st.speed = +e.target.value; });
+
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) st.playing = false;
+
+  var last = null;
+  function frame(t) {
+    if (last !== null && st.playing) { step(Math.min(0.05, (t - last) / 1000)); draw(); }
+    last = t; requestAnimationFrame(frame);
+  }
+  refresh();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
