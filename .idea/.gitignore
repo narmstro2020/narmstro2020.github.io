@@ -10,3 +10,5 @@
 # Datasource local storage ignored files
 /dataSources/
 /dataSources.local.xml
+# Claude Code editor tab state
+/claudeCodeEditorTabs.xml
