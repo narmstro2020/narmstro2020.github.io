@@ -156,7 +156,7 @@
         '<form class="who" data-form="who" novalidate>' +
           '<div class="field"><label for="f-name">Your name</label>' +
             '<input id="f-name" data-field="name" autocomplete="name" value="' + esc(state.student.name) + '"' + (ui.nameError ? ' aria-invalid="true" aria-describedby="name-err"' : '') + '>' +
-            (ui.nameError ? '<p class="err" id="name-err">Type your name before you start. It prints on your score sheet.</p>' : '') +
+            (ui.nameError ? '<p class="err" id="name-err">Type your name before you start. It goes on your score sheet.</p>' : '') +
           '</div>' +
           '<div class="field field-small"><label for="f-period">Class period</label>' +
             '<input id="f-period" data-field="period" value="' + esc(state.student.period) + '"></div>' +
@@ -420,7 +420,7 @@
           '<p class="final-amt amt ' + tone(finalBal) + '">' + money(finalBal) + '</p>' +
           '<p class="final-note">You started with ' + money(part.startBalance) + ' and ended ' +
           (change === 0 ? 'exactly where you began.' : '<span class="amt ' + tone(change) + '">' + money(Math.abs(change)) + '</span> ' + (change > 0 ? 'ahead.' : 'behind.')) + '</p>' +
-          '<div class="actions no-print"><button class="btn" data-action="print">Print or save as PDF</button>' +
+          '<div class="actions no-print"><button class="btn" data-action="pdf">Download PDF</button>' +
           (other ? '<button class="btn btn-quiet" data-action="open" data-part="' + other.id + '">Go to ' + esc(other.title) + '</button>' : '') + '</div>' +
         '</header>' +
         chartHTML(part, rows) +
@@ -428,10 +428,60 @@
         whysHTML(part, ps) +
         '<div class="no-print">' + whatIfHTML(part, ps, finalBal) + '</div>' +
         reflectionHTML(part, ps) +
-        '<div class="actions no-print end-actions"><button class="btn" data-action="print">Print or save as PDF</button>' + reset + '</div>' +
+        '<div class="actions no-print end-actions"><button class="btn" data-action="pdf">Download PDF</button>' + reset + '</div>' +
       '</div>';
     var rc = document.getElementById('reflect-count');
     if (rc) rc.textContent = reflectionCount(part, ps);
+  }
+
+  /* ---------- the turn-in PDF ---------- */
+  // Everything the PDF shows, as plain values. pdf.js draws it.
+  function pdfModel() {
+    var part = getPart(ui.partId), ps = state.parts[part.id];
+    var rows = ledger(part, ps.choices, ps.draws, part.situations.length);
+    var decisions = part.situations.filter(function (s) { return s.type === 'decision'; });
+    function label(sit) { return sit ? sit.n + '. ' + sit.topic : ''; }
+    return {
+      title: DATA.settings.title, course: DATA.settings.course, partTitle: part.title,
+      name: state.student.name, period: state.student.period,
+      when: ps.finishedAt ? new Date(ps.finishedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '',
+      attempts: ps.attempts,
+      startLabel: part.startLabel, startBalance: part.startBalance,
+      finalBalance: rows[rows.length - 1].balance,
+      rows: rows.map(function (row) {
+        var sit = row.sit;
+        return {
+          n: sit.n, type: TYPE_LABEL[sit.type], topic: sit.topic,
+          mark: sit.type === 'decision' ? ps.choices[sit.n] : sit.type === 'random' ? 'rolled ' + ps.draws[sit.n] : '',
+          amount: row.amount, balance: row.balance
+        };
+      }),
+      reasons: decisions.map(function (sit) {
+        var c = choiceOf(sit, ps.choices[sit.n]);
+        return { decision: label(sit), choice: c.key + ': ' + c.label, why: ps.whys[sit.n] };
+      }),
+      reflection: !part.reflection ? null : {
+        change: ps.reflection.change.map(function (r) {
+          return { decision: r.n ? label(getSit(part, Number(r.n))) : '', why: r.why };
+        }),
+        factors: part.reflection.factors.map(function (n) {
+          return { decision: label(getSit(part, n)), text: ps.reflection.factors[n] || '' };
+        })
+      }
+    };
+  }
+
+  function downloadPDF(button) {
+    var label = button.textContent;
+    button.disabled = true;
+    button.textContent = 'Making your PDF…';
+    function restore() { button.disabled = false; button.textContent = label; }
+    window.DecisionsPDF.download(pdfModel()).then(restore, function () {
+      // The PDF files could not load (offline, for example). Fall back to the print dialog,
+      // which can also save a PDF.
+      restore();
+      window.print();
+    });
   }
 
   /* ---------- actions ---------- */
@@ -514,7 +564,7 @@
     else if (a === 'reveal') resolve();
     else if (a === 'draw') doDraw();
     else if (a === 'next') next();
-    else if (a === 'print') window.print();
+    else if (a === 'pdf') downloadPDF(el);
     else if (a === 'reset-ask') { ui.confirmReset = ui.partId; renderSummary(); }
     else if (a === 'reset-no') { ui.confirmReset = null; renderSummary(); }
     else if (a === 'reset-yes') {
