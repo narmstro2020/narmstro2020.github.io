@@ -14,7 +14,7 @@
     - "random"      : six outcomes, one for each face of the die the student rolls.
                       Optional "adjust" adds an extra amount based on an earlier decision.
 
-  All amounts below are invented for this site. Replace them with your own if you like.
+  The amounts below come from the teacher copy of the activity. The wording is this site's own.
 */
 window.DECISIONS_DATA = {
   settings: {
@@ -45,62 +45,62 @@ window.DECISIONS_DATA = {
           prompt: "Graduation is behind you. What you do this first year sets up many of the options you will have later. The amount is what you earn this year.",
           think: "Which choice pays the most now? Which one could pay the most five years from now?",
           choices: [
-            { key: "A", label: "Keep going to school and work part-time", detail: "Part-time paycheck this year", amount: 9000 },
-            { key: "B", label: "Take a full-time job at a local business", detail: "Full-time paycheck this year", amount: 24000 },
-            { key: "C", label: "Start your own business", detail: "First-year earnings after startup costs", amount: 14000 }
+            { key: "A", label: "Keep going to school and work part-time", detail: "Part-time paycheck this year", amount: 7000 },
+            { key: "B", label: "Take a full-time job at a local business", detail: "Full-time paycheck this year", amount: 16500 },
+            { key: "C", label: "Start your own business", detail: "First-year earnings after startup costs", amount: 11700 }
           ]
         },
         {
           n: 2, type: "decision", topic: "Rent or Buy",
-          prompt: "You need a place to live. Renting costs less up front. Buying costs more up front but you own something at the end.",
+          prompt: "You need a place to live. Renting costs the least up front. Buying costs more up front but you own something at the end.",
           think: "What do you pay today? Who pays when something breaks? What do you have to show for it in a few years?",
           choices: [
-            { key: "A", label: "Rent an apartment", detail: "Security deposit plus first month's rent", amount: -2400 },
-            { key: "B", label: "Buy a house that has had earlier owners", detail: "Down payment", amount: -8000 },
-            { key: "C", label: "Buy a brand-new condominium", detail: "Down payment", amount: -10000 }
+            { key: "A", label: "Rent an apartment", detail: "Security deposit plus first month's rent", amount: -750 },
+            { key: "B", label: "Buy a house that has had earlier owners", detail: "Down payment", amount: -4800 },
+            { key: "C", label: "Buy a brand-new condominium", detail: "Down payment", amount: -2600 }
           ]
         },
         {
           n: 3, type: "random", topic: "Supply and Demand in Action",
-          prompt: "When something is scarce or suddenly popular, its price goes up. Roll the die to see which price change hits your budget.",
+          prompt: "Taxes, weather, technology, and wages all shift supply and demand, and prices move with them. Roll the die to see what the change costs you.",
           draws: [
-            { amount: -60, text: "A late freeze wipes out much of the orange crop. Juice and fruit cost more all season." },
-            { amount: -250, text: "A new phone launches with very few in stock. You pay well over the normal price to get one." },
-            { amount: -120, text: "Gasoline supplies run tight before a holiday weekend and pump prices jump." },
-            { amount: -180, text: "A concert sells out in minutes. You buy your ticket from a reseller." },
-            { amount: -300, text: "A lumber shortage raises the price of the furniture you ordered." },
-            { amount: -90, text: "Everyone wants the same pair of shoes. Stores stop discounting them." }
+            { amount: -80, text: "Taxes go down, people have more to spend, and demand pushes prices up." },
+            { amount: -50, text: "Taxes go up and demand drops. Prices ease, but your tax bill is bigger." },
+            { amount: -120, text: "Bad weather cuts the supply of things you buy and they cost more." },
+            { amount: -100, text: "New technology raises supply, and you spend to keep up with it." },
+            { amount: -90, text: "Heavy government spending adds to demand and prices climb." },
+            { amount: -60, text: "Wages rise, people buy more, and prices follow." }
           ]
         },
         {
           n: 4, type: "decision", topic: "Selecting a Computer",
-          prompt: "Work and home both require a computer. Pick how you will get access to one. You will be charged the cost for the year.",
+          prompt: "Work and home both require a computer. Pick how you will get access to one. The amount is the monthly charge.",
           think: "Lowest monthly cost is not the same as lowest total cost. Who fixes it? What happens if you need more time on it?",
           choices: [
-            { key: "A", label: "Buy a computer on a payment plan", detail: "Monthly payments until it is paid off, then it is yours", amount: -1080 },
-            { key: "B", label: "Rent a computer", detail: "A monthly rental charge for as long as you keep it", amount: -720 },
-            { key: "C", label: "Pay a computing service for time as you need it", detail: "A monthly charge for a set number of hours", amount: -420 }
+            { key: "A", label: "Buy a computer on a payment plan", detail: "A monthly payment until it is paid off, then it is yours", amount: -150 },
+            { key: "B", label: "Rent a computer", detail: "A monthly rental charge for as long as you keep it", amount: -200 },
+            { key: "C", label: "Pay a computing service for time as you need it", detail: "A monthly charge for time on someone else's computer", amount: -125 }
           ]
         },
         {
           n: 5, type: "consequence", topic: "A Previous Decision", basedOn: [1],
-          prompt: "A year has passed since you chose what to do after high school.",
+          prompt: "Your choice after high school in Situation 1 now shows up as a raise.",
           outcomes: {
-            A: { amount: 18000, text: "You finish a credential and move into a full-time job that pays more than you could have earned without it." },
-            B: { amount: 2000, text: "Your employer gives you a modest raise for a solid first year." },
-            C: { amount: 6000, text: "Your business picks up repeat customers and second-year sales grow." }
+            A: { amount: 2000, text: "Your added education earns you a raise." },
+            B: { amount: 1400, text: "You earn a promotion and a cost-of-living raise." },
+            C: { amount: 1600, text: "Your company's profits grow and so does your pay." }
           }
         },
         {
           n: 6, type: "random", topic: "Moving Expenses",
-          prompt: "Moving day. How much it costs depends on how much stuff you have and how much help you get. Roll the die.",
+          prompt: "Your new home needs utility deposits, kitchen supplies, and linens. Roll the die to see what it all costs.",
           draws: [
-            { amount: -80, text: "Friends with a pickup truck help. You buy the pizza." },
-            { amount: -220, text: "You rent a small truck for the day and buy boxes." },
-            { amount: -450, text: "Truck rental, boxes, and a month in a storage unit because the dates did not line up." },
-            { amount: -700, text: "You hire movers for the heavy furniture and handle the rest yourself." },
-            { amount: -1100, text: "Full-service movers pack, load, and unload everything." },
-            { amount: -380, text: "Truck rental plus a utility deposit at the new address." }
+            { amount: -80, text: "Utility deposits and a few kitchen basics." },
+            { amount: -50, text: "You already had most of what you needed." },
+            { amount: -120, text: "Deposits, a full set of kitchen supplies, and linens for every room." },
+            { amount: -100, text: "Deposits plus new pots, pans, and towels." },
+            { amount: -90, text: "Kitchen supplies and bedding." },
+            { amount: -60, text: "A utility deposit and some linens." }
           ]
         },
         {
@@ -108,8 +108,8 @@ window.DECISIONS_DATA = {
           prompt: "Your city is short on money for community services and puts a tax question on the ballot. The amount is what the vote costs you in taxes this year.",
           think: "Paying less tax feels good today. Which services do you use, and what would it cost to replace them yourself?",
           choices: [
-            { key: "A", label: "Vote for the full tax increase", detail: "Keeps every current public service running", amount: -900 },
-            { key: "B", label: "Vote for a smaller tax increase", detail: "Protects roads and schools; other services may be cut", amount: -500 },
+            { key: "A", label: "Vote for the full tax increase", detail: "Keeps every current public service running", amount: -200 },
+            { key: "B", label: "Vote for a smaller tax increase", detail: "Protects roads and schools; other services may be cut", amount: -120 },
             { key: "C", label: "Vote against any tax increase", detail: "No new tax; many services may be reduced", amount: 0 }
           ]
         },
@@ -117,12 +117,12 @@ window.DECISIONS_DATA = {
           n: 8, type: "random", topic: "Interest Rates",
           prompt: "Interest rates move up and down. That helps savers and hurts borrowers, or the other way around. Roll the die.",
           draws: [
-            { amount: 180, text: "Savings rates rise and your account earns more than you expected." },
-            { amount: -240, text: "Your credit card raises its rate and your balance costs more to carry." },
-            { amount: 320, text: "Rates drop and you refinance a loan at a lower rate." },
-            { amount: -400, text: "A variable-rate loan resets higher." },
-            { amount: 90, text: "A promotional savings rate pays you a little extra for a few months." },
-            { amount: -150, text: "Rates climb just before you need to borrow." }
+            { amount: 50, text: "The money supply grows and interest rates fall. Your borrowing costs less." },
+            { amount: -40, text: "The money supply shrinks and interest rates rise. Your borrowing costs more." },
+            { amount: -70, text: "More people want loans and interest rates rise." },
+            { amount: 80, text: "Fewer people want loans and interest rates fall." },
+            { amount: -60, text: "Higher wages and spending push interest rates up." },
+            { amount: 70, text: "The government borrows less and interest rates fall." }
           ]
         },
         {
@@ -130,8 +130,8 @@ window.DECISIONS_DATA = {
           prompt: "You can go back for more training, or keep working as you are. The amount is tuition, books, and fees.",
           think: "Training costs money now. What does each option do to your pay later?",
           choices: [
-            { key: "A", label: "Get advanced training in the career you already have", detail: "Tuition and fees", amount: -2500 },
-            { key: "B", label: "Train for a different career with strong job growth", detail: "Tuition and fees; you start over in a new field", amount: -3500 },
+            { key: "A", label: "Get advanced training in the career you already have", detail: "Tuition and fees", amount: -400 },
+            { key: "B", label: "Train for a different career with strong job growth", detail: "Tuition and fees; you start over in a new field", amount: -900 },
             { key: "C", label: "No more training for now", detail: "No cost", amount: 0 }
           ]
         },
@@ -139,21 +139,21 @@ window.DECISIONS_DATA = {
           n: 10, type: "consequence", topic: "Computer Costs", basedOn: [4],
           prompt: "Time to see how your computer choice from Situation 4 is working out.",
           outcomes: {
-            A: { amount: 300, text: "The payment plan ends and the computer is yours. It still has resale value." },
-            B: { amount: -240, text: "The rental company raises its monthly rate when your agreement renews." },
-            C: { amount: -450, text: "You needed far more hours than your plan covered and paid overage charges." }
+            A: { amount: -60, text: "You need additional software for the computer you bought." },
+            B: { amount: -40, text: "The rental company adds to its monthly fee." },
+            C: { amount: 20, text: "You need less computer time than you planned and get some money back." }
           }
         },
         {
           n: 11, type: "random", topic: "Salary Increase",
-          prompt: "Review time at work. Raises depend on the company's year as much as on yours. Roll the die.",
+          prompt: "Your time and effort on the job earn you a pay increase. Roll the die to see how much.",
           draws: [
-            { amount: 600, text: "A small cost-of-living raise." },
-            { amount: 900, text: "A standard annual raise." },
-            { amount: 1200, text: "A good review earns a raise a little above average." },
-            { amount: 1600, text: "You take on extra duties and your pay goes up to match." },
-            { amount: 2000, text: "The company has a strong year and shares it." },
-            { amount: 2800, text: "A promotion comes with a real jump in pay." }
+            { amount: 80, text: "A solid raise." },
+            { amount: 50, text: "A modest raise." },
+            { amount: 160, text: "The biggest raise on offer." },
+            { amount: 100, text: "A good raise." },
+            { amount: 30, text: "A small raise." },
+            { amount: 120, text: "A strong raise." }
           ]
         },
         {
@@ -161,30 +161,30 @@ window.DECISIONS_DATA = {
           prompt: "You are buying a television for your new place. The amount is the price at the register.",
           think: "What does the price tag leave out? Think about warranty, repairs, and how long it will last.",
           choices: [
-            { key: "A", label: "A national brand everyone has heard of", detail: "Highest price, longest warranty", amount: -700 },
-            { key: "B", label: "The store's own brand", detail: "Middle price, shorter warranty", amount: -480 },
+            { key: "A", label: "A national brand everyone has heard of", detail: "Highest price, longest warranty", amount: -600 },
+            { key: "B", label: "The store's own brand", detail: "Middle price, shorter warranty", amount: -450 },
             { key: "C", label: "A brand you have never heard of", detail: "Lowest price, very limited warranty", amount: -300 }
           ]
         },
         {
           n: 13, type: "random", topic: "Computer Time Savings",
-          prompt: "Using a computer for bills, records, and work saves you hours. Roll the die to see what that time was worth.",
+          prompt: "Your computer is saving you money. Roll the die to see how much.",
           draws: [
-            { amount: 150, text: "You save a few hours a month on paperwork." },
-            { amount: 250, text: "Online bill pay ends your late fees." },
-            { amount: 350, text: "You do your own taxes instead of paying a preparer." },
-            { amount: 450, text: "You pick up paid side work you can do from home." },
-            { amount: 600, text: "A spreadsheet shows you where money was leaking and you plug it." },
-            { amount: 800, text: "Faster work on the computer frees up time for extra paid hours." }
+            { amount: 70, text: "A fair amount saved." },
+            { amount: 40, text: "A little saved." },
+            { amount: 90, text: "A good amount saved." },
+            { amount: 50, text: "Some savings." },
+            { amount: 120, text: "Large savings." },
+            { amount: 150, text: "The largest savings." }
           ]
         },
         {
           n: 14, type: "consequence", topic: "Home Repair", basedOn: [2],
-          prompt: "Something breaks where you live. Who pays depends on your choice in Situation 2.",
+          prompt: "The driveway where you live needs repair. Who pays depends on your choice in Situation 2.",
           outcomes: {
-            A: { amount: 0, text: "The water heater fails. Your landlord replaces it at no cost to you." },
-            B: { amount: -2800, text: "The furnace in your older house gives out and part of the roof needs patching. You own it, so you pay." },
-            C: { amount: -400, text: "The builder's warranty covers the repair. You still owe a condo association assessment." }
+            A: { amount: 0, text: "Your landlord makes the repair. No cost to you." },
+            B: { amount: -200, text: "It is your house, so you pay for the repair work." },
+            C: { amount: 0, text: "The condo association makes the repair. No cost to you." }
           }
         },
         {
@@ -192,18 +192,18 @@ window.DECISIONS_DATA = {
           prompt: "Your company wants to grow sales and you get to make the call. The amount is your share of the cost: travel, training, and time.",
           think: "More markets can mean more sales and more risk. What could go wrong in each plan?",
           choices: [
-            { key: "A", label: "Grow sales in other countries", detail: "Keep business at home at its current level", amount: -1500 },
-            { key: "B", label: "Grow sales at home only", detail: "No business in other countries", amount: -800 },
-            { key: "C", label: "Grow both at once", detail: "Largest effort and largest cost", amount: -2500 }
+            { key: "A", label: "Grow sales in other countries", detail: "Keep business at home at its current level", amount: -600 },
+            { key: "B", label: "Grow sales at home only", detail: "No business in other countries", amount: -300 },
+            { key: "C", label: "Grow both at once", detail: "Largest effort and largest cost", amount: -750 }
           ]
         },
         {
           n: 16, type: "consequence", topic: "Training Results", basedOn: [9],
           prompt: "Your training decision from Situation 9 shows up in your paycheck.",
           outcomes: {
-            A: { amount: 5000, text: "Your advanced training qualifies you for a higher-paying position." },
-            B: { amount: 4500, text: "You land an entry job in a growing field. Pay starts lower but rises quickly." },
-            C: { amount: 0, text: "Without new training, your pay stays where it was." }
+            A: { amount: 1800, text: "Your updated skills earn you a salary bonus." },
+            B: { amount: 2100, text: "Your new training lands you a job with a higher salary." },
+            C: { amount: 600, text: "With no new training, you receive a cost-of-living raise." }
           }
         },
         {
@@ -211,49 +211,49 @@ window.DECISIONS_DATA = {
           prompt: "You are thinking about changing careers. Switching costs money for moving and retraining.",
           think: "How much of what you already know carries over? What is the cost of standing still?",
           choices: [
-            { key: "A", label: "Move to a new career close to your current work", detail: "Some retraining", amount: -1200 },
-            { key: "B", label: "Move to a completely different kind of work", detail: "Relocation and full retraining", amount: -3000 },
+            { key: "A", label: "Move to a new career close to your current work", detail: "Some retraining", amount: -400 },
+            { key: "B", label: "Move to a completely different kind of work", detail: "Relocation and full retraining", amount: -850 },
             { key: "C", label: "Stay in the career you have", detail: "No cost", amount: 0 }
           ]
         },
         {
           n: 18, type: "random", topic: "Changing Government Services",
-          prompt: "Budgets change and so do public services. When one goes away, you pay to replace it. Roll the die.",
+          prompt: "Tax revenue is down and some government services have been cut. You now pay for some things that used to be provided. Roll the die.",
           draws: [
-            { amount: -60, text: "The library cuts its hours. You pay for a subscription you used to get free." },
-            { amount: -320, text: "Your bus route is dropped. You pay for rides to work." },
-            { amount: -110, text: "The parks department starts charging for programs that were free." },
-            { amount: -150, text: "The city ends large-item trash pickup. You pay a hauler." },
-            { amount: -85, text: "License and registration fees go up." },
-            { amount: -260, text: "The community college raises fees after its funding is cut." }
+            { amount: -20, text: "One small fee for a service that used to be free." },
+            { amount: -50, text: "Several new fees." },
+            { amount: -30, text: "A new fee or two." },
+            { amount: -70, text: "The most new fees of anyone." },
+            { amount: -40, text: "A few new fees." },
+            { amount: -20, text: "One small fee for a service that used to be free." }
           ]
         },
         {
           n: 19, type: "consequence", topic: "Television Repair", basedOn: [12],
           prompt: "Your television from Situation 12 stops working.",
           outcomes: {
-            A: { amount: 0, text: "The manufacturer's warranty covers the repair in full." },
-            B: { amount: -90, text: "The store covers parts. You pay for labor." },
-            C: { amount: -320, text: "No one stocks parts for it. You end up replacing the set." }
+            A: { amount: -20, text: "The warranty covers the repair. You pay a service charge." },
+            B: { amount: -50, text: "The store's service department makes the repair for a fee." },
+            C: { amount: -150, text: "No warranty and no store service. You pay for parts and labor." }
           }
         },
         {
           n: 20, type: "decision", topic: "Store Choice",
-          prompt: "Pick the store where you will buy most of your clothes. The amount is a year of travel to get there.",
+          prompt: "Pick the store where you will buy most of your clothes. The amount is the cost of shopping there.",
           think: "Count the trip as part of the price. What are you getting for higher prices: service, quality, convenience?",
           choices: [
-            { key: "A", label: "Full-service department store", detail: "8 miles away", amount: -160 },
-            { key: "B", label: "Full-service local specialty shop", detail: "3 miles away", amount: -60 },
-            { key: "C", label: "Factory outlet", detail: "13 miles away", amount: -260 }
+            { key: "A", label: "Full-service department store", detail: "8 miles away", amount: -70 },
+            { key: "B", label: "Full-service local specialty shop", detail: "3 miles away", amount: -90 },
+            { key: "C", label: "Factory outlet", detail: "13 miles away", amount: -60 }
           ]
         },
         {
           n: 21, type: "consequence", topic: "Computer Repair", basedOn: [4],
-          prompt: "The computer you use breaks down. Your choice in Situation 4 decides who pays.",
+          prompt: "After heavy use, the computer you chose in Situation 4 needs repair.",
           outcomes: {
-            A: { amount: -350, text: "You own it, so the repair bill is yours." },
-            B: { amount: 0, text: "The rental company swaps in a working machine at no charge." },
-            C: { amount: -75, text: "The service is down for two days and you lose some paid work." }
+            A: { amount: -120, text: "You own it, so you pay for the repair, and you lose computing time while it is in the shop." },
+            B: { amount: -50, text: "The rental company repairs it at no charge, but you lose computing time." },
+            C: { amount: 0, text: "It is not your computer. No cost to you." }
           }
         },
         {
@@ -261,30 +261,30 @@ window.DECISIONS_DATA = {
           prompt: "You are opening a business and must choose its legal form. The amount is the cost to set it up.",
           think: "Who shares the profit? Who is responsible if the business owes money? How easy is it to raise more money later?",
           choices: [
-            { key: "A", label: "Sole proprietorship", detail: "You own it alone", amount: -300 },
-            { key: "B", label: "Partnership", detail: "You share ownership with a partner", amount: -900 },
-            { key: "C", label: "Corporation", detail: "Owned by shareholders", amount: -2200 }
+            { key: "A", label: "Sole proprietorship", detail: "You own it alone", amount: -150 },
+            { key: "B", label: "Partnership", detail: "You share ownership with a partner", amount: -250 },
+            { key: "C", label: "Corporation", detail: "Owned by shareholders", amount: -500 }
           ]
         },
         {
           n: 23, type: "consequence", topic: "Clothing Costs", basedOn: [20],
-          prompt: "Here is what a year of clothes cost at the store you picked in Situation 20.",
+          prompt: "Here is what your clothes cost at the store you picked in Situation 20.",
           outcomes: {
-            A: { amount: -1400, text: "Department store prices, with a few good sales." },
-            B: { amount: -1900, text: "Specialty shop prices are the highest, though the clothes fit well and last." },
-            C: { amount: -900, text: "Outlet prices are low. Selection was hit or miss." }
+            A: { amount: -100, text: "Department store prices, with a large selection." },
+            B: { amount: -150, text: "Specialty shop prices are the highest." },
+            C: { amount: -50, text: "Outlet prices are the lowest." }
           }
         },
         {
           n: 24, type: "random", topic: "Economic Conditions",
           prompt: "The economy slows down and you are laid off for a while. Roll the die to see how much pay you lose.",
           draws: [
-            { amount: -500, text: "You are out of work for one week." },
-            { amount: -1000, text: "You are out of work for two weeks." },
-            { amount: -1500, text: "You are out of work for three weeks." },
-            { amount: -2000, text: "You are out of work for four weeks." },
-            { amount: -3000, text: "You are out of work for six weeks." },
-            { amount: -4000, text: "You are out of work for eight weeks." }
+            { amount: -300, text: "You are out of work for a short time." },
+            { amount: -500, text: "You are out of work the longest." },
+            { amount: -370, text: "You are out of work for a while." },
+            { amount: -280, text: "You are out of work for the shortest time." },
+            { amount: -440, text: "You are out of work for a long stretch." },
+            { amount: -340, text: "You are out of work for a while." }
           ]
         },
         {
@@ -292,20 +292,20 @@ window.DECISIONS_DATA = {
           prompt: "The results of the tax vote in Situation 7 reach your street.",
           outcomes: {
             A: { amount: 0, text: "Services continue as before. Nothing extra to pay." },
-            B: { amount: -350, text: "Roads and schools are fine. Trash pickup and park programs now carry fees." },
-            C: { amount: -1300, text: "You pay for private trash service, school activity fees, and a tire ruined by an unrepaired road." }
+            B: { amount: -60, text: "Roads and schools are fine. You pay for some services the government no longer provides." },
+            C: { amount: -150, text: "You pay for many services the government no longer provides." }
           }
         },
         {
           n: 26, type: "random", topic: "Profit or Loss",
           prompt: "Your business from Situation 22 closes its books for the year. Roll the die to see whether it made or lost money.",
           draws: [
-            { amount: 3200, text: "A strong year. The business turns a healthy profit." },
-            { amount: -1400, text: "A competitor opens nearby and sales drop. The business loses money." },
-            { amount: 1100, text: "A steady year with a small profit." },
-            { amount: -600, text: "Costs rise faster than sales. A small loss." },
-            { amount: 4500, text: "A big contract comes through. Your best year yet." },
-            { amount: -2600, text: "A major customer never pays its bill. A painful loss." }
+            { amount: 700, text: "A strong year. The business turns a healthy profit." },
+            { amount: 450, text: "A steady year with a profit." },
+            { amount: -550, text: "A bad year. The business loses money." },
+            { amount: -300, text: "Costs rise faster than sales. A loss." },
+            { amount: -320, text: "Sales fall short. A loss." },
+            { amount: 560, text: "A good year with a solid profit." }
           ]
         },
         {
@@ -313,32 +313,32 @@ window.DECISIONS_DATA = {
           prompt: "Years later, what is your housing choice from Situation 2 worth to you?",
           outcomes: {
             A: { amount: 0, text: "Rent bought you a place to live and nothing more. You have no equity." },
-            B: { amount: 13000, text: "Your house has gained value and your payments have built equity." },
-            C: { amount: 12500, text: "Your condo has gained value and your payments have built equity." }
+            B: { amount: 1800, text: "Your house has gained value." },
+            C: { amount: 800, text: "Your condominium has gained value." }
           }
         },
         {
           n: 28, type: "consequence", topic: "New Career Success", basedOn: [17],
-          prompt: "Your career decision from Situation 17 pays off, or does not.",
+          prompt: "Your career decision from Situation 17 shows up in your pay.",
           outcomes: {
-            A: { amount: 3500, text: "Your experience carries over and you earn a solid raise in the related field." },
-            B: { amount: 5500, text: "The new field is growing fast and your pay rises with it." },
-            C: { amount: 1000, text: "You stay put and receive a routine raise." }
+            A: { amount: 1200, text: "Your new, related career brings higher earnings." },
+            B: { amount: 1500, text: "Your new field brings higher earnings." },
+            C: { amount: 1300, text: "You stayed put, and there is strong demand for your talent and ability." }
           }
         },
         {
           n: 29, type: "consequence", topic: "Business Ownership and Expansion", basedOn: [15, 22],
           prompt: "Two earlier choices meet here: where the company expanded (Situation 15) and how your business is organized (Situation 22).",
           outcomes: {
-            "A+A": { amount: 4500, text: "Sales abroad grow, and as sole owner you keep all of your share." },
-            "A+B": { amount: 5200, text: "Sales abroad grow, and your partner's contacts open extra markets." },
-            "A+C": { amount: 6500, text: "Sales abroad grow, and the corporation raises money to meet the demand." },
-            "B+A": { amount: 3300, text: "Sales at home grow steadily. You keep all of your share." },
-            "B+B": { amount: 4000, text: "Sales at home grow steadily and two owners cover more ground." },
-            "B+C": { amount: 5300, text: "Sales at home grow steadily and the corporation funds new locations." },
-            "C+A": { amount: 5000, text: "Both markets grow, but one owner is stretched thin and misses some orders." },
-            "C+B": { amount: 7000, text: "Both markets grow. One partner runs each side." },
-            "C+C": { amount: 8300, text: "Both markets grow and the corporation has the money and people to keep up." }
+            "A+A": { amount: 800, text: "Foreign expansion adds $1,000 in sales. Tax preparation for your sole proprietorship costs $200." },
+            "A+B": { amount: 650, text: "Foreign expansion adds $1,000 in sales. Settling a disagreement with your partner costs $350." },
+            "A+C": { amount: 50, text: "Foreign expansion adds $1,000 in sales. Legal costs during an attempted takeover of your corporation run $950." },
+            "B+A": { amount: 450, text: "Domestic expansion adds $650 in sales. Tax preparation for your sole proprietorship costs $200." },
+            "B+B": { amount: 300, text: "Domestic expansion adds $650 in sales. Settling a disagreement with your partner costs $350." },
+            "B+C": { amount: -300, text: "Domestic expansion adds $650 in sales. Legal costs during an attempted takeover of your corporation run $950." },
+            "C+A": { amount: 1200, text: "Expanding both ways adds $1,400 in sales. Tax preparation for your sole proprietorship costs $200." },
+            "C+B": { amount: 1050, text: "Expanding both ways adds $1,400 in sales. Settling a disagreement with your partner costs $350." },
+            "C+C": { amount: 450, text: "Expanding both ways adds $1,400 in sales. Legal costs during an attempted takeover of your corporation run $950." }
           }
         }
       ]
