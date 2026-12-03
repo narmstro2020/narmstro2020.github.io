@@ -70,7 +70,24 @@ tr:last-child td{border-bottom:0}
 .total{margin:8px 0 0;font-size:14px}
 .total b{font-family:var(--mono);font-weight:500}
 .ratios button{width:100%;font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
-.ratios td{padding:5px 6px}
+.ratios td{padding:5px 6px;vertical-align:middle}
+.ratios td.n small{display:block;font-size:11.5px;color:var(--muted)}
+.inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;margin-bottom:12px}
+.inputs label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.inputs input,.inputs select{font:inherit;font-family:var(--mono);font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 7px;width:100%;min-width:0}
+.inputs.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+#choreoTable td.n small{display:block;font-size:11.5px;color:var(--muted)}
+#choreoTable tr.sel td{background:color-mix(in srgb,var(--drive) 10%,transparent)}
+h3{font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.03em;margin:16px 0 6px}
+.formulas{margin:0;font-size:13.5px}
+.formulas > div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 12px;padding:5px 0;border-bottom:1px solid var(--line)}
+.formulas > div:last-child{border-bottom:0}
+.formulas dt{color:var(--muted)}
+.formulas dd{margin:0;font-family:var(--mono);font-size:13px}
+ul.plain.note li{margin:3px 0}
+@media (max-width:430px){.formulas > div{grid-template-columns:minmax(0,1fr)}}
+.pill{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:10px;padding:1px 8px;white-space:nowrap}
+.pill.grip{border-color:var(--steer);color:var(--steer)}
 .tag{font-family:var(--body);font-size:11px;color:var(--muted);display:block;text-align:right}
 button[aria-pressed="true"] + .tag{color:var(--ink)}
 ul.plain{margin:0;padding-left:18px}
@@ -100,11 +117,13 @@ svg#side{display:block;width:100%;max-width:600px;height:auto;margin:0 auto}
 .dim{stroke:var(--muted);stroke-width:.3;fill:none}
 .t-lab.e{text-anchor:end}
 @media (max-width:860px){
+  .inputs.four{grid-template-columns:repeat(2,minmax(0,1fr))}
   .grid{grid-template-columns:minmax(0,1fr)}
   header h1{font-size:28px}
 }
 @media (max-width:430px){
   .tiles{grid-template-columns:minmax(0,1fr)}
+  .inputs,.inputs.four{grid-template-columns:repeat(2,minmax(0,1fr))}
   .row > .lab{min-width:100%}
 }
 </style>
@@ -265,14 +284,63 @@ svg#side{display:block;width:100%;max-width:600px;height:auto;margin:0 auto}
       </section>
 
       <section class="panel">
-        <h2>Drive ratio options</h2>
-        <p class="note" style="margin:0 0 8px">Motor turns per wheel turn. Pick a cell to load that combination into the animation.</p>
+        <h2>Speed and acceleration by drive ratio</h2>
+        <p class="note" style="margin:0 0 10px">Pick a ratio to load it into the animation. The robot figures below are starting assumptions: set them to your robot.</p>
+        <div class="inputs">
+          <label for="in-mass">Robot mass, lb<input type="number" id="in-mass" value="140" min="20" max="250" step="1"></label>
+          <label for="in-amps">Stator current limit, A<input type="number" id="in-amps" value="60" min="5" max="483" step="5"></label>
+          <label for="in-dia">Wheel diameter, in<input type="number" id="in-dia" value="4" min="2" max="6" step="0.05"></label>
+          <label for="in-mu">Tread grip (friction)<input type="number" id="in-mu" value="1.1" min="0.3" max="2" step="0.05"></label>
+          <label for="in-eff">Gear efficiency, %<input type="number" id="in-eff" value="90" min="50" max="100" step="1"></label>
+          <label for="in-com">Commutation<select id="in-com"><option value="trap">Trapezoidal</option><option value="foc">FOC</option></select></label>
+        </div>
         <div class="tw">
           <table class="ratios" id="ratioTable">
-            <thead><tr><th>Drive pinion</th><th class="n">16T offset-shaft gear</th><th class="n">18T offset-shaft gear</th></tr></thead>
+            <thead><tr><th>Pinion and gear</th><th class="n">Ratio</th><th class="n">Free speed</th><th class="n">Launch acceleration</th><th>Limited by</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
+        <p class="note" style="margin:10px 0 0">Free speed is the unloaded motor speed through the ratio and wheel: a real robot tops out below it. Launch acceleration is from a standstill with four Kraken X60 drive motors at the current limit, capped by tread grip with all the weight on the driven wheels. It falls as speed rises, and it ignores the inertia of the spinning parts. Kraken X60 figures used: 6,000 rpm, 7.09 N·m and 366 A at stall for trapezoidal; 5,800 rpm, 9.37 N·m and 483 A for FOC.</p>
+      </section>
+
+      <section class="panel">
+        <h2>What Choreo calculates for each ratio</h2>
+        <p class="note" style="margin:0 0 10px">These are the six figures in Choreo's Theoretical panel, worked with the values a new Choreo project starts with. Only the gearing changes from row to row. Edit a value to match your project.</p>
+        <div class="inputs four">
+          <label for="ch-mass">Mass, lb<input type="number" id="ch-mass" value="150" min="20" max="300" step="1"></label>
+          <label for="ch-moi">MoI, kg·m²<input type="number" id="ch-moi" value="6" min="0.5" max="30" step="0.1"></label>
+          <label for="ch-rad">Wheel radius, in<input type="number" id="ch-rad" value="2" min="1" max="3" step="0.025"></label>
+          <label for="ch-cof">Wheel COF<input type="number" id="ch-cof" value="1.5" min="0.3" max="3" step="0.05"></label>
+          <label for="ch-vmax">Motor max speed, RPM<input type="number" id="ch-vmax" value="6000" min="500" max="8000" step="50"></label>
+          <label for="ch-tmax">Motor max torque, N·m<input type="number" id="ch-tmax" value="1.2" min="0.1" max="10" step="0.05"></label>
+          <label for="ch-mx">Front-left module x, in<input type="number" id="ch-mx" value="11" min="3" max="20" step="0.125"></label>
+          <label for="ch-my">Front-left module y, in<input type="number" id="ch-my" value="11" min="3" max="20" step="0.125"></label>
+        </div>
+        <div class="row" style="margin-bottom:10px">
+          <button id="ch-reset">Reset to Choreo defaults</button>
+          <span class="note">Traction accel limit, the same for every ratio: <b id="ch-trac" style="font-family:var(--mono);font-weight:500;color:var(--ink)"></b></span>
+        </div>
+        <div class="tw">
+          <table id="choreoTable">
+            <thead><tr><th>Gearing</th><th class="n">Floor speed</th><th class="n">Motor accel limit</th><th class="n">Floor accel</th><th class="n">Ang speed</th><th class="n">Ang accel</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <h3>Choreo's formulas</h3>
+        <dl class="formulas">
+          <div><dt>Floor speed</dt><dd>motor max speed ÷ gearing × wheel radius</dd></div>
+          <div><dt>Motor accel limit</dt><dd>4 × motor max torque × gearing ÷ wheel radius ÷ mass</dd></div>
+          <div><dt>Traction accel limit</dt><dd>9.81 × COF</dd></div>
+          <div><dt>Floor accel</dt><dd>the lower of the motor and traction limits</dd></div>
+          <div><dt>Ang speed</dt><dd>floor speed ÷ distance from robot centre to a module</dd></div>
+          <div><dt>Ang accel</dt><dd>limiting force × that distance ÷ MoI</dd></div>
+        </dl>
+        <h3>Reading these against the table above</h3>
+        <ul class="plain note">
+          <li>Choreo applies no gear efficiency, so its motor accel limit runs higher for the same torque.</li>
+          <li>A new project's gearing is 6.5, which is not one of this module's ratios. Every row substitutes one of yours.</li>
+          <li>The default 6,000 RPM is the Kraken X60's full free speed. Choreo's guide suggests about 80% of free speed to leave headroom.</li>
+        </ul>
       </section>
     </div>
 
@@ -521,21 +589,74 @@ svg#side{display:block;width:100%;max-width:600px;height:auto;margin:0 auto}
       b.setAttribute("aria-pressed", on ? "true" : "false");
     }
     el("play").textContent = st.playing ? "Pause" : "Play";
+    var rows = document.querySelectorAll("#choreoTable tbody tr");
+    for (var r2 = 0; r2 < rows.length; r2++) rows[r2].className = rows[r2].id === "chr-" + st.pin + "-" + st.bev ? "sel" : "";
     rebuild(); draw();
   }
 
-  // ratio table
-  var tb = document.querySelector("#ratioTable tbody"), pins = [12, 13, 14], bevs = [16, 18], html = "";
-  for (var i = 0; i < pins.length; i++) {
-    html += "<tr><td>" + pins[i] + "T</td>";
-    for (var j = 0; j < bevs.length; j++) {
-      var measured = pins[i] === 12 && bevs[j] === 16;
-      html += '<td><button id="r-' + pins[i] + "-" + bevs[j] + '" data-combo="' + pins[i] + "-" + bevs[j] + '" aria-pressed="false">' +
-        driveRatio(pins[i], bevs[j]).toFixed(2) + ':1</button><span class="tag">' + (measured ? "measured from CAD" : "calculated") + "</span></td>";
-    }
-    html += "</tr>";
+  // ratio table with free speed and launch acceleration
+  var MOTOR = { trap: { rpm: 6000, stallT: 7.09, stallI: 366 }, foc: { rpm: 5800, stallT: 9.37, stallI: 483 } };
+  var combos = [[12, 16], [12, 18], [13, 16], [13, 18], [14, 16], [14, 18]];
+  var tb = document.querySelector("#ratioTable tbody"), html = "";
+  for (var i = 0; i < combos.length; i++) {
+    var cp = combos[i][0], cb = combos[i][1], key = cp + "-" + cb, measured = cp === 12 && cb === 16;
+    html += "<tr><td>" + cp + "T and " + cb + "T</td>" +
+      '<td><button id="r-' + key + '" data-combo="' + key + '" aria-pressed="false">' + driveRatio(cp, cb).toFixed(2) + ':1</button><span class="tag">' + (measured ? "measured from CAD" : "calculated") + "</span></td>" +
+      '<td class="n" id="v-' + key + '"></td><td class="n" id="a-' + key + '"></td><td id="l-' + key + '"></td></tr>';
   }
   tb.innerHTML = html;
+  function num(id, lo, hi, dflt) { var v = parseFloat(el(id).value); if (!isFinite(v)) v = dflt; return Math.min(hi, Math.max(lo, v)); }
+  function perf() {
+    var m = MOTOR[el("in-com").value] || MOTOR.trap;
+    var mass = num("in-mass", 20, 250, 140) * 0.45359237, amps = num("in-amps", 5, 483, 60);
+    var dia = num("in-dia", 2, 6, 4) * 0.0254, mu = num("in-mu", 0.3, 2, 1.1), eff = num("in-eff", 50, 100, 90) / 100;
+    var torque = Math.min(m.stallT, m.stallT / m.stallI * amps), grip = mu * 9.80665;
+    for (var i = 0; i < combos.length; i++) {
+      var key = combos[i][0] + "-" + combos[i][1], G = driveRatio(combos[i][0], combos[i][1]);
+      var v = m.rpm / 60 / G * Math.PI * dia;
+      var aCur = 4 * torque * G * eff / (dia / 2) / mass, a = Math.min(aCur, grip);
+      el("v-" + key).innerHTML = (v * 3.28084).toFixed(1) + " ft/s<small>" + v.toFixed(2) + " m/s</small>";
+      el("a-" + key).innerHTML = (a * 3.28084).toFixed(1) + " ft/s\u00b2<small>" + a.toFixed(2) + " m/s\u00b2</small>";
+      el("l-" + key).innerHTML = aCur <= grip ? '<span class="pill">Current limit</span>' : '<span class="pill grip">Tread grip</span>';
+    }
+  }
+  var ins = ["in-mass", "in-amps", "in-dia", "in-mu", "in-eff", "in-com"];
+  for (var q = 0; q < ins.length; q++) { el(ins[q]).addEventListener("input", perf); el(ins[q]).addEventListener("change", perf); }
+  perf();
+
+  // Choreo's Theoretical panel, per gearing (formulas from Choreo's TheoreticalPanel.tsx)
+  var CH_DEF = { "ch-mass": 150, "ch-moi": 6, "ch-rad": 2, "ch-cof": 1.5, "ch-vmax": 6000, "ch-tmax": 1.2, "ch-mx": 11, "ch-my": 11 };
+  var ctb = document.querySelector("#choreoTable tbody"), ch = "";
+  for (var c2 = 0; c2 < combos.length; c2++) {
+    var k2 = combos[c2][0] + "-" + combos[c2][1];
+    ch += '<tr id="chr-' + k2 + '"><td>' + driveRatio(combos[c2][0], combos[c2][1]).toFixed(2) + "<small style=\"display:block;font-size:11.5px;color:var(--muted)\">" + combos[c2][0] + "T and " + combos[c2][1] + "T</small></td>" +
+      '<td class="n" id="chv-' + k2 + '"></td><td class="n" id="chm-' + k2 + '"></td><td class="n" id="cha-' + k2 + '"></td><td class="n" id="chw-' + k2 + '"></td><td class="n" id="chz-' + k2 + '"></td></tr>';
+  }
+  ctb.innerHTML = ch;
+  function two(big, small) { return big + "<small>" + small + "</small>"; }
+  function choreo() {
+    var mass = num("ch-mass", 20, 300, 150) * 0.45359237, moi = num("ch-moi", 0.5, 30, 6);
+    var rad = num("ch-rad", 1, 3, 2) * 0.0254, cof = num("ch-cof", 0.3, 3, 1.5);
+    var vmax = num("ch-vmax", 500, 8000, 6000) * TAU / 60, tmax = num("ch-tmax", 0.1, 10, 1.2);
+    var dr = Math.hypot(num("ch-mx", 3, 20, 11), num("ch-my", 3, 20, 11)) * 0.0254;
+    var trac = 9.81 * cof;
+    el("ch-trac").textContent = (trac * 3.28084).toFixed(1) + " ft/s\u00b2 (" + trac.toFixed(2) + " m/s\u00b2)";
+    for (var i = 0; i < combos.length; i++) {
+      var key = combos[i][0] + "-" + combos[i][1], G = driveRatio(combos[i][0], combos[i][1]);
+      var floorSpeed = vmax / G * rad;
+      var motorForce = 4 * tmax * G / rad, motorAccel = motorForce / mass;
+      var minForce = Math.min(motorForce, mass * trac), floorAccel = minForce / mass;
+      var angAccel = minForce * dr / moi, angSpeed = floorSpeed / dr;
+      el("chv-" + key).innerHTML = two((floorSpeed * 3.28084).toFixed(2) + " ft/s", floorSpeed.toFixed(3) + " m/s");
+      el("chm-" + key).innerHTML = two((motorAccel * 3.28084).toFixed(1) + " ft/s\u00b2", motorAccel.toFixed(3) + " m/s\u00b2");
+      el("cha-" + key).innerHTML = two((floorAccel * 3.28084).toFixed(1) + " ft/s\u00b2", floorAccel.toFixed(3) + " m/s\u00b2" + (motorAccel > trac ? ", traction" : ""));
+      el("chw-" + key).innerHTML = two(angSpeed.toFixed(2) + " rad/s", (angSpeed * 360 / TAU).toFixed(0) + " deg/s");
+      el("chz-" + key).innerHTML = two(angAccel.toFixed(1) + " rad/s\u00b2", (angAccel * 360 / TAU).toFixed(0) + " deg/s\u00b2");
+    }
+  }
+  for (var id2 in CH_DEF) { el(id2).addEventListener("input", choreo); el(id2).addEventListener("change", choreo); }
+  el("ch-reset").addEventListener("click", function () { for (var id in CH_DEF) el(id).value = CH_DEF[id]; choreo(); });
+  choreo();
 
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest("button"); if (!b) return;
