@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FRC Mechanism Types</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a shop-wall reference chart. Short header with a color key,
+   then a grid of equal cards, each a schematic on graph paper over three spec rows.
+   Color encodes role in every drawing: gray = fixed frame, blue = the part that moves,
+   red = motor or cylinder, yellow = game piece. */
+:root{
+  --bg:#eceff3;
+  --surface:#ffffff;
+  --panel:#f5f7fa;
+  --grid:#e3e8ee;
+  --ink:#17202b;
+  --muted:#586575;
+  --line:#d2d8e0;
+  --metal:#8a95a3;
+  --move:#1d5fd1;
+  --motor:#d0342f;
+  --piece:#e39a0c;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#11151b;--surface:#1a2029;--panel:#141920;--grid:#222a35;
+    --ink:#e9edf2;--muted:#9ba7b6;--line:#2f3945;--metal:#7f8b9a;
+    --move:#62a0ff;--motor:#f2655f;--piece:#f4b93c;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#11151b;--surface:#1a2029;--panel:#141920;--grid:#222a35;
+  --ink:#e9edf2;--muted:#9ba7b6;--line:#2f3945;--metal:#7f8b9a;
+  --move:#62a0ff;--motor:#f2655f;--piece:#f4b93c;
+}
+:root{--pro:#1b7a43;--con:#a8501a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pro:#62cc8d;--con:#f0a064}}
+:root[data-theme="dark"]{--pro:#62cc8d;--con:#f0a064}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid var(--line);padding-top:10px;font-size:.93rem}
+.pc h3{font-family:var(--display);font-weight:600;font-size:1.02rem;text-transform:uppercase;letter-spacing:.05em;margin:0 0 5px}
+.pros h3{color:var(--pro)}.cons h3{color:var(--con)}
+.pc ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.pc li{position:relative;padding-left:16px;line-height:1.3}
+.pc li::before{position:absolute;left:0;top:0;font-weight:700}
+.pros li::before{content:"+";color:var(--pro)}
+.cons li::before{content:"\2212";color:var(--con)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 20px 56px;display:flex;flex-direction:column;gap:24px}
+
+header{display:flex;flex-direction:column;gap:12px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(2.2rem,6vw,3.4rem);line-height:1;margin:0;letter-spacing:.01em;text-transform:uppercase;text-wrap:balance}
+.lede{margin:0;max-width:62ch;color:var(--muted);font-size:1.06rem}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0;padding:0;list-style:none;font-size:.92rem;color:var(--muted)}
+.key li{display:flex;align-items:center;gap:8px}
+.sw{width:22px;height:10px;border-radius:3px;display:inline-block}
+
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar .spacer{flex:1 1 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+.chip,.run,.runall{
+  font-family:var(--display);font-weight:600;font-size:1.02rem;letter-spacing:.04em;text-transform:uppercase;
+  border:1.5px solid var(--line);background:var(--surface);border-radius:6px;padding:5px 12px;line-height:1.2;
+}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.runall,.run{border-color:var(--move);color:var(--move)}
+.run[aria-pressed="true"],.runall[aria-pressed="true"]{background:var(--move);color:var(--surface)}
+button:focus-visible{outline:3px solid var(--move);outline-offset:2px}
+.chip:hover,.run:hover,.runall:hover{border-color:var(--ink)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card[hidden]{display:none}
+.fig{
+  background-color:var(--panel);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:20px 20px;border-bottom:1px solid var(--line);
+}
+.fig svg{display:block;width:100%;height:auto}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+h2{font-family:var(--display);font-weight:600;font-size:1.6rem;line-height:1.05;margin:0;text-transform:uppercase;letter-spacing:.02em}
+.cat{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.what{margin:0}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.93rem;border-top:1px solid var(--line);padding-top:10px}
+dt{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);white-space:nowrap}
+dd{margin:0}
+footer{color:var(--muted);font-size:.9rem;max-width:70ch}
+
+/* drawing roles */
+svg .f{fill:none;stroke:var(--metal);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+svg .ff{fill:var(--metal)}
+svg .m{fill:none;stroke:var(--move);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+svg .mf{fill:var(--move)}
+svg .a{fill:var(--motor)}
+svg .p{fill:var(--piece)}
+svg .w{fill:var(--ink)}
+svg .gnd{stroke:var(--metal);stroke-width:2;stroke-dasharray:2 6;stroke-linecap:round;opacity:.7}
+svg .sp{stroke:var(--surface);stroke-width:3;stroke-linecap:round;fill:none}
+svg .tread{stroke:var(--panel);stroke-width:10;stroke-dasharray:3 7;fill:none}
+
+/* motion: paused until the card is running; frame 0 is the resting pose */
+.anim{animation-duration:2.4s;animation-iteration-count:infinite;animation-timing-function:ease-in-out;animation-play-state:paused}
+.card.on .anim{animation-play-state:running}
+.alt{animation-direction:alternate}
+.lin{animation-timing-function:linear}
+@keyframes dash{to{stroke-dashoffset:-40}}
+@keyframes dashup{to{stroke-dashoffset:40}}
+@keyframes steer{from{transform:rotate(0)}to{transform:rotate(90deg)}}
+@keyframes stage{from{transform:translateY(0)}to{transform:translateY(-55px)}}
+@keyframes car{from{transform:translateY(0)}to{transform:translateY(-110px)}}
+@keyframes arm{from{transform:rotate(20deg)}to{transform:rotate(-70deg)}}
+@keyframes fb{from{transform:rotate(-8deg)}to{transform:rotate(-55deg)}}
+@keyframes fbc{from{transform:rotate(8deg)}to{transform:rotate(55deg)}}
+@keyframes tele{from{transform:translateX(0)}to{transform:translateX(70px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ballin{0%{transform:translate(0,0);opacity:1}55%{transform:translate(-85px,0);opacity:1}92%{transform:translate(-128px,-48px);opacity:1}100%{transform:translate(-128px,-48px);opacity:0}}
+@keyframes clawu{from{transform:rotate(-16deg)}to{transform:rotate(0)}}
+@keyframes clawl{from{transform:rotate(16deg)}to{transform:rotate(0)}}
+@keyframes ride{0%{transform:translateX(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateX(170px);opacity:0}}
+@keyframes sweep{from{transform:rotate(-55deg)}to{transform:rotate(55deg)}}
+@keyframes climb{from{transform:translateY(0)}to{transform:translateY(-55px)}}
+@keyframes arc{0%{transform:rotate(150deg);opacity:1}35%{transform:rotate(240deg);opacity:1}36%,100%{transform:rotate(240deg);opacity:0}}
+@keyframes fly{0%,35%{transform:translate(0,0);opacity:0}36%{transform:translate(0,0);opacity:1}100%{transform:translate(170px,-98px);opacity:1}}
+@keyframes sh{from{transform:rotate(-110deg)}to{transform:rotate(-50deg)}}
+@keyframes el{from{transform:rotate(150deg)}to{transform:rotate(30deg)}}
+@keyframes dgl{0%{stroke-dashoffset:0}100%{stroke-dashoffset:64}}
+@keyframes dgr{0%{stroke-dashoffset:0}50%{stroke-dashoffset:-32}100%{stroke-dashoffset:0}}
+@keyframes dgo{0%{stroke-dashoffset:0}50%,100%{stroke-dashoffset:32}}
+@keyframes droll{0%{transform:scaleX(1)}50%,100%{transform:scaleX(-1)}}
+@keyframes dpitch{0%,50%{transform:scaleY(1)}100%{transform:scaleY(.4)}}
+.a-sh{animation-name:sh}
+.a-el{animation-name:el}
+.a-dgl{animation-name:dgl;animation-duration:4s}
+.a-dgr{animation-name:dgr;animation-duration:4s}
+.a-dgo{animation-name:dgo;animation-duration:4s}
+.a-droll{animation-name:droll;animation-duration:4s}
+.a-dpitch{animation-name:dpitch;animation-duration:4s}
+svg .teeth{stroke:var(--surface);stroke-width:8;stroke-dasharray:3 5;fill:none}
+@keyframes dst{0%{stroke-dashoffset:0}50%{stroke-dashoffset:-48}100%{stroke-dashoffset:-96}}
+@keyframes dsb{0%{stroke-dashoffset:0}50%{stroke-dashoffset:48}100%{stroke-dashoffset:0}}
+@keyframes dstr{0%{stroke-dashoffset:0}50%,100%{stroke-dashoffset:48}}
+@keyframes dswh{0%,50%{transform:scaleX(1)}100%{transform:scaleX(3.5)}}
+@keyframes dsax{0%,50%{transform:scaleX(1)}100%{transform:scaleX(.9)}}
+@keyframes bl{0%{stroke-dashoffset:0}100%{stroke-dashoffset:120}}
+@keyframes br{0%{stroke-dashoffset:0}50%{stroke-dashoffset:-60}100%{stroke-dashoffset:0}}
+@keyframes bcar{0%{transform:translateY(0)}50%,100%{transform:translateY(-60px)}}
+@keyframes barm{0%,50%{transform:rotate(0)}100%{transform:rotate(130deg)}}
+.a-dst{animation-name:dst;animation-duration:4s}
+.a-dsb{animation-name:dsb;animation-duration:4s}
+.a-dstr{animation-name:dstr;animation-duration:4s}
+.a-dswh{animation-name:dswh;animation-duration:4s}
+.a-dsax{animation-name:dsax;animation-duration:4s}
+.a-bl{animation-name:bl;animation-duration:4s}
+.a-br{animation-name:br;animation-duration:4s}
+.a-bcar{animation-name:bcar;animation-duration:4s}
+.a-barm{animation-name:barm;animation-duration:4s}
+@keyframes mecbody{from{transform:translateX(-25px)}to{transform:translateX(25px)}}
+@keyframes mecu{from{transform:translateY(0)}to{transform:translateY(-48px)}}
+@keyframes mecd{from{transform:translateY(0)}to{transform:translateY(48px)}}
+.a-mecbody{animation-name:mecbody}
+.a-mecu{animation-name:mecu}
+.a-mecd{animation-name:mecd}
+svg .roll{stroke:var(--panel);stroke-width:3;fill:none}
+@keyframes tkbody{0%{transform:translateY(8px) rotate(0)}50%{transform:translateY(-8px) rotate(0)}100%{transform:translateY(-8px) rotate(90deg)}}
+@keyframes tkl{0%{stroke-dashoffset:0}100%{stroke-dashoffset:80}}
+@keyframes tkr{0%{stroke-dashoffset:0}50%{stroke-dashoffset:40}100%{stroke-dashoffset:0}}
+@keyframes mec2{0%{transform:translateX(-22px) rotate(0)}50%{transform:translateX(22px) rotate(0)}100%{transform:translateX(22px) rotate(90deg)}}
+@keyframes mfl{0%{transform:translateY(0)}100%{transform:translateY(-48px)}}
+@keyframes mfr{0%{transform:translateY(0)}100%{transform:translateY(48px)}}
+@keyframes mrl{0%{transform:translateY(0)}50%{transform:translateY(24px)}100%{transform:translateY(0)}}
+@keyframes mrr{0%{transform:translateY(0)}50%{transform:translateY(-24px)}100%{transform:translateY(0)}}
+@keyframes sw2body{0%,50%{transform:rotate(0)}100%{transform:rotate(90deg)}}
+@keyframes swa{0%{transform:rotate(0)}30%{transform:rotate(90deg)}50%,100%{transform:rotate(45deg)}}
+@keyframes swb{0%{transform:rotate(0)}30%{transform:rotate(90deg)}50%,100%{transform:rotate(135deg)}}
+@keyframes swarrow{0%{transform:rotate(0);opacity:1}30%{transform:rotate(90deg);opacity:1}45%,100%{transform:rotate(90deg);opacity:0}}
+.a-tkbody{animation-name:tkbody;animation-duration:4s}
+.a-tkl{animation-name:tkl;animation-duration:4s}
+.a-tkr{animation-name:tkr;animation-duration:4s}
+.a-mec2{animation-name:mec2;animation-duration:4s}
+.a-mfl{animation-name:mfl;animation-duration:4s}
+.a-mfr{animation-name:mfr;animation-duration:4s}
+.a-mrl{animation-name:mrl;animation-duration:4s}
+.a-mrr{animation-name:mrr;animation-duration:4s}
+.a-sw2body{animation-name:sw2body;animation-duration:5s}
+.a-swa{animation-name:swa;animation-duration:5s}
+.a-swb{animation-name:swb;animation-duration:5s}
+.a-swarrow{animation-name:swarrow;animation-duration:5s}
+@keyframes tpiv{0%{transform:rotate(-20deg)}50%,100%{transform:rotate(-55deg)}}
+@keyframes tele2{0%,50%{transform:translateX(0)}100%{transform:translateX(50px)}}
+.a-tpiv{animation-name:tpiv;animation-duration:4s}
+.a-tele2{animation-name:tele2;animation-duration:4s}
+.a-dash{animation-name:dash;animation-duration:1s}
+.a-dashup{animation-name:dashup;animation-duration:1s}
+.a-steer{animation-name:steer}
+.a-stage{animation-name:stage}
+.a-car{animation-name:car}
+.a-arm{animation-name:arm}
+.a-fb{animation-name:fb}
+.a-fbc{animation-name:fbc}
+.a-tele{animation-name:tele}
+.a-spin{animation-name:spin;animation-duration:.9s}
+.a-ballin{animation-name:ballin;animation-duration:2s}
+.a-clawu{animation-name:clawu;animation-duration:1.2s}
+.a-clawl{animation-name:clawl;animation-duration:1.2s}
+.a-ride{animation-name:ride}
+.a-sweep{animation-name:sweep}
+.a-climb{animation-name:climb}
+.a-arc{animation-name:arc;animation-duration:1.6s}
+.a-fly{animation-name:fly;animation-duration:1.6s}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>FRC Mechanism Types</h1>
+  <p class="lede">Seventeen mechanisms cover most of what an FRC robot does: move, reach, collect, score and climb. Each drawing is a simplified schematic. Press Run on a card to see how the mechanism moves.</p>
+  <ul class="key" aria-label="Color key for the drawings">
+    <li><span class="sw" style="background:var(--metal)"></span>Fixed frame</li>
+    <li><span class="sw" style="background:var(--move)"></span>Part that moves</li>
+    <li><span class="sw" style="background:var(--motor)"></span>Motor or cylinder</li>
+    <li><span class="sw" style="background:var(--piece)"></span>Game piece</li>
+  </ul>
+</header>
+
+<div class="bar" role="group" aria-label="Filter by job">
+  <button class="chip" id="f-all" data-f="all" aria-pressed="true">All</button>
+  <button class="chip" id="f-drive" data-f="drive" aria-pressed="false">Drive</button>
+  <button class="chip" id="f-reach" data-f="reach" aria-pressed="false">Lift and reach</button>
+  <button class="chip" id="f-collect" data-f="collect" aria-pressed="false">Collect and hold</button>
+  <button class="chip" id="f-score" data-f="score" aria-pressed="false">Score and climb</button>
+  <span class="spacer"></span>
+  <button class="runall" id="runall" aria-pressed="false">Run all</button>
+</div>
+
+<main class="grid" id="grid">
+
+<!-- TANK DRIVE -->
+<article class="card" data-cat="drive">
+  <div class="fig"><svg viewBox="0 0 320 200" role="img" aria-label="Top view of a tank drive: a rectangular frame with three wheels on each side"><g transform="translate(160,100)"><g class="anim lin alt a-tkbody"><g transform="scale(.85) translate(-160,-100)">
+    <rect class="f" x="100" y="35" width="120" height="130" rx="3"/>
+    <rect class="w" x="82" y="38" width="16" height="32" rx="3"/><rect class="w" x="82" y="84" width="16" height="32" rx="3"/><rect class="w" x="82" y="130" width="16" height="32" rx="3"/>
+    <rect class="w" x="222" y="38" width="16" height="32" rx="3"/><rect class="w" x="222" y="84" width="16" height="32" rx="3"/><rect class="w" x="222" y="130" width="16" height="32" rx="3"/>
+    <line class="tread anim lin alt a-tkl" x1="90" y1="38" x2="90" y2="162"/>
+    <line class="tread anim lin alt a-tkr" x1="230" y1="38" x2="230" y2="162"/>
+    <rect class="a" x="106" y="84" width="24" height="32" rx="3"/><rect class="a" x="190" y="84" width="24" height="32" rx="3"/>
+    <path class="m" d="M160 120 V70 M146 84 L160 68 L174 84"/></g></g></g>
+  </svg></div>
+  <div class="body">
+    <div class="head"><div><div class="cat">Drive</div><h2>Tank drive</h2></div><button class="run" id="run-tank" aria-pressed="false">Run</button></div>
+    <p class="what">Left and right wheels are driven as two separate sides. Run them at different speeds to turn, the way a bulldozer does. Also called a differential drive, because steering comes from the speed difference.</p>
+    <dl><dt>Powered by</dt><dd>Four to six motors through one gearbox per side</dd>
+    
+    </dl>
+    <div class="pc"><div class="pros"><h3>Pros</h3><ul><li>Simple to build and program</li><li>Strong pushing and traction</li><li>Cheap and durable</li></ul></div><div class="cons"><h3>Cons</h3><ul><li>Cannot move sideways</li><li>Turning scrubs the corner wheels</li><li>Easier for defenders to pin</li></ul></div></div>
+  </div>
+</article>
+
+<!-- MECANUM -->
+<article class="card" data-cat="drive">
+  <div class="fig"><svg viewBox="0 0 320 200" role="img" aria-label="Top view of a mecanum drive: four wheels with diagonal rollers that form an X, sliding the robot sideways">
+    <defs>
+      <clipPath id="mw1"><rect x="88" y="44" width="20" height="40" rx="4"/></clipPath>
+      <clipPath id="mw2"><rect x="212" y="44" width="20" height="40" rx="4"/></clipPath>
+      <clipPath id="mw3"><rect x="88" y="116" width="20" height="40" rx="4"/></clipPath>
+      <clipPath id="mw4"><rect x="212" y="116" width="20" height="40" rx="4"/></clipPath>
+    </defs>
+    <g transform="translate(160,100)"><g class="anim lin alt a-mec2"><g transform="translate(-160,-100)">
+      <rect class="f" x="110" y="40" width="100" height="120" rx="3"/>
+      <rect class="w" x="88" y="44" width="20" height="40" rx="4"/><rect class="w" x="212" y="44" width="20" height="40" rx="4"/>
+      <rect class="w" x="88" y="116" width="20" height="40" rx="4"/><rect class="w" x="212" y="116" width="20" height="40" rx="4"/>
+      <g clip-path="url(#mw1)"><g class="anim lin alt a-mfl"><path class="roll" d="M86 -24l24 16M86 -12l24 16M86 0l24 16M86 12l24 16M86 24l24 16M86 36l24 16M86 48l24 16M86 60l24 16M86 72l24 16M86 84l24 16M86 96l24 16M86 108l24 16M86 120l24 16M86 132l24 16"/></g></g>
+      <g clip-path="url(#mw2)"><g class="anim lin alt a-mfr"><path class="roll" d="M210 -8l24 -16M210 4l24 -16M210 16l24 -16M210 28l24 -16M210 40l24 -16M210 52l24 -16M210 64l24 -16M210 76l24 -16M210 88l24 -16M210 100l24 -16M210 112l24 -16M210 124l24 -16M210 136l24 -16M210 148l24 -16"/></g></g>
+      <g clip-path="url(#mw3)"><g class="anim lin alt a-mrl"><path class="roll" d="M86 64l24 -16M86 76l24 -16M86 88l24 -16M86 100l24 -16M86 112l24 -16M86 124l24 -16M86 136l24 -16M86 148l24 -16M86 160l24 -16M86 172l24 -16M86 184l24 -16M86 196l24 -16M86 208l24 -16M86 220l24 -16"/></g></g>
+      <g clip-path="url(#mw4)"><g class="anim lin alt a-mrr"><path class="roll" d="M210 48l24 16M210 60l24 16M210 72l24 16M210 84l24 16M210 96l24 16M210 108l24 16M210 120l24 16M210 132l24 16M210 144l24 16M210 156l24 16M210 168l24 16M210 180l24 16M210 192l24 16M210 204l24 16"/></g></g>
+      <rect class="a" x="114" y="54" width="18" height="20" rx="3"/><rect class="a" x="188" y="54" width="18" height="20" rx="3"/>
+      <rect class="a" x="114" y="126" width="18" height="20" rx="3"/><rect class="a" x="188" y="126" width="18" height="20" rx="3"/>
+      <path class="m" d="M140 100 H180 M168 88 L182 100 L168 112"/></g></g>
+    </g>
+  </svg></div>
+  <div class="body">
+    <div class="head"><div><div class="cat">Drive</div><h2>Mecanum drive</h2></div><button class="run" id="run-mecanum" aria-pressed="false">Run</button></div>
+    <p class="what">Four wheels ringed with rollers set at 45 degrees. Each wheel pushes diagonally, so mixing the four wheel speeds drives the robot forward, sideways or in a spin.</p>
+    <dl><dt>Powered by</dt><dd>Four motors, one per wheel, each through its own gearbox</dd></dl>
+    <div class="pc"><div class="pros"><h3>Pros</h3><ul><li>Moves sideways with no steering parts</li><li>Cheaper and simpler than swerve</li><li>Builds on a tank-style frame</li></ul></div><div class="cons"><h3>Cons</h3><ul><li>Low traction, easy to push around</li><li>Slower and weaker when strafing</li><li>Needs all four wheels on a flat floor</li></ul></div></div>
+  </div>
+</article>
+
+<!-- SWERVE -->
+<article class="card" data-cat="drive">
+  <div class="fig"><svg viewBox="0 0 320 200" role="img" aria-label="Top view of a swerve drive: a square frame with a steerable wheel at each corner"><g transform="translate(160,100)"><g class="anim lin alt a-sw2body"><g transform="translate(-160,-100)">
+    <rect class="f" x="95" y="35" width="130" height="130" rx="3"/>
+    <g transform="translate(112,52)"><circle class="ff" r="19"/><g class="anim lin alt a-swa"><rect class="w" x="-6" y="-14" width="12" height="28" rx="3"/></g></g>
+    <g transform="translate(208,52)"><circle class="ff" r="19"/><g class="anim lin alt a-swb"><rect class="w" x="-6" y="-14" width="12" height="28" rx="3"/></g></g>
+    <g transform="translate(112,148)"><circle class="ff" r="19"/><g class="anim lin alt a-swb"><rect class="w" x="-6" y="-14" width="12" height="28" rx="3"/></g></g>
+    <g transform="translate(208,148)"><circle class="ff" r="19"/><g class="anim lin alt a-swa"><rect class="w" x="-6" y="-14" width="12" height="28" rx="3"/></g></g>
+    <circle class="a" cx="140" cy="52" r="7"/><circle class="a" cx="180" cy="52" r="7"/><circle class="a" cx="140" cy="148" r="7"/><circle class="a" cx="180" cy="148" r="7"/>
+    <g transform="translate(160,100)"><g class="anim lin alt a-swarrow"><path class="m" d="M0 22 V-22 M-12 -10 L0 -24 L12 -10"/></g></g></g></g></g>
+  </svg></div>
+  <div class="body">
+    <div class="head"><div><div class="cat">Drive</div><h2>Swerve drive</h2></div><button class="run" id="run-swerve" aria-pressed="false">Run</button></div>
+    <p class="what">Each corner module steers and drives its own wheel, so the robot can travel in any direction while facing any other direction.</p>
+    <dl><dt>Powered by</dt><dd>Two motors per module, eight in all, plus an absolute encoder on each steering axis</dd>
+    
+    </dl>
+    <div class="pc"><div class="pros"><h3>Pros</h3><ul><li>Moves in any direction</li><li>Dodges defense well</li><li>Lines up without turning the robot</li></ul></div><div class="cons"><h3>Cons</h3><ul><li>Expensive</li><li>Harder code and tuning</li><li>Four modules to maintain</li></ul></div></div>
+  </div>
+</article>
+
+<!-- DIFFERENTIAL SWERVE -->
+<article class="card" data-cat="drive">
+  <div class="fig"><svg viewBox="0 0 320 200" role="img" aria-label="Side view of a differential swerve module: two stacked ring gears, each driven by its own motor, with the wheel's pinion meshed between them">
+    <line class="gnd" x1="20" y1="148" x2="300" y2="148"/>
+    <path class="f" d="M90 38 H230"/>
+    <rect class="a" x="58" y="48" width="42" height="22" rx="4"/><rect class="a" x="58" y="96" width="42" height="22" rx="4"/>
+    <rect class="mf" x="100" y="52" width="120" height="14" rx="2"/>
+    <rect class="mf" x="100" y="100" width="120" height="14" rx="2"/>
+    <line class="teeth anim lin alt a-dst" x1="104" y1="59" x2="216" y2="59"/>
+    <line class="teeth anim lin alt a-dsb" x1="104" y1="107" x2="216" y2="107"/>
+    <g transform="translate(160,83)">
+      <g class="anim lin alt a-dsax"><line class="m" x1="-30" y1="0" x2="44" y2="0" style="stroke-width:5"/><rect class="mf" x="36" y="-16" width="16" height="32" rx="2"/></g>
+      <g class="anim lin alt a-dswh"><ellipse class="w" rx="10" ry="62"/><line class="tread anim lin alt a-dstr" x1="0" y1="-56" x2="0" y2="56" style="stroke-width:5"/></g>
+    </g>
+  </svg></div>
+  <div class="body">
+    <div class="head"><div><div class="cat">Drive</div><h2>Differential swerve</h2></div><button class="run" id="run-dswerve" aria-pressed="false">Run</button></div>
+    <p class="what">A swerve module with no separate steering motor. Two motors turn two ring gears. Opposite directions spin the wheel, and the same direction steers it.</p>
+    <dl><dt>Powered by</dt><dd>Two motors per module, both fixed to the frame and both helping to drive</dd>
+    
+    </dl>
+    <div class="pc"><div class="pros"><h3>Pros</h3><ul><li>All eight motors push when driving straight</li><li>Motors stay fixed to the frame</li><li>Full swerve agility</li></ul></div><div class="cons"><h3>Cons</h3><ul><li>Custom gears and bearings</li><li>Few off-the-shelf options</li><li>Steering error leaks into wheel speed</li></ul></div></div>
+  </div>
+</article>
+
+<!-- ELEVATOR -->
+<article class="card" data-cat="reach">
+  <div class="fig"><svg viewBox="0 0 320 200" role="img" aria-label="Side view of a two-stage elevator with a carriage that rides up the inner stage">
+    <line class="gnd" x1="20" y1="182" x2="300" y2="182"/>
+    <path class="f" d="M125 176 V70 M195 176 V70 M110 176 H210"/>
+    <rect class="a" x="98" y="154" width="24" height="20" rx="3"/>
+    <g class="anim alt a-stage"><path class="m" d="M136 172 V80 H184 V172"/></g>
+    <g class="anim alt a-car"><rect class="mf" x="142" y="146" width="36" height="24" rx="3"/><rect class="mf" x="176" y="160" width="42" height="7" rx="2"/><circle class="p" cx="206" cy="148" r="11"/></g>
+  </svg></div>
+  <div class="body">
+    <div class="head"><div><div class="cat">Lift and reach</div><h2>Elevator</h2></div><button class="run" id="run-elev" aria-pressed="false">Run</button></div>
+    <p class="what">Nested stages slide straight up on bearings. In a cascade rigging, the carriage travels twice as far as the stage that carries it.</p>
+    <dl><dt>Powered by</dt><dd>Motors turning a drum or sprocket that pulls rope, belt or chain</dd>
+    
+    </dl>
+    <div class="pc"><div class="pros"><h3>Pros</h3><ul><li>Tall, straight travel</li><li>Repeatable heights</li><li>Stays inside the frame</li></ul></div><div class="cons"><h3>Cons</h3><ul><li>Stages bind if out of square</li><li>High center of gravity when raised</li><li>Rigging takes care to tension</li></ul></div></div>
+  </div>
+</article>
+
+<!-- PIVOT ARM -->
+<article class="card" data-cat="reach">
+  <div class="fig"><svg viewBox="0 0 320 200" role="img" aria-label="Side view of a single-joint arm pivoting on top of a tower">
+    <line class="gnd" x1="20" y1="182" x2="300" y2="182"/>
+    <path class="f" d="M100 178 V110 M70 178 H130 M130 178 L100 135"/>
+    <g transform="translate(100,110)"><g class="anim alt a-arm"><line class="m" x1="0" y1="0" x2="108" y2="0" style="stroke-width:8"/><path class="m" d="M108 -12 H124 M108 12 H124 M108 -12 V12"/><circle class="p" cx="122" cy="0" r="9"/></g><circle class="a" r="12"/></g>
+  </svg></div>
+  <div class="body">
+    <div class="head"><div><div class="cat">Lift and reach</div><h2>Pivot arm</h2></div><button class="run" id="run-arm" aria-pressed="false">Run</button></div>
+    <p class="what">A single beam rotates about one joint. One motion covers everything from the floor to a high scoring position.</p>
+    <dl><dt>Powered by</dt><dd>A motor through a large gear reduction, often with a chain stage and an encoder on the joint</dd>
+    
+    </dl>
+    <div class="pc"><div class="pros"><h3>Pros</h3><ul><li>Long reach from few parts</li><li>One motion from floor to high</li><li>Quick to build and repair</li></ul></div><div class="cons"><h3>Cons</h3><ul><li>Heavy torque at the joint</li><li>Backlash shows at the tip</li><li>Can swing past extension limits</li></ul></div></div>
+  </div>
+</article>
+
+<!-- FOUR-BAR -->
+<article class="card" data-cat="reach">
+  <div class="fig"><svg viewBox="0 0 320 200" role="img" aria-label="Side view of a parallel four-bar linkage that keeps its end plate level as it rises">
+    <line class="gnd" x1="20" y1="182" x2="300" y2="182"/>
+    <path class="f" d="M100 178 V105 M70 178 H130"/>
+    <g transform="translate(100,115)"><g class="anim alt a-fb"><line class="m" x1="0" y1="0" x2="115" y2="0"/></g></g>
+    <g transform="translate(100,150)"><g class="anim alt a-fb"><line class="m" x1="0" y1="0" x2="115" y2="0"/>
+      <g transform="translate(115,0)"><g class="anim alt a-fbc"><line class="m" x1="0" y1="0" x2="0" y2="-35"/><rect class="mf" x="4" y="-30" width="40" height="24" rx="4"/><circle class="p" cx="46" cy="-18" r="9"/></g></g>
+    </g><circle class="a" r="10"/></g>
+    <circle class="ff" cx="100" cy="115" r="6"/>
+  </svg></div>
+  <div class="body">
+    <div class="head"><div><div class="cat">Lift and reach</div><h2>Four-bar linkage</h2></div><button class="run" id="run-fourbar" aria-pressed="false">Run</button></div>
+    <p class="what">Two parallel links swing together, so whatever is mounted on the end stays at the same angle through the whole motion.</p>
+    <dl><dt>Powered by</dt><dd>A geared motor on one link, or a pneumatic cylinder</dd>
+    
+    </dl>
+    <div class="pc"><div class="pros"><h3>Pros</h3><ul><li>Keeps the end level</li><li>Good for deploying intakes</li><li>Works with a motor or a cylinder</li></ul></div><div class="cons"><h3>Cons</h3><ul><li>Four pivots to keep tight</li><li>Arc path changes your reach</li><li>Limited range of motion</li></ul></div></div>
+  </div>
+</article>
+
+<!-- TELESCOPE -->
+<article class="card" data-cat="reach">
+  <div class="fig"><svg viewBox="0 0 320 200" role="img" aria-label="Side view of a telescoping arm: an inner tube sliding out of an outer tube">
+    <line class="gnd" x1="20" y1="182" x2="300" y2="182"/>
+    <path class="f" d="M85 160 L60 178 M85 160 L110 178 M50 178 H120"/>
+    <g transform="translate(85,160)"><g class="anim lin alt a-tpiv" style="transform:rotate(-20deg)">
+      <g class="anim lin alt a-tele2"><rect class="mf" x="20" y="-6" width="95" height="12" rx="2"/><path class="m" d="M115 0 H126 V10" style="stroke-width:5"/></g>
+      <rect class="ff" x="0" y="-11" width="100" height="22" rx="3"/></g>
+      <circle class="a" r="10"/>
+    </g>
+  </svg></div>
+  <div class="body">
+    <div class="head"><div><div class="cat">Lift and reach</div><h2>Telescoping arm</h2></div><button class="run" id="run-tele" aria-pressed="false">Run</button></div>
+    <p class="what">One tube slides inside another to change length. Often mounted on a pivot so the robot controls both angle and reach.</p>
+    <dl><dt>Powered by</dt><dd>A motor pulling rope or belt, sometimes helped by constant-force springs</dd>
+    
+    </dl>
+    <div class="pc"><div class="pros"><h3>Pros</h3><ul><li>Long reach that stows short</li><li>Good for climbing hooks</li><li>Reach is independent of angle</li></ul></div><div class="cons"><h3>Cons</h3><ul><li>Slop between tubes</li><li>Hard to route wires</li><li>Pivot load grows with extension</li></ul></div></div>
+  </div>
+</article>
+
+<!-- DOUBLE-JOINTED ARM -->
+<article class="card" data-cat="reach">
+  <div class="fig"><svg viewBox="0 0 320 200" role="img" aria-label="Side view of a double-jointed arm: a shoulder joint on a tower and an elbow joint partway along, unfolding to reach up and out">
+    <line class="gnd" x1="20" y1="182" x2="300" y2="182"/>
+    <path class="f" d="M100 178 V120 M70 178 H130 M130 178 L100 142"/>
+    <g transform="translate(100,120)"><g class="anim alt a-sh">
+      <line class="m" x1="0" y1="0" x2="80" y2="0" style="stroke-width:8"/>
+      <g transform="translate(80,0)"><g class="anim alt a-el">
+        <line class="m" x1="0" y1="0" x2="70" y2="0"/>
+        <path class="m" d="M70 -10 H82 M70 10 H82 M70 -10 V10" style="stroke-width:5"/>
+        <circle class="p" cx="82" cy="0" r="8"/>
+      </g><circle class="a" r="9"/></g>
+    </g><circle class="a" r="12"/></g>
+  </svg></div>
+  <div class="body">
+    <div class="head"><div><div class="cat">Lift and reach</div><h2>Double-jointed arm</h2></div><button class="run" id="run-djarm" aria-pressed="false">Run</button></div>
+    <p class="what">A shoulder and an elbow, like a human arm. Two joints let it fold up small and then place the end almost anywhere in front of or behind the robot.</p>
+    <dl><dt>Powered by</dt><dd>One geared motor per joint. The elbow motor often sits low and drives the joint through chain or belt</dd>
+    
+    </dl>
+    <div class="pc"><div class="pros"><h3>Pros</h3><ul><li>Reaches many positions</li><li>Folds up compact</li><li>Can score front and back</li></ul></div><div class="cons"><h3>Cons</h3><ul><li>Joints load each other</li><li>Needs kinematics and path planning</li><li>Backlash adds up at the tip</li></ul></div></div>
+  </div>
+</article>
+
+<!-- DIFFERENTIAL -->
+<article class="card" data-cat="reach">
+  <div class="fig"><svg viewBox="0 0 320 200" role="img" aria-label="Front view of a differential wrist: two motor-driven bevel gears on a shared axis mesh with one output gear that carries the gripper">
+    <path class="f" d="M92 150 V174 H228 V150"/>
+    <path class="f" d="M100 120 H110 M210 120 H220"/>
+    <rect class="a" x="52" y="106" width="48" height="28" rx="4"/><rect class="a" x="220" y="106" width="48" height="28" rx="4"/>
+    <polygon class="mf" points="106,94 131,104 131,136 106,146"/>
+    <polygon class="mf" points="214,94 189,104 189,136 214,146"/>
+    <line class="teeth anim lin alt a-dgl" x1="119" y1="102" x2="119" y2="138"/>
+    <line class="teeth anim lin alt a-dgr" x1="201" y1="102" x2="201" y2="138"/>
+    <g transform="translate(160,120)"><g class="anim lin alt a-dpitch">
+      <polygon class="mf" points="-27,-18 27,-18 17,-36 -17,-36"/>
+      <line class="teeth anim lin alt a-dgo" x1="-18" y1="-27" x2="18" y2="-27"/>
+      <line class="m" x1="0" y1="-36" x2="0" y2="-66"/>
+      <g class="anim lin alt a-droll"><rect class="mf" x="-38" y="-78" width="76" height="12" rx="3"/><path class="m" d="M-34 -78 V-92 M34 -78 V-92" style="stroke-width:5"/><circle class="p" cx="20" cy="-90" r="9"/></g>
+    </g></g>
+  </svg></div>
+  <div class="body">
+    <div class="head"><div><div class="cat">Lift and reach</div><h2>Differential wrist</h2></div><button class="run" id="run-diff" aria-pressed="false">Run</button></div>
+    <p class="what">Two motors share two motions through bevel gears. Turn the side gears opposite ways and the output rolls. Turn them the same way and it pitches. Most often used as a wrist.</p>
+    <dl><dt>Powered by</dt><dd>Two motors, one on each side gear, both mounted on the fixed side of the joint</dd>
+    
+    </dl>
+    <div class="pc"><div class="pros"><h3>Pros</h3><ul><li>Two axes in a small package</li><li>Both motors add torque to either motion</li><li>Motors stay off the moving end</li></ul></div><div class="cons"><h3>Cons</h3><ul><li>Bevel gear backlash</li><li>Code must mix the two motors</li><li>Needs a sensor for each axis</li></ul></div></div>
+  </div>
+</article>
+
+<!-- BELT DIFFERENTIAL -->
+<article class="card" data-cat="reach">
+  <div class="fig"><svg viewBox="0 0 320 200" role="img" aria-label="Front view of a belt differential: two belt loops grip opposite sides of one pulley on a carriage, lifting it or turning its arm">
+    <path class="f" d="M95 184 H225"/>
+    <rect class="m anim lin alt a-bl" x="110" y="28" width="24" height="152" rx="12" style="stroke-dasharray:12 8;stroke-width:5"/>
+    <rect class="m anim lin alt a-br" x="186" y="28" width="24" height="152" rx="12" style="stroke-dasharray:12 8;stroke-width:5"/>
+    <circle class="a" cx="122" cy="166" r="8"/><circle class="a" cx="198" cy="166" r="8"/>
+    <g class="anim lin alt a-bcar"><g transform="translate(160,130)"><g class="anim lin alt a-barm">
+      <circle class="mf" r="24"/><path class="sp" d="M-16 0 H16"/>
+      <line class="m" x1="0" y1="-24" x2="0" y2="-54"/><circle class="p" cx="0" cy="-58" r="8"/>
+    </g></g></g>
+  </svg></div>
+  <div class="body">
+    <div class="head"><div><div class="cat">Lift and reach</div><h2>Belt differential</h2></div><button class="run" id="run-bdiff" aria-pressed="false">Run</button></div>
+    <p class="what">Two belts grip opposite sides of one pulley on a carriage. Run both belts the same way and the carriage travels. Run them opposite ways and the pulley turns an arm in place.</p>
+    <dl><dt>Powered by</dt><dd>Two motors on the frame, one per belt or chain</dd>
+    
+    </dl>
+    <div class="pc"><div class="pros"><h3>Pros</h3><ul><li>Lift and rotation from two fixed motors</li><li>No motor or wiring on the carriage</li><li>Light moving mass</li></ul></div><div class="cons"><h3>Cons</h3><ul><li>Belt stretch affects both motions</li><li>Motors must stay in step</li><li>Harder to tune than separate axes</li></ul></div></div>
+  </div>
+</article>
+
+<!-- ROLLER INTAKE -->
+<article class="card" data-cat="collect">
+  <div class="fig"><svg viewBox="0 0 320 200" role="img" aria-label="Side view of a roller intake reaching over the bumper to pull a ball into the robot">
+    <line class="gnd" x1="20" y1="182" x2="300" y2="182"/>
+    <circle class="w" cx="70" cy="168" r="12"/><circle class="w" cx="130" cy="168" r="12"/>
+    <rect class="ff" x="40" y="140" width="120" height="26" rx="5"/>
+    <path class="f" d="M50 138 V118 H150 V138"/>
+    <circle class="p anim lin a-ballin" cx="300" cy="162" r="18"/>
+    <path class="m" d="M140 122 L196 96 L222 130"/>
+    <g transform="translate(196,96)"><g class="anim lin a-spin"><circle class="mf" r="10"/><line class="sp" x1="-7" y1="0" x2="7" y2="0"/></g></g>
+    <g transform="translate(222,130)"><g class="anim lin a-spin"><circle class="mf" r="13"/><line class="sp" x1="-9" y1="0" x2="9" y2="0"/></g></g>
+    <circle class="a" cx="140" cy="122" r="8"/>
+  </svg></div>
+  <div class="body">
+    <div class="head"><div><div class="cat">Collect and hold</div><h2>Roller intake</h2></div><button class="run" id="run-intake" aria-pressed="false">Run</button></div>
+    <p class="what">Spinning rollers or compliant wheels grab a game piece on contact and pull it into the robot, usually from over the bumper.</p>
+    <dl><dt>Powered by</dt><dd>One or two motors on the rollers, plus a motor or cylinder to deploy it</dd>
+    
+    </dl>
+    <div class="pc"><div class="pros"><h3>Pros</h3><ul><li>Picks up at full driving speed</li><li>Forgiving of alignment</li><li>Wide pickup zone</li></ul></div><div class="cons"><h3>Cons</h3><ul><li>Sits outside the frame and takes hits</li><li>Squeeze on the piece needs tuning</li><li>Usually needs a deploy mechanism</li></ul></div></div>
+  </div>
+</article>
+
+<!-- CLAW -->
+<article class="card" data-cat="collect">
+  <div class="fig"><svg viewBox="0 0 320 200" role="img" aria-label="Top view of a two-finger claw closing on a game piece">
+    <rect class="a" x="45" y="91" width="52" height="18" rx="4"/>
+    <rect class="ff" x="95" y="66" width="38" height="68" rx="4"/>
+    <circle class="p" cx="205" cy="100" r="19"/>
+    <g transform="translate(128,80)"><g class="anim alt a-clawu"><path class="m" d="M0 0 H95 V10"/></g></g>
+    <g transform="translate(128,120)"><g class="anim alt a-clawl"><path class="m" d="M0 0 H95 V-10"/></g></g>
+  </svg></div>
+  <div class="body">
+    <div class="head"><div><div class="cat">Collect and hold</div><h2>Claw</h2></div><button class="run" id="run-claw" aria-pressed="false">Run</button></div>
+    <p class="what">Two fingers pinch a game piece and hold it by clamping force. Usually rides on the end of an arm or elevator.</p>
+    <dl><dt>Powered by</dt><dd>A pneumatic cylinder, or a small motor or servo</dd>
+    
+    </dl>
+    <div class="pc"><div class="pros"><h3>Pros</h3><ul><li>Firm grip on awkward shapes</li><li>Clean, controlled release</li><li>Simple mechanism</li></ul></div><div class="cons"><h3>Cons</h3><ul><li>Driver has to line it up</li><li>Slower than rollers</li><li>Pneumatics add a compressor and tanks</li></ul></div></div>
+  </div>
+</article>
+
+<!-- INDEXER -->
+<article class="card" data-cat="collect">
+  <div class="fig"><svg viewBox="0 0 320 200" role="img" aria-label="Side view of a belt conveyor carrying game pieces between two pulleys">
+    <path class="f" d="M80 120 V176 M240 120 V176 M60 176 H260"/>
+    <circle class="p anim lin a-ride" cx="75" cy="86" r="13" style="animation-delay:-.4s"/>
+    <circle class="p anim lin a-ride" cx="75" cy="86" r="13" style="animation-delay:-1.2s"/>
+    <circle class="p anim lin a-ride" cx="75" cy="86" r="13" style="animation-delay:-2s"/>
+    <rect class="m anim lin a-dash" x="62" y="102" width="196" height="36" rx="18" style="stroke-dasharray:12 8;stroke-width:5"/>
+    <circle class="ff" cx="80" cy="120" r="12"/><circle class="ff" cx="240" cy="120" r="12"/>
+    <circle class="a" cx="240" cy="120" r="7"/>
+  </svg></div>
+  <div class="body">
+    <div class="head"><div><div class="cat">Collect and hold</div><h2>Indexer</h2></div><button class="run" id="run-index" aria-pressed="false">Run</button></div>
+    <p class="what">Belts or rollers carry pieces from the intake, hold them in order, and feed them to the scoring mechanism one at a time.</p>
+    <dl><dt>Powered by</dt><dd>One or two motors, with beam-break sensors to know where each piece is</dd>
+    
+    </dl>
+    <div class="pc"><div class="pros"><h3>Pros</h3><ul><li>Stores several pieces</li><li>Feeds a shooter at a steady rate</li><li>Separates intake timing from scoring</li></ul></div><div class="cons"><h3>Cons</h3><ul><li>Jams</li><li>Easy to lose count of pieces</li><li>Takes up space inside the robot</li></ul></div></div>
+  </div>
+</article>
+
+<!-- SHOOTER -->
+<article class="card" data-cat="score">
+  <div class="fig"><svg viewBox="0 0 320 200" role="img" aria-label="Side view of a flywheel shooter: a ball rolls between a spinning wheel and a curved hood, then launches">
+    <line class="gnd" x1="20" y1="182" x2="300" y2="182"/>
+    <path class="f" d="M120 125 V178 M90 178 H150 M40 168 L72 154"/>
+    <path class="f" d="M71.5 153 A56 56 0 0 1 92 76.5" style="stroke-width:6"/>
+    <g transform="translate(120,125)">
+      <g class="anim lin a-arc" style="transform:rotate(150deg)"><circle class="p" cx="43" cy="0" r="12"/></g>
+      <g class="anim lin a-spin"><circle class="mf" r="30"/><path class="sp" d="M-22 0 H22 M0 -22 V22"/></g>
+      <circle class="a" r="9"/>
+    </g>
+    <circle class="p anim lin a-fly" cx="98.5" cy="87.8" r="12" style="opacity:0"/>
+  </svg></div>
+  <div class="body">
+    <div class="head"><div><div class="cat">Score and climb</div><h2>Flywheel shooter</h2></div><button class="run" id="run-shoot" aria-pressed="false">Run</button></div>
+    <p class="what">A fast wheel squeezes the piece against a curved hood and throws it. Wheel speed sets distance, and hood angle sets the arc.</p>
+    <dl><dt>Powered by</dt><dd>One or two brushless motors held at a target speed by velocity control</dd>
+    
+    </dl>
+    <div class="pc"><div class="pros"><h3>Pros</h3><ul><li>Scores from far away</li><li>Fast rate of fire</li><li>Few moving parts</li></ul></div><div class="cons"><h3>Cons</h3><ul><li>Wheel slows after every shot</li><li>Worn pieces fly differently</li><li>Accuracy depends on aim and distance</li></ul></div></div>
+  </div>
+</article>
+
+<!-- TURRET -->
+<article class="card" data-cat="score">
+  <div class="fig"><svg viewBox="0 0 320 200" role="img" aria-label="Top view of a turret: a shooter barrel rotating on a ring in the middle of the robot">
+    <rect class="f" x="95" y="35" width="130" height="130" rx="3"/>
+    <circle class="f" cx="160" cy="100" r="44"/>
+    <circle class="a" cx="204" cy="140" r="9"/>
+    <g transform="translate(160,100)"><g class="anim alt a-sweep"><rect class="mf" x="-12" y="-72" width="24" height="78" rx="4"/><circle class="mf" r="17"/><circle class="p" cx="0" cy="-60" r="7"/></g></g>
+  </svg></div>
+  <div class="body">
+    <div class="head"><div><div class="cat">Score and climb</div><h2>Turret</h2></div><button class="run" id="run-turret" aria-pressed="false">Run</button></div>
+    <p class="what">A rotating platform that points the shooter by itself, so the drivetrain does not have to turn to aim.</p>
+    <dl><dt>Powered by</dt><dd>One motor on a large ring gear or belt, usually aimed with a camera</dd>
+    
+    </dl>
+    <div class="pc"><div class="pros"><h3>Pros</h3><ul><li>Aims while the robot keeps driving</li><li>Frees the driver from aiming</li><li>Enables shooting on the move</li></ul></div><div class="cons"><h3>Cons</h3><ul><li>Wires wrap and limit rotation</li><li>Adds weight up high</li><li>Long build and tuning time</li></ul></div></div>
+  </div>
+</article>
+
+<!-- CLIMBER -->
+<article class="card" data-cat="score">
+  <div class="fig"><svg viewBox="0 0 320 200" role="img" aria-label="Side view of a winch climber pulling the robot up toward a bar">
+    <line class="gnd" x1="20" y1="182" x2="300" y2="182"/>
+    <line class="m" x1="160" y1="40" x2="160" y2="150" style="stroke-width:4"/>
+    <circle class="m" cx="160" cy="30" r="11" style="stroke-width:5"/>
+    <circle class="ff" cx="160" cy="30" r="7"/>
+    <g class="anim alt a-climb">
+      <circle class="w" cx="125" cy="166" r="11"/><circle class="w" cx="195" cy="166" r="11"/>
+      <rect class="ff" x="105" y="128" width="110" height="32" rx="5"/>
+      <circle class="a" cx="160" cy="144" r="11"/>
+    </g>
+  </svg></div>
+  <div class="body">
+    <div class="head"><div><div class="cat">Score and climb</div><h2>Climber</h2></div><button class="run" id="run-climb" aria-pressed="false">Run</button></div>
+    <p class="what">A hook reaches a bar or chain, then a winch reels in and lifts the entire robot off the floor for endgame points.</p>
+    <dl><dt>Powered by</dt><dd>One or two motors through a high reduction, winding strap or rope onto a drum</dd>
+    
+    </dl>
+    <div class="pc"><div class="pros"><h3>Pros</h3><ul><li>Many points for one short action</li><li>Does not depend on game pieces</li><li>Simple once it is reliable</li></ul></div><div class="cons"><h3>Cons</h3><ul><li>Must hold after the robot is disabled</li><li>Carries the whole robot's weight</li><li>Used only at the end of the match</li></ul></div></div>
+  </div>
+</article>
+
+</main>
+
+<footer>Drawings are schematics, not build plans. Real robots combine several of these: a common stack is a swerve drive, a roller intake, an indexer, and either a shooter or an elevator with an end effector.</footer>
+</div>
+
+<script>
+(function(){
+  var cards=[].slice.call(document.querySelectorAll('.card'));
+  var chips=[].slice.call(document.querySelectorAll('.chip'));
+  var runAll=document.getElementById('runall');
+
+  function setRun(card,on){
+    card.classList.toggle('on',on);
+    var b=card.querySelector('.run');
+    b.setAttribute('aria-pressed',on?'true':'false');
+    b.textContent=on?'Stop':'Run';
+  }
+  function syncAll(){
+    var vis=cards.filter(function(c){return !c.hidden});
+    var all=vis.length>0&&vis.every(function(c){return c.classList.contains('on')});
+    runAll.setAttribute('aria-pressed',all?'true':'false');
+    runAll.textContent=all?'Stop all':'Run all';
+  }
+  cards.forEach(function(c){
+    c.querySelector('.run').addEventListener('click',function(){
+      setRun(c,!c.classList.contains('on'));syncAll();
+    });
+  });
+  runAll.addEventListener('click',function(){
+    var on=runAll.getAttribute('aria-pressed')!=='true';
+    cards.forEach(function(c){ if(!c.hidden) setRun(c,on); });
+    syncAll();
+  });
+  chips.forEach(function(ch){
+    ch.addEventListener('click',function(){
+      var f=ch.getAttribute('data-f');
+      chips.forEach(function(o){o.setAttribute('aria-pressed',o===ch?'true':'false')});
+      cards.forEach(function(c){
+        c.hidden=!(f==='all'||c.getAttribute('data-cat')===f);
+        if(c.hidden) setRun(c,false);
+      });
+      syncAll();
+    });
+  });
+})();
+</script>
+</body>
+</html>
