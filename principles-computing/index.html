@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Principles of Computing</title>
+  <link rel="stylesheet" href="../capstone-csharp/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/">Principles <span>of Computing</span></a>
+    <div class="player" id="player"></div>
+    <nav class="topnav">
+      <a class="btn ghost" id="open-class" href="#/class" hidden>Class</a>
+      <a class="btn ghost" href="#/grades">Grades</a>
+      <button type="button" class="btn ghost" id="open-report">Progress report</button>
+      <button type="button" class="btn ghost" id="open-settings">Settings</button>
+      <button type="button" class="btn" id="account" hidden></button>
+    </nav>
+  </header>
+
+  <main id="app"></main>
+
+  <footer class="footer" id="footer"></footer>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <dialog class="dialog" id="dialog"></dialog>
+
+  <noscript>This site needs JavaScript turned on.</noscript>
+  <script src="../capstone-csharp/js/checker.js"></script>
+  <script src="js/course.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="../capstone-csharp/js/cloud.js"></script>
+  <script src="js/site.js"></script>
+  <script src="../capstone-csharp/js/app.js"></script>
+</body>
+</html>
