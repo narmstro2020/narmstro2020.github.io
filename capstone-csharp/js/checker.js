@@ -174,6 +174,65 @@
     return 'Right so far, but not finished. ' + rest.length + ' more piece' + (rest.length === 1 ? '' : 's') + ' to go.';
   }
 
+  // Compares a whole pasted file against the expected code, for the "check your file" step.
+  // Comments, spacing and line breaks never count. Returns:
+  //   { status: 'match' }
+  //   { status: 'empty' }
+  //   { status: 'wrong', line, lineText, message }     the first piece that differs, by line in the paste
+  //   { status: 'short', line, lineText, expectedLine } the paste is right so far but stops early
+  //   { status: 'extra', line, lineText, message }     the paste carries on after the expected code ends
+  // line is 1-based. expectedLine is the line of expected code that should come next.
+  function checkFile(expectedSrc, pastedText) {
+    var pasted = String(pastedText).replace(/\r\n?/g, '\n');
+    var expected = tokenize(expectedSrc);
+    var typed = tokenize(pasted);
+    if (typed.length === 0) return { status: 'empty' };
+
+    function where(text, offset) {
+      var line = text.slice(0, offset).split('\n').length;
+      return { line: line, lineText: text.split('\n')[line - 1].trim() };
+    }
+    function result(status, at, extra) {
+      var out = where(pasted, at);
+      out.status = status;
+      for (var key in extra) out[key] = extra[key];
+      return out;
+    }
+
+    for (var i = 0; i < typed.length; i++) {
+      var got = typed[i];
+      if (i >= expected.length) {
+        return result('extra', got.s, { message: 'The file should end before `' + got.t + '`. Remove the extra code.' });
+      }
+      if (got.t === expected[i].t && !got.open) continue;
+      return result('wrong', got.s, { message: describeError(expected, typed, i).message });
+    }
+    if (typed.length === expected.length) return { status: 'match' };
+    var next = expected[typed.length];
+    return result('short', typed[typed.length - 1].s, { expectedLine: where(expectedSrc, next.s).lineText });
+  }
+
+  // True when the code contains the fragment, token for token, wherever it sits and however it is spaced.
+  // Used for "your program must have this piece" checks on code the student designed.
+  function containsCode(src, fragment) {
+    var hay = tokenize(String(src));
+    var need = tokenize(String(fragment));
+    if (need.length === 0) return true;
+    for (var i = 0; i + need.length <= hay.length; i++) {
+      var j = 0;
+      while (j < need.length && hay[i + j].t === need[j].t) j++;
+      if (j === need.length) return true;
+    }
+    return false;
+  }
+
+  // True when pasted console output contains the expected text. Runs of spaces and line breaks count as one space.
+  function outputHas(output, expected) {
+    var squash = function (text) { return String(text).replace(/\s+/g, ' ').trim(); };
+    var want = squash(expected);
+    return want === '' || squash(output).indexOf(want) !== -1;
+  }
+
   function escapeHtml(s) {
     return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
@@ -203,7 +262,7 @@
   }
 
   var api = {
-    tokenize: tokenize, check: check, describeUnfinished: describeUnfinished,
+    tokenize: tokenize, check: check, checkFile: checkFile, containsCode: containsCode, outputHas: outputHas, describeUnfinished: describeUnfinished,
     highlight: highlight, escapeHtml: escapeHtml
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

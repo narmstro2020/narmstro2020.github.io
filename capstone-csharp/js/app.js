@@ -22,15 +22,12 @@
     [1800, 'Junior Developer'], [3000, 'Builder'], [4500, 'Debugger'], [6500, 'Developer'],
     [9000, 'Designer'], [12000, 'Senior Developer'], [16000, 'Architect'], [21000, 'Tech Lead']
   ];
-  var CLEAN_TARGET = 0.9;   // share of typed steps that must be clean for the second star
   var BADGES = [
-    { id: 'first-line', name: 'First Line', how: 'Finish your first typed step.' },
-    { id: 'combo-10', name: 'On a Roll', how: '10 clean steps in a row.' },
-    { id: 'combo-25', name: 'Locked In', how: '25 clean steps in a row.' },
+    { id: 'first-line', name: 'First Program', how: 'Get your first lab file to match.' },
     { id: 'lines-100', name: '100 Lines', how: 'Type 100 lines of code.' },
     { id: 'lines-500', name: '500 Lines', how: 'Type 500 lines of code.' },
     { id: 'lines-1000', name: '1,000 Lines', how: 'Type 1,000 lines of code.' },
-    { id: 'memory', name: 'From Memory', how: 'Earn three stars on a lab.' },
+    { id: 'memory', name: 'First Try', how: 'Earn three stars on a lab: match the file on the first check.' },
     { id: 'perfect-check', name: 'Perfect Check', how: 'Score 100% on a knowledge check.' }
   ];
   var BASE_BADGES = BADGES.slice();
@@ -165,7 +162,7 @@
     }).join('');
   }
 
-  var TYPE_NAMES = { read: 'Reading', lab: 'Coding lab', quiz: 'Knowledge check' };
+  var TYPE_NAMES = { read: 'Reading', lab: 'Coding lab', quiz: 'Knowledge check', build: 'Build it' };
 
   function typeChip(type) {
     return '<span class="chip chip-' + type + '">' + TYPE_NAMES[type] + '</span>';
@@ -179,6 +176,8 @@
       var best = Math.max.apply(null, p.attempts.map(function (a) { return a.right / a.total; }));
       return Math.round(lesson.points * best * 100) / 100;
     }
+    // Build activities are scored by the teacher.
+    if (lesson.type === 'build') return p.score ? p.score.total : null;
     return p.done ? lesson.points : null;
   }
 
@@ -313,8 +312,8 @@
 
     html += '<section class="howto"><h2>How it works</h2><ol>' +
       '<li><strong>Readings</strong> teach each chapter. Read a page, answer the practice questions, move on. They are not graded.</li>' +
-      '<li><strong>Coding labs</strong> build a real C# file one step at a time. Type each step here, then put the same lines in Visual Studio and run it. Finishing a lab earns its points. Stars are for practice: two for ' +
-        Math.round(CLEAN_TARGET * 100) + '% clean steps, three for doing that in Memory mode.</li>' +
+      '<li><strong>Coding labs</strong> build a real C# program one step at a time. Set up the starter project in Visual Studio, type each step there, then paste your finished file here to be checked. Finishing a lab earns its points. Stars are for practice: three when your file matches on the first check.</li>' +
+      '<li><strong>Build it</strong> activities give you a goal and no code. You plan it, write it, and hand it in for your teacher to score.</li>' +
       '<li><strong>Knowledge checks</strong> are graded. You get two attempts and the better score counts.</li>' +
       '<li>Work through each module in order. <strong>Next up</strong> marks where you are.</li>' +
       '</ol></section>';
@@ -338,13 +337,15 @@
       quest.lessons.forEach(function (id) {
         var lesson = COURSE.lessons[id];
         var p = peekProgress(id);
-        var pct = p.done ? 100 : Math.round(100 * p.step / lesson.steps.length);
-        var started = p.step > 0 || (p.answers && Object.keys(p.answers).length > 0);
+        var pct = p.done ? 100 : lesson.steps.length ? Math.round(100 * p.step / lesson.steps.length) : 0;
+        var started = p.step > 0 || (p.answers && Object.keys(p.answers).length > 0) ||
+          (p.fields && Object.keys(p.fields).some(function (key) { return p.fields[key]; }));
         var status = p.done ? 'done' : (started ? 'started' : (id === upNext ? 'next' : 'ready'));
         var got = earnedPoints(lesson, p);
         var left;
         if (lesson.type === 'lab') left = starsHtml(p.stars);
         else if (lesson.type === 'quiz') left = '<span class="score">' + (waiting(lesson, p) ? 'Waiting for score' : got === null ? 'Not taken' : fmtPoints(got) + ' / ' + lesson.points) + '</span>';
+        else if (lesson.type === 'build') left = '<span class="score">' + (p.handedAt || p.score ? buildStatus(lesson, p).replace(/^./, function (c) { return c.toUpperCase(); }) : started ? 'Started' : '') + '</span>';
         else left = '<span class="score">' + (p.done ? 'Read' : started ? 'Started' : '') + '</span>';
         var right = (id === upNext && !p.done ? '<strong class="nexttag">Next up</strong> · ' : '') +
           (lesson.points ? lesson.points + ' pts' : 'Not graded');
@@ -411,51 +412,52 @@
     document.title = lesson.title + ' · ' + SITE;
     if (lesson.type === 'read') renderReading(lesson);
     else if (lesson.type === 'quiz') renderQuiz(lesson);
+    else if (lesson.type === 'build') renderBuild(lesson);
     else renderLab(lesson);
   }
 
-  function renderLab(lesson) {
-    var id = lesson.id;
+  // Labs: the student types each step in Visual Studio, then pastes the file here to be checked.
 
-    var p = progress(id);
+  // The last step that adds code. The file is checked once the student is past it.
+  function lastCodeStep(lesson) {
+    for (var i = lesson.steps.length - 1; i >= 0; i--) {
+      if (lesson.steps[i].kind !== 'check' && lesson.steps[i].kind !== 'task') return i;
+    }
+    return -1;
+  }
+
+  function needsFileCheck(lesson, p) {
+    var last = lastCodeStep(lesson);
+    return last >= 0 && !p.checked && p.step > last;
+  }
+
+  function renderLab(lesson) {
+    var p = progress(lesson.id);
     var total = lesson.steps.length;
-    var atEnd = p.step >= total;
+    var gate = needsFileCheck(lesson, p);
+    var atEnd = p.step >= total && !gate;
     var pct = Math.round(100 * Math.min(p.step, total) / total);
 
     app.className = 'lesson';
     app.innerHTML =
-      lessonHead(lesson, atEnd ? 'Finished' : 'Step ' + (p.step + 1) + ' of ' + total,
-        '<div class="mode" role="group" aria-label="Mode">' +
-          '<button type="button" data-mode="guided" class="' + (p.mode === 'guided' ? 'on' : '') + '" title="The code stays on screen while you type.">Guided</button>' +
-          '<button type="button" data-mode="memory" class="' + (p.mode === 'memory' ? 'on' : '') + '" title="The code hides when you start typing. Needed for three stars.">Memory</button>' +
-        '</div>' +
-        '<div class="combo' + (state.combo >= 3 ? ' hot' : '') + '" title="Clean steps in a row">Combo <strong>' + state.combo + '</strong></div>') +
+      lessonHead(lesson, atEnd ? 'Finished' : gate ? 'Check your file' : 'Step ' + (p.step + 1) + ' of ' + total) +
       '<div class="progressbar"><span style="width:' + pct + '%"></span></div>' +
       '<div class="lesson-body"><section class="stepcard" id="stepcard"></section>' +
       '<aside class="filepanel" id="filepanel"></aside></div>';
 
-    app.querySelectorAll('.mode button').forEach(function (button) {
-      button.addEventListener('click', function () { changeMode(lesson, button.dataset.mode); });
-    });
-
     renderFilePanel(lesson, p);
-    if (atEnd) renderFinished(lesson, p);
+    if (gate) renderFileCheck(lesson, p);
+    else if (atEnd) renderFinished(lesson, p);
     else renderStep(lesson, p);
   }
 
-  function changeMode(lesson, mode) {
-    var p = progress(lesson.id);
-    if (p.mode === mode) return;
-    if (p.step > 0 && p.step < lesson.steps.length &&
-        !confirm('Changing mode starts this lab again from step 1. Change it?')) return;
-    restart(lesson, mode);
-  }
-
-  function restart(lesson, mode) {
+  function restart(lesson) {
     var p = progress(lesson.id);
     p.step = 0;
     p.missed = [];
-    p.mode = mode;
+    p.fails = 0;
+    p.shown = {};
+    p.checked = false;
     p.t = Date.now();
     run = null;
     save();
@@ -468,6 +470,20 @@
     var upTo = p.step >= total ? lesson.steps[total - 1].to : lesson.steps[p.step].from;
     var lines = file.lines.slice(0, upTo);
     var range = run.lastRange;
+    // A recall step's code stays out of the panel until the file has been checked, unless the
+    // student asked to see it. Otherwise pressing Next would give the answer away.
+    var hide = {};
+    if (!p.checked) {
+      lesson.steps.forEach(function (step, index) {
+        if (!step.faded || index >= p.step || (p.shown && p.shown[index])) return;
+        var first = -1;
+        for (var k = step.from; k < step.to && k < upTo; k++) {
+          if (first === -1 && lines[k].trim() !== '') first = k;
+          hide[k] = 'skip';
+        }
+        if (first !== -1) hide[first] = lines[first].match(/^\s*/)[0] + '// (the code you wrote for this step)';
+      });
+    }
     var panel = document.getElementById('filepanel');
 
     var body;
@@ -479,28 +495,22 @@
       var freshTo = range ? range[1] : 0;
       while (freshFrom < freshTo && lines[freshFrom].trim() === '') freshFrom++;
       while (freshTo > freshFrom && lines[freshTo - 1].trim() === '') freshTo--;
-      var highlighted = C.highlight(lines.join('\n')).split('\n');
+      var shown = [];
+      lines.forEach(function (text, index) {
+        if (hide[index] === 'skip') return;
+        shown.push({ text: hide[index] || text, fresh: index >= freshFrom && index < freshTo });
+      });
+      var highlighted = C.highlight(shown.map(function (line) { return line.text; }).join('\n')).split('\n');
       body = '<pre class="code file" id="filecode">' + highlighted.map(function (lineHtml, index) {
-        var fresh = index >= freshFrom && index < freshTo;
-        return '<span class="line' + (fresh ? ' fresh' : '') + '">' + (lineHtml || ' ') + '</span>';
+        return '<span class="line' + (shown[index].fresh ? ' fresh' : '') + '">' + (lineHtml || ' ') + '</span>';
       }).join('') + '</pre>';
     }
 
     panel.innerHTML =
       '<header><div class="filepath"><span class="chip chip-lab">' + esc(lesson.project) + '</span>' +
-        '<span class="path" title="' + escAttr(lesson.path) + '">' + esc(lesson.path) + '</span></div>' +
-        '<div class="row">' +
-          '<button type="button" class="btn small" id="copy-new"' + (range ? '' : ' disabled') + '>Copy new lines</button>' +
-          '<button type="button" class="btn small ghost" id="copy-all"' + (lines.length ? '' : ' disabled') + '>Copy file so far</button>' +
-        '</div></header>' + body +
-      '<p class="panel-note">This is what your file in Visual Studio should look like so far. New lines are highlighted.</p>';
-
-    document.getElementById('copy-new').addEventListener('click', function () {
-      copyText(file.lines.slice(range[0], range[1]).join('\n') + '\n', 'New lines copied. Paste them into Visual Studio.');
-    });
-    document.getElementById('copy-all').addEventListener('click', function () {
-      copyText(lines.join('\n') + '\n', 'File so far copied.');
-    });
+        '<span class="path" title="' + escAttr(lesson.path) + '">' + esc(lesson.path) + '</span></div></header>' + body +
+      '<p class="panel-note">This is what your file in Visual Studio should look like so far. New lines are highlighted.' +
+      (Object.keys(hide).length ? ' Steps you wrote yourself are shown as a comment until your file has been checked.' : '') + '</p>';
 
     var code = document.getElementById('filecode');
     if (code) {
@@ -511,22 +521,49 @@
   }
 
   function introHtml(lesson) {
-    var where = lesson.part === 1
-      ? 'In Visual Studio, create or open the <strong>' + esc(lesson.project) + '</strong> project and open <code>' + esc(lesson.path) + '</code>.'
-      : 'Keep going in <code>' + esc(lesson.path.split('/').pop()) + '</code>, right where part ' + (lesson.part - 1) + ' stopped.';
-    return orderNote(lesson) + '<div class="intro">' + (lesson.intro ? '<p>' + rich(lesson.intro) + '</p>' : '') + '<p>' + where + '</p></div>';
+    var where = lesson.part > 1
+      ? '<p>Keep going in <code>' + esc(lesson.path.split('/').pop()) + '</code>, right where part ' + (lesson.part - 1) + ' stopped.</p>'
+      : lesson.steps[0].setup ? ''
+      : '<p>In Visual Studio, open the <strong>' + esc(lesson.project) + '</strong> project and open <code>' + esc(lesson.path) + '</code>.</p>';
+    return orderNote(lesson) + '<div class="intro">' + (lesson.intro ? '<p>' + rich(lesson.intro) + '</p>' : '') + where + '</div>';
+  }
+
+  // The standard first step of a lab that starts a new project.
+  function setupHtml(lesson) {
+    return '<p class="explain">Every lab starts from an empty starter project in Visual Studio. Set yours up before you type anything.</p>' +
+      '<ol class="setup">' +
+      '<li>Open Visual Studio and choose <strong>Create a new project</strong>.</li>' +
+      '<li>Pick <strong>Console App</strong>. Use the one tagged <strong>C#</strong>, not Visual Basic and not .NET Framework. Press <strong>Next</strong>.</li>' +
+      '<li>Name the project <code>' + esc(lesson.project) + '</code>, spelled and capitalized exactly like that. Press <strong>Next</strong>.</li>' +
+      '<li>Leave the newest .NET version selected and tick <strong>Do not use top-level statements</strong>. Press <strong>Create</strong>.</li>' +
+      '<li>Visual Studio opens <code>Program.cs</code> with some code already in it. Click in the file, press <kbd>Ctrl</kbd>+<kbd>A</kbd> to select it all, and press <kbd>Delete</kbd>. You start from an empty file.</li>' +
+      '</ol>' +
+      '<p class="tip muted">Keep this page and Visual Studio side by side. You read each step here and type it there.</p>';
   }
 
   function renderStep(lesson, p) {
     var step = lesson.steps[p.step];
     var card = document.getElementById('stepcard');
     var html = p.step === 0 ? introHtml(lesson) : '';
+
+    if (step.setup) {
+      card.innerHTML = '<div class="kind kind-check">Set up your starter project</div>' + html + setupHtml(lesson) +
+        '<div class="actions"><button type="button" class="btn primary" id="next">My project is ready</button></div>';
+      bindNext(lesson, step);
+      return;
+    }
+
     html += '<p class="explain">' + rich(step.explain) + '</p>';
 
     if (step.kind === 'check') {
       html += '<div class="actions"><button type="button" class="btn primary" id="next">Done, keep going</button></div>';
       card.innerHTML = '<div class="kind kind-check">Checkpoint</div>' + html;
       bindNext(lesson, step);
+      return;
+    }
+
+    if (step.kind === 'task') {
+      renderTask(lesson, p, step, html);
       return;
     }
 
@@ -544,202 +581,255 @@
       return;
     }
 
-    var memory = p.mode === 'memory';
-    html +=
-      '<div class="targetwrap" id="targetwrap"><pre class="code target" id="target">' + C.highlight(code) + '</pre>' +
-        '<div class="veil"><span>Hidden. Type it from memory.</span>' +
-        '<button type="button" class="btn small" id="peek">Peek</button></div></div>' +
-      '<label class="visually-hidden" for="input">Type the code for this step</label>' +
-      '<div class="editor" id="editor"><pre class="code mirror" id="mirror" aria-hidden="true"></pre>' +
-        '<textarea id="input" rows="1" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" ' +
-        'placeholder="Type the code here"></textarea></div>' +
-      '<p class="feedback" id="feedback" role="status"></p>' +
+    // A recall step hides its code: the student has met everything it needs and writes it from the description.
+    var hidden = step.faded && !(p.shown && p.shown[p.step]);
+    html += (hidden
+        ? '<div class="recall"><p><strong>Write this one yourself.</strong> You have already used everything it needs. ' +
+          'Work it out from the description and type it in Visual Studio.</p>' +
+          '<button type="button" class="btn small" id="show-code">Show me the code</button>' +
+          '<span class="muted"> Looking costs a star.</span></div>'
+        : '<pre class="code target">' + C.highlight(code) + '</pre>') +
       (step.hint ? '<p class="hint" id="hint" hidden>' + rich(step.hint) + '</p>' : '') +
       '<div class="actions">' +
-        '<button type="button" class="btn primary" id="check">Check <kbd>Enter</kbd></button>' +
+        '<button type="button" class="btn primary" id="next">' + (hidden ? 'I wrote it, next' : 'I typed it, next') + '</button>' +
         (step.hint ? '<button type="button" class="btn" id="show-hint">Hint</button>' : '') +
-        '<button type="button" class="btn ghost" id="fill">Stuck? Fill it in</button>' +
       '</div>' +
-      (memory ? '' : '<p class="tip muted">Spacing and line breaks do not matter here. Visual Studio can tidy them (Edit, Advanced, Format Document).</p>');
-    card.innerHTML = '<div class="kind kind-type">Type this' + (memory ? ' · Memory mode' : '') + '</div>' + html;
-    bindTyping(lesson, step, code, memory);
-  }
-
-  function bindNext(lesson, step) {
-    var button = document.getElementById('next');
-    button.addEventListener('click', function () { finishStep(lesson, step, { typed: false }); });
-    button.focus();
-  }
-
-  function bindTyping(lesson, step, code, memory) {
-    var expected = C.tokenize(code);
-    var expectedLines = code.split('\n').length;
-    var input = document.getElementById('input');
-    var mirror = document.getElementById('mirror');
-    var feedback = document.getElementById('feedback');
-    var wrap = document.getElementById('targetwrap');
-    var editor = document.getElementById('editor');
-
-    function setFeedback(kind, text) {
-      feedback.className = 'feedback ' + kind;
-      feedback.innerHTML = text ? rich(text) : '';
+      '<p class="tip muted">Type it in Visual Studio, in the place the panel on the right shows. Spacing does not matter: Visual Studio can tidy it (Edit, Advanced, Format Document).</p>';
+    card.innerHTML = '<div class="kind kind-type">' + (step.faded ? 'Write this in Visual Studio' : 'Type this in Visual Studio') + '</div>' + html;
+    var showCode = document.getElementById('show-code');
+    if (showCode) {
+      showCode.addEventListener('click', function () {
+        if (!p.shown) p.shown = {};
+        p.shown[p.step] = true;
+        save();
+        renderLesson(lesson.id);
+      });
     }
-
-    function refresh() {
-      var result = C.check(expected, input.value);
-      // The zero-width space keeps a trailing empty line tall enough to hold the cursor.
-      mirror.innerHTML = C.highlight(input.value, result.errorAt) + '​';
-      editor.classList.toggle('bad', result.status === 'error');
-      editor.classList.toggle('good', result.status === 'complete');
-      if (memory && !run.peeked) wrap.classList.toggle('hidden', input.value !== '');
-      if (input.value === '') setFeedback('', '');
-      else if (result.status === 'error') setFeedback('bad', result.message);
-      else if (result.status === 'complete') setFeedback('good', 'That matches. Press Enter.');
-      else setFeedback('ok', 'Right so far.');
-      return result;
-    }
-
-    function miss() {
-      run.missedThisStep = true;
-      editor.classList.remove('shake');
-      void editor.offsetWidth;   // restart the animation
-      editor.classList.add('shake');
-    }
-
-    function submit() {
-      var result = refresh();
-      if (result.status === 'complete') {
-        finishStep(lesson, step, { typed: true, clean: !run.missedThisStep, code: code });
-      } else if (result.status === 'error') {
-        miss();
-      } else if (input.value.trim() === '') {
-        setFeedback('ok', 'Type the code for this step first.');
-      } else {
-        miss();
-        setFeedback('bad', C.describeUnfinished(expected, result.matched));
-      }
-    }
-
-    function insertAtCursor(text) {
-      var start = input.selectionStart;
-      input.value = input.value.slice(0, start) + text + input.value.slice(input.selectionEnd);
-      input.selectionStart = input.selectionEnd = start + text.length;
-      refresh();
-    }
-
-    input.addEventListener('input', refresh);
-    input.addEventListener('paste', function (event) {
-      event.preventDefault();
-      setFeedback('ok', 'Pasting is switched off in this box. Typing the line is the practice.');
-    });
-    input.addEventListener('drop', function (event) { event.preventDefault(); });
-    input.addEventListener('keydown', function (event) {
-      if (event.key === 'Tab' && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey) {
-        event.preventDefault();
-        insertAtCursor('    ');
-        return;
-      }
-      if (event.key !== 'Enter' || event.isComposing) return;
-      event.preventDefault();
-      var result = C.check(expected, input.value);
-      var typedLines = input.value.split('\n').length;
-      var canContinue = result.status === 'partial' && result.matched > 0 && typedLines < expectedLines;
-      if (event.shiftKey || canContinue) {
-        // A multi-line step: Enter moves to the next line, keeping the indentation.
-        var before = input.value.slice(0, input.selectionStart);
-        var indent = before.slice(before.lastIndexOf('\n') + 1).match(/^[ \t]*/)[0];
-        insertAtCursor('\n' + indent);
-        return;
-      }
-      submit();
-    });
-
-    document.getElementById('check').addEventListener('click', function () { submit(); input.focus(); });
-    document.getElementById('fill').addEventListener('click', function () {
-      finishStep(lesson, step, { typed: true, clean: false, filled: true, code: code });
-    });
-    document.getElementById('peek').addEventListener('click', function () {
-      run.peeked = true;
-      run.missedThisStep = true;
-      wrap.classList.remove('hidden');
-      input.focus();
-    });
     var hintButton = document.getElementById('show-hint');
     if (hintButton) {
       hintButton.addEventListener('click', function () {
         document.getElementById('hint').hidden = false;
         hintButton.disabled = true;
-        input.focus();
       });
     }
-
-    refresh();
-    input.focus();
+    bindNext(lesson, step);
   }
 
-  function finishStep(lesson, step, outcome) {
+  function bindNext(lesson, step) {
+    var button = document.getElementById('next');
+    button.addEventListener('click', function () { finishStep(lesson, step); });
+    button.focus();
+  }
+
+  function finishStep(lesson, step) {
     var p = progress(lesson.id);
     var index = p.step;
-    var memory = p.mode === 'memory';
+
+    // A little XP for each step, paid once. The typing is paid for when the file checks out.
     var xp = 0;
-
-    if (outcome.typed) {
-      var lines = typedLineCount(outcome.code);
-      if (!outcome.filled) {
-        xp = 10 * Math.min(lines, 4);
-        if (outcome.clean) xp = Math.round(xp * 1.5);
-        if (memory) xp = Math.round(xp * 1.5);
-        state.lines += lines;
-      }
-      if (outcome.clean) {
-        state.combo++;
-        state.bestCombo = Math.max(state.bestCombo, state.combo);
-      } else {
-        state.combo = 0;
-        if (p.missed.indexOf(index) === -1) p.missed.push(index);
-      }
-    } else {
-      xp = step.kind === 'check' ? 5 : 3;
+    if (index >= p.earned.guided) {
+      p.earned.guided = index + 1;
+      xp = step.kind === 'task' ? 30 : step.kind === 'check' ? 5 : 3;
     }
-
-    // XP is paid once per step per mode, so replaying a lesson cannot farm it.
-    if (index >= p.earned[p.mode]) p.earned[p.mode] = index + 1;
-    else xp = 0;
-
     addXp(xp);
     run.runXp += xp;
-    if (xp > 0 && outcome.typed) toast('+' + xp + ' XP' + (outcome.clean && state.combo >= 3 ? ' · combo ' + state.combo : ''));
-
-    if (outcome.typed && !outcome.filled) awardBadge('first-line');
-    if (state.combo >= 10) awardBadge('combo-10');
-    if (state.combo >= 25) awardBadge('combo-25');
-    if (state.lines >= 100) awardBadge('lines-100');
-    if (state.lines >= 500) awardBadge('lines-500');
-    if (state.lines >= 1000) awardBadge('lines-1000');
 
     p.step = index + 1;
     p.t = Date.now();
-    run.missedThisStep = false;
-    run.peeked = false;
     run.lastRange = step.to > step.from ? [step.from, step.to] : run.lastRange;
 
-    if (p.step >= lesson.steps.length) completeLesson(lesson, p);
+    if (p.step >= lesson.steps.length && !needsFileCheck(lesson, p)) completeLesson(lesson, p);
     save();
     renderPlayer();
     renderLesson(lesson.id);
   }
 
-  function cleanShare(lesson, p) {
-    var typed = lesson.steps.filter(function (s) { return s.kind === 'type'; }).length;
-    return typed === 0 ? 1 : 1 - p.missed.length / typed;
+  // The student pastes the file from Visual Studio and the site compares it with the finished code.
+  function renderFileCheck(lesson, p) {
+    var card = document.getElementById('stepcard');
+    var last = lastCodeStep(lesson);
+    var expected = COURSE.files[lesson.fileId].lines.slice(0, lesson.steps[last].to).join('\n');
+    var fileName = lesson.path.split('/').pop();
+
+    card.innerHTML = '<div class="kind kind-check">Check your file</div>' +
+      '<p class="explain">You have typed every step. Now paste your file here, and the site checks it against the finished code.</p>' +
+      '<ol class="setup">' +
+      '<li>In Visual Studio, click anywhere in <code>' + esc(fileName) + '</code>.</li>' +
+      '<li>Press <kbd>Ctrl</kbd>+<kbd>A</kbd> to select the whole file, then <kbd>Ctrl</kbd>+<kbd>C</kbd> to copy it.</li>' +
+      '<li>Click in the box below, press <kbd>Ctrl</kbd>+<kbd>V</kbd> to paste, and press <strong>Check my file</strong>.</li>' +
+      '</ol>' +
+      '<label class="visually-hidden" for="paste">Paste your whole file here</label>' +
+      '<textarea id="paste" class="pastebox" rows="10" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" ' +
+        'placeholder="Paste your whole file here"></textarea>' +
+      '<div class="feedback" id="feedback" role="status"></div>' +
+      '<div class="actions">' +
+        '<button type="button" class="btn primary" id="check-file">Check my file</button>' +
+        '<button type="button" class="btn ghost" id="back-step">Back to the last step</button>' +
+        (hiddenSteps(lesson, p) ? '<button type="button" class="btn ghost" id="show-all">Show the steps I wrote myself</button>' : '') +
+      '</div>' +
+      '<p class="tip muted">Spacing, blank lines and comments do not count. Everything else has to match. Matching on the first check earns three stars.</p>';
+
+    var box = document.getElementById('paste');
+    var feedback = document.getElementById('feedback');
+
+    function show(kind, html) {
+      feedback.className = 'feedback ' + kind;
+      feedback.innerHTML = html;
+    }
+    function lineBox(text) { return '<pre class="code">' + C.highlight(text) + '</pre>'; }
+    var again = '<p>Fix it in Visual Studio, then copy the file and paste it here again.</p>';
+
+    document.getElementById('check-file').addEventListener('click', function () {
+      var result = C.checkFile(expected, box.value);
+      if (result.status === 'empty') {
+        show('ok', 'Paste your file into the box first.');
+        box.focus();
+        return;
+      }
+      if (result.status === 'match') {
+        fileMatched(lesson, p);
+        return;
+      }
+      p.fails = (p.fails || 0) + 1;
+      p.t = Date.now();
+      save();
+      if (result.status === 'short') {
+        show('bad', '<p><strong>Your file stops early.</strong> It is right as far as it goes. After line ' + result.line +
+          ', the next piece of code should be on a line like this:</p>' + lineBox(result.expectedLine) + again);
+      } else {
+        show('bad', '<p><strong>Line ' + result.line + ' of your file.</strong> ' + rich(result.message) + '</p>' +
+          lineBox(result.lineText) + '<p>Compare that line with the panel on the right.</p>' + again);
+      }
+    });
+
+    var showAll = document.getElementById('show-all');
+    if (showAll) {
+      showAll.addEventListener('click', function () {
+        if (!confirm('Show the code for the steps you wrote yourself? Each one you look at counts against your stars.')) return;
+        if (!p.shown) p.shown = {};
+        lesson.steps.forEach(function (step, index) { if (step.faded) p.shown[index] = true; });
+        save();
+        renderLesson(lesson.id);
+      });
+    }
+
+    document.getElementById('back-step').addEventListener('click', function () {
+      p.step = last;
+      save();
+      renderLesson(lesson.id);
+    });
+
+    box.focus();
+  }
+
+  function fileMatched(lesson, p) {
+    var xp = 0;
+    p.checked = true;
+    p.t = Date.now();
+    // The typing is paid for once per lab, however many times it is done again.
+    if (!p.filePaid) {
+      var lines = 0;
+      lesson.steps.forEach(function (step) {
+        if (step.kind === 'type') lines += typedLineCount(stepCode(lesson, step));
+      });
+      xp = 10 * lines;
+      if (!p.fails) xp = Math.round(xp * 1.5);
+      state.lines += lines;
+      p.filePaid = true;
+      addXp(xp);
+      run.runXp += xp;
+      awardBadge('first-line');
+      if (state.lines >= 100) awardBadge('lines-100');
+      if (state.lines >= 500) awardBadge('lines-500');
+      if (state.lines >= 1000) awardBadge('lines-1000');
+    }
+    if (p.step >= lesson.steps.length) completeLesson(lesson, p);
+    save();
+    renderPlayer();
+    toast('Your file matches.' + (xp ? ' +' + xp + ' XP' : ''));
+    renderLesson(lesson.id);
+  }
+
+  // How many recall steps still have their code hidden.
+  function hiddenSteps(lesson, p) {
+    return lesson.steps.filter(function (step, index) { return step.faded && !(p.shown && p.shown[index]); }).length;
+  }
+
+  // Three stars for a file that matched on the first check with no code looked up.
+  // Two for up to two misses and two looks. One after that.
+  function labStars(p) {
+    var fails = p.fails || 0;
+    var looks = p.shown ? Object.keys(p.shown).length : 0;
+    return fails === 0 && looks === 0 ? 3 : fails <= 2 && looks <= 2 ? 2 : 1;
+  }
+
+  // The checks a student's own work has to pass: pieces of code it must contain, and output it must show.
+  // needs is [{ label, code }] checked against codeText. outputs is [{ label, text, value }].
+  function workChecks(needs, codeText, outputs) {
+    var out = [];
+    (needs || []).forEach(function (need) {
+      out.push({ label: need.label, ok: C.containsCode(codeText, need.code) });
+    });
+    (outputs || []).forEach(function (o) {
+      out.push({ label: o.label, ok: String(o.value).trim() !== '' && C.outputHas(o.value, o.text) });
+    });
+    return out;
+  }
+
+  function checksHtml(checks) {
+    return '<ul class="checks">' + checks.map(function (check) {
+      return '<li class="' + (check.ok ? 'pass' : 'miss') + '"><span aria-hidden="true">' + (check.ok ? '✓' : '✗') + '</span> ' +
+        rich(check.label) + '<span class="visually-hidden">' + (check.ok ? ' (done)' : ' (not yet)') + '</span></li>';
+    }).join('') + '</ul>';
+  }
+
+  // A "Your turn" task at the end of a lab. No code is given. The student changes their program,
+  // then pastes the file and the output so the site can check the pieces are there.
+  function renderTask(lesson, p, step, introHtmlText) {
+    var card = document.getElementById('stepcard');
+    var fileName = lesson.path.split('/').pop();
+    var html = introHtmlText + '<p class="explain">' + rich(step.explain) + '</p>' +
+      '<p>No code is given for this one. Plan the change, write it in Visual Studio, and run it.</p>';
+    if (step.needs.length) {
+      html += '<h3>Your program needs</h3><ul>' + step.needs.map(function (need) { return '<li>' + rich(need.label) + '</li>'; }).join('') + '</ul>';
+    }
+    html += '<h3>Show your work</h3>' +
+      '<label for="task-file">Copy all of <code>' + esc(fileName) + '</code> from Visual Studio and paste it here.</label>' +
+      '<textarea id="task-file" class="pastebox" rows="8" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>';
+    step.expects.forEach(function (expect, index) {
+      html += '<label for="task-out-' + index + '">' + rich(expect.label) + ' Copy what the console window shows and paste it here.</label>' +
+        '<textarea id="task-out-' + index + '" class="pastebox short" rows="4" spellcheck="false" autocomplete="off"></textarea>';
+    });
+    html += '<div class="feedback" id="feedback" role="status"></div>' +
+      '<div class="actions"><button type="button" class="btn primary" id="check-task">Check my work</button></div>' +
+      '<p class="tip muted">To copy from the console window, drag across the text with the mouse and press Enter.</p>';
+    card.innerHTML = '<div class="kind kind-task">Your turn</div>' + html;
+
+    document.getElementById('check-task').addEventListener('click', function () {
+      var code = document.getElementById('task-file').value;
+      var feedback = document.getElementById('feedback');
+      if (C.tokenize(code).length === 0) {
+        feedback.className = 'feedback ok';
+        feedback.innerHTML = 'Paste your file into the first box.';
+        return;
+      }
+      var outputs = step.expects.map(function (expect, index) {
+        return { label: expect.label + ' The output shows `' + expect.text + '`.', text: expect.text, value: document.getElementById('task-out-' + index).value };
+      });
+      var checks = workChecks(step.needs, code, outputs);
+      if (checks.every(function (check) { return check.ok; })) {
+        toast('Your turn complete.');
+        finishStep(lesson, step);
+        return;
+      }
+      feedback.className = 'feedback bad';
+      feedback.innerHTML = '<p>Not there yet. The items marked ✗ are missing or do not match.</p>' + checksHtml(checks);
+    });
   }
 
   function completeLesson(lesson, p) {
-    var clean = cleanShare(lesson, p);
-    var stars = 1;
-    if (clean >= CLEAN_TARGET) stars = p.mode === 'memory' ? 3 : 2;
+    var stars = labStars(p);
     run.finishedStars = stars;
-    run.finishedClean = clean;
     p.done = true;
     p.stars = Math.max(p.stars, stars);
     if (p.stars === 3) awardBadge('memory');
@@ -752,30 +842,27 @@
   function renderFinished(lesson, p) {
     var card = document.getElementById('stepcard');
     var stars = run.finishedStars || p.stars;
-    var clean = run.finishedClean === undefined ? cleanShare(lesson, p) : run.finishedClean;
     var nextId = ORDER[ORDER.indexOf(lesson.id) + 1];
-    var advice = '';
-    if (p.stars < 2) advice = 'The points are yours either way. For two stars, replay it with at least ' + Math.round(CLEAN_TARGET * 100) + '% of the typed steps clean: no wrong Enter, no fill-in.';
-    else if (p.stars < 3) advice = 'For three stars, do the same in Memory mode.';
+    var advice = p.stars < 3 ? 'The points are yours either way. For three stars, do the lab again and get your file to match on the first check.' : '';
 
     card.innerHTML =
       '<div class="kind kind-done">Lab complete' + (lesson.points ? ' · ' + lesson.points + ' / ' + lesson.points + ' points' : '') + '</div>' +
       '<div class="finish">' + starsHtml(stars) +
       '<h2>' + esc(lesson.title) + '</h2>' +
       '<dl class="stats">' +
-        '<div><dt>Clean steps</dt><dd>' + Math.round(clean * 100) + '%</dd></div>' +
+        '<div><dt>File checks</dt><dd>' + ((p.fails || 0) + 1) + '</dd></div>' +
         '<div><dt>XP this run</dt><dd>' + (run.runXp || 0) + '</dd></div>' +
         '<div><dt>Best</dt><dd>' + starsHtml(p.stars) + '</dd></div>' +
       '</dl>' +
-      '<p>Check that your file in Visual Studio matches the panel on the right, then run it (Ctrl+F5) before moving on.</p>' +
+      '<p>Your file matched the finished code. The program in Visual Studio is yours to keep and change.</p>' +
       (advice ? '<p class="muted">' + advice + '</p>' : '') +
       '<div class="actions">' +
         (nextId ? '<a class="btn primary" id="next-lesson" href="#/lesson/' + nextId + '">Next: ' + esc(COURSE.lessons[nextId].title) + '</a>' : '<a class="btn primary" href="#/">Back to the map</a>') +
-        '<button type="button" class="btn" id="replay-memory">Replay in Memory mode</button>' +
-        '<button type="button" class="btn ghost" id="replay-guided">Replay guided</button>' +
+        '<button type="button" class="btn ghost" id="replay">Do this lab again</button>' +
       '</div></div>';
-    document.getElementById('replay-memory').addEventListener('click', function () { restart(lesson, 'memory'); });
-    document.getElementById('replay-guided').addEventListener('click', function () { restart(lesson, 'guided'); });
+    document.getElementById('replay').addEventListener('click', function () {
+      if (confirm('Start this lab again from step 1? Your points and best stars are kept.')) restart(lesson);
+    });
     var next = document.getElementById('next-lesson');
     if (next) next.focus();
   }
@@ -999,7 +1086,10 @@
     if (!remoteScoring()) return Promise.resolve();
     if (!force && Date.now() - gradesCheckedAt < 30000) return Promise.resolve();
     gradesCheckedAt = Date.now();
-    return Cloud.loadGrades(account.uid).then(applyGrades, function () { /* try again next time */ });
+    var uid = account.uid;
+    return Cloud.loadGrades(uid).then(applyGrades, function () { /* try again next time */ })
+      .then(function () { return Cloud.loadScores(uid); })
+      .then(applyScores, function () { /* try again next time */ });
   }
 
   function renderQuiz(lesson) {
@@ -1176,6 +1266,164 @@
     });
   }
 
+  // ---------- Build it: work the student designs and hands in, scored by the teacher ----------
+
+  function fmtWhen(t) {
+    var d = new Date(t);
+    return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  }
+
+  // Every automatic check on a build activity, run against the given field values.
+  function buildChecks(lesson, values) {
+    var out = [];
+    lesson.fields.forEach(function (field) {
+      var value = values[field.id] || '';
+      out = out.concat(workChecks(field.needs, value, field.expects.map(function (text) {
+        return { label: field.label + ' The output shows `' + text + '`.', text: text, value: value };
+      })));
+    });
+    return out;
+  }
+
+  // True when the latest hand-in has not been scored yet.
+  function awaitingScore(p) {
+    return !!p.handedAt && (!p.score || (p.score.handinT || 0) < p.handedAt);
+  }
+
+  function buildStatus(lesson, p) {
+    if (p.score && !awaitingScore(p)) return 'scored ' + fmtPoints(p.score.total) + ' / ' + lesson.points;
+    if (p.handedAt) return 'handed in, waiting for a score';
+    return 'not handed in yet';
+  }
+
+  function rubricHtml(lesson, score) {
+    var rows = lesson.rubric.map(function (row, index) {
+      var got = score && score.rows && typeof score.rows[index] === 'number' ? fmtPoints(score.rows[index]) : '';
+      return '<tr><th scope="row">' + rich(row.text) + '</th>' + (score ? '<td class="num">' + got + '</td>' : '') +
+        '<td class="num">' + fmtPoints(row.points) + '</td></tr>';
+    }).join('');
+    return '<div class="tablewrap"><table><thead><tr><th scope="col">What earns the points</th>' +
+      (score ? '<th scope="col" class="num">Earned</th>' : '') + '<th scope="col" class="num">Out of</th></tr></thead><tbody>' + rows + '</tbody>' +
+      '<tfoot><tr><th scope="row">Total</th>' + (score ? '<td class="num">' + fmtPoints(score.total) + '</td>' : '') +
+      '<td class="num">' + lesson.points + '</td></tr></tfoot></table></div>';
+  }
+
+  function renderBuild(lesson) {
+    var p = progress(lesson.id);
+    if (!p.fields) p.fields = {};
+    var scored = p.score && !awaitingScore(p);
+    var hasChecks = lesson.fields.some(function (field) { return field.needs.length || field.expects.length; });
+
+    var html = '<div class="kind kind-task">Build it</div>' + orderNote(lesson) +
+      (lesson.intro ? '<div class="intro"><p>' + rich(lesson.intro) + '</p></div>' : '') +
+      blocksHtml(lesson.blocks);
+
+    if (p.score) {
+      html += '<h3>Your score</h3>' +
+        (awaitingScore(p) ? '<p class="muted">You have handed in again since this score was given. A new score will replace it.</p>' : '') +
+        rubricHtml(lesson, p.score) +
+        (p.score.comment ? '<div class="note"><strong>From your teacher:</strong> ' + esc(p.score.comment) + '</div>' : '');
+    } else {
+      html += '<h3>How it is scored</h3>' + rubricHtml(lesson, null);
+    }
+
+    html += '<h3>Hand in your work</h3>';
+    lesson.fields.forEach(function (field) {
+      var hint = field.kind === 'code' ? 'Copy the whole file from Visual Studio and paste it here.'
+        : field.kind === 'output' ? 'Copy what the console window shows and paste it here.' : '';
+      html += '<label for="field-' + field.id + '">' + rich(field.label) + (hint ? ' <span class="muted">' + hint + '</span>' : '') + '</label>' +
+        '<textarea id="field-' + field.id + '" data-field="' + field.id + '" class="' + (field.kind === 'text' ? 'answerbox' : 'pastebox' + (field.kind === 'output' ? ' short' : '')) + '" ' +
+        'rows="' + (field.kind === 'code' ? 10 : 4) + '"' + (field.kind === 'text' ? '' : ' spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"') + '>' +
+        esc(p.fields[field.id] || '') + '</textarea>';
+    });
+    html += '<div class="feedback" id="feedback" role="status"></div>' +
+      '<div class="actions">' +
+        (hasChecks ? '<button type="button" class="btn" id="check-build">Check my work</button>' : '') +
+        '<button type="button" class="btn primary" id="hand-in">' + (p.handedAt ? 'Hand in again' : 'Hand in') + '</button>' +
+      '</div>' +
+      '<p class="tip muted">' + (p.handedAt ? 'Handed in ' + esc(fmtWhen(p.handedAt)) + '. ' : '') +
+        'What you type here is saved as you go. Your teacher scores it after you hand it in' +
+        (remoteScoring() ? '.' : ', once you are signed in. Without an account it stays on this computer.') + '</p>';
+
+    app.className = 'lesson quiz';
+    app.innerHTML = lessonHead(lesson, lesson.points + ' points · ' + buildStatus(lesson, p)) +
+      '<div class="lesson-body single"><section class="stepcard buildcard" id="stepcard">' + html + '</section></div>';
+
+    var feedback = document.getElementById('feedback');
+    var saveTimer = null;
+    function values() {
+      var out = {};
+      app.querySelectorAll('[data-field]').forEach(function (box) { out[box.dataset.field] = box.value; });
+      return out;
+    }
+    app.querySelectorAll('[data-field]').forEach(function (box) {
+      box.addEventListener('input', function () {
+        p.fields[box.dataset.field] = box.value;
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(save, 1500);
+      });
+      box.addEventListener('change', function () { clearTimeout(saveTimer); save(); });
+    });
+
+    var checkButton = document.getElementById('check-build');
+    if (checkButton) {
+      checkButton.addEventListener('click', function () {
+        var checks = buildChecks(lesson, values());
+        var missed = checks.filter(function (check) { return !check.ok; }).length;
+        feedback.className = 'feedback ' + (missed ? 'bad' : 'good');
+        feedback.innerHTML = '<p>' + (missed ? 'The items marked ✗ are missing or do not match yet.' : 'Every automatic check passes. Your teacher scores the rest.') + '</p>' + checksHtml(checks);
+      });
+    }
+
+    document.getElementById('hand-in').addEventListener('click', function () {
+      var button = this;
+      var now = values();
+      var empty = lesson.fields.filter(function (field) { return (now[field.id] || '').trim() === ''; });
+      if (empty.length) {
+        feedback.className = 'feedback bad';
+        feedback.innerHTML = '<p>Fill in every box before you hand in. Still empty: ' + rich(empty[0].label) + '</p>';
+        return;
+      }
+      var checks = buildChecks(lesson, now);
+      var missed = checks.filter(function (check) { return !check.ok; }).length;
+      if (missed && !confirm(missed + ' of the ' + checks.length + ' automatic checks have not passed. Hand in anyway?')) return;
+      if (p.score && !confirm('This has already been scored. Handing in again asks your teacher to score it again. Go ahead?')) return;
+
+      function handedIn(t) {
+        var first = !p.handedAt;
+        p.fields = now;
+        p.handedAt = t;
+        p.done = true;
+        p.t = Date.now();
+        if (first) { addXp(50); awardModuleBadge(lesson); }
+        save();
+        renderPlayer();
+        toast('Handed in.');
+        renderLesson(lesson.id);
+      }
+      if (!remoteScoring()) { handedIn(Date.now()); return; }
+      button.disabled = true;
+      Cloud.handIn(account, lesson.id, now, { passed: checks.length - missed, total: checks.length }).then(handedIn, function () {
+        button.disabled = false;
+        feedback.className = 'feedback bad';
+        feedback.innerHTML = '<p>Could not hand in. Check your connection and try again. Your work is still in the boxes.</p>';
+      });
+    });
+    window.scrollTo(0, 0);
+  }
+
+  // Copies the teacher's scores into the saved progress.
+  function applyScores(scores) {
+    if (!scores || !COURSE) return;
+    Object.keys(scores).forEach(function (id) {
+      var lesson = COURSE.lessons[id];
+      if (!lesson || lesson.type !== 'build') return;
+      var s = scores[id];
+      progress(id).score = { total: s.total, rows: s.rows || [], comment: s.comment || '', handinT: s.handinT || 0, t: s.t || 0 };
+    });
+    save();
+  }
+
   // ---------- Grades ----------
 
   function renderGrades() {
@@ -1189,7 +1437,7 @@
       groups[lesson.category].push(lesson);
     });
     var html = '<section class="classview"><header><h1>Grades on this site</h1></header>' +
-      '<p class="muted">These are the knowledge checks and coding labs the site grades. Everything else in the course is handed in and graded in Canvas.' +
+      '<p class="muted">Knowledge checks and coding labs are graded by the site. Build it activities are scored by your teacher after you hand them in. The final project and the Unity project are handed in and graded in Canvas.' +
       (remoteScoring() ? ' Knowledge check scores are worked out a few times an hour, and the same scores are sent to Canvas.' : '') + '</p>';
     names.forEach(function (name) {
       var earned = 0;
@@ -1201,6 +1449,7 @@
         if (got !== null) { earned += got; graded += lesson.points; }
         var note = lesson.type === 'quiz'
           ? (waiting(lesson, p) ? 'Attempt ' + p.pending + ' handed in, waiting for score' : (p.attempts ? p.attempts.length : 0) + ' of ' + lesson.attempts + ' attempts used')
+          : lesson.type === 'build' ? buildStatus(lesson, p).replace(/^./, function (c) { return c.toUpperCase(); })
           : (p.done ? 'Finished' : p.step > 0 ? 'Step ' + p.step + ' of ' + lesson.steps.length : 'Not started');
         rows += '<tr><th scope="row"><a href="#/lesson/' + lesson.id + '">' + esc(lesson.title) + '</a></th>' +
           '<td>' + note + '</td><td class="num">' + (got === null ? '–' : fmtPoints(got)) + '</td><td class="num">' + lesson.points + '</td></tr>';
@@ -1232,7 +1481,7 @@
       SITE + ' progress report',
       'Name: ' + (state.name || '(not set)'),
       'Date: ' + today(),
-      'Level ' + info.number + ' (' + info.name + '), ' + state.xp + ' XP, ' + state.lines + ' lines typed, best combo ' + state.bestCombo,
+      'Level ' + info.number + ' (' + info.name + '), ' + state.xp + ' XP, ' + state.lines + ' lines typed',
       ''
     ];
     COURSE.quests.forEach(function (quest) {
@@ -1244,6 +1493,7 @@
         var lesson = COURSE.lessons[id];
         var got = earnedPoints(lesson, p);
         var status = lesson.type === 'quiz' ? (got === null ? 'not taken' : fmtPoints(got) + '/' + lesson.points + ' points, ' + p.attempts.length + ' attempt' + (p.attempts.length === 1 ? '' : 's'))
+          : lesson.type === 'build' ? buildStatus(lesson, p)
           : p.done ? (lesson.type === 'lab' ? 'finished, ' + p.stars + '/3 stars' : 'read')
           : (p.step > 0 ? 'step ' + p.step + ' of ' + lesson.steps.length : 'not started');
         lines.push('  ' + TYPE_NAMES[lesson.type] + ' - ' + lesson.title + ': ' + status);
@@ -1259,6 +1509,7 @@
 
   function openDialog(html) {
     dialog.innerHTML = html;
+    dialog.classList.remove('wide');
     dialog.querySelectorAll('[data-close]').forEach(function (button) {
       button.addEventListener('click', function () { dialog.close(); });
     });
@@ -1364,6 +1615,13 @@
       var longer = (y.attempts || []).length > (x.attempts || []).length ? y : x;
       if (longer.attempts) merged.attempts = longer.attempts;
       merged.paid = Math.max(x.paid || 0, y.paid || 0);
+      // Labs and build activities: nothing earned or handed in on either computer is lost.
+      if (x.checked || y.checked) merged.checked = true;
+      if (x.filePaid || y.filePaid) merged.filePaid = true;
+      var handed = Math.max(x.handedAt || 0, y.handedAt || 0);
+      if (handed) merged.handedAt = handed;
+      var scoreFrom = (y.score && (!x.score || (y.score.t || 0) > (x.score.t || 0))) ? y : x;
+      if (scoreFrom.score) merged.score = scoreFrom.score;
       var pending = Math.max(x.pending || 0, y.pending || 0);
       if (pending) merged.pending = pending;
       out.lessons[id] = merged;
@@ -1561,6 +1819,7 @@
 
       var html = '<section class="classview"><header><h1>Class progress</h1>' +
         '<span class="muted">' + records.length + ' student' + (records.length === 1 ? '' : 's') + '</span>' +
+        '<a class="btn small" href="#/handins">Hand-ins to score</a>' +
         '<button type="button" class="btn small" id="class-refresh">Refresh</button></header>' +
         '<div class="tablewrap"><table><thead><tr><th scope="col">Student</th><th scope="col">Level</th>' +
         '<th scope="col" class="num">XP</th><th scope="col" class="num">Activities</th><th scope="col" class="num" title="Points recorded by the grading job">Graded points</th><th scope="col" class="num">Lab stars</th>';
@@ -1596,6 +1855,7 @@
             var got = p ? earnedPoints(lesson, p) : null;
             var status = !p ? '<span class="muted">not started</span>'
               : lesson.type === 'quiz' ? (got === null ? '<span class="muted">started</span>' : fmtPoints(got) + ' / ' + lesson.points + ' <span class="muted">(' + p.attempts.length + ' attempt' + (p.attempts.length === 1 ? '' : 's') + ')</span>')
+              : lesson.type === 'build' ? '<span class="muted">' + buildStatus(lesson, p) + '</span>'
               : p.done ? (lesson.type === 'lab' ? starsHtml(p.stars || 0) : '<span class="muted">read</span>')
               : '<span class="muted">step ' + p.step + ' of ' + lesson.steps.length + '</span>';
             html += '<li>' + TYPE_NAMES[lesson.type] + ': ' + esc(lesson.title) + ' ' + status + '</li>';
@@ -1691,6 +1951,134 @@
     });
   }
 
+  // ---------- Hand-ins (teachers only): read each student's build activity and score it ----------
+
+  function renderHandins() {
+    document.title = 'Hand-ins · ' + SITE;
+    app.className = 'map';
+    if (!account || !isTeacher) {
+      app.innerHTML = '<p class="empty">Scoring is for teacher accounts. <a href="#/">Back to the map</a></p>';
+      return;
+    }
+    app.innerHTML = '<p class="empty">Loading the hand-ins…</p>';
+    Promise.all([Cloud.listHandins(), Cloud.listScores(), Cloud.listStudents()]).then(function (results) {
+      if (location.hash !== '#/handins') return;
+      var handins = results[0];
+      var scores = results[1];
+      var names = {};
+      results[2].forEach(function (record) { names[record.uid] = record.name || record.email || ''; });
+      var builds = ORDER.map(function (id) { return COURSE.lessons[id]; }).filter(function (lesson) { return lesson.type === 'build'; });
+      var waiting = 0;
+
+      var html = '<section class="classview"><header><h1>Hand-ins</h1>' +
+        '<a class="btn small" href="#/class">Class progress</a>' +
+        '<button type="button" class="btn small" id="handins-refresh">Refresh</button></header>' +
+        '<p class="muted">Work students have handed in for the Build it activities. Open one to read it and score it against its rubric. ' +
+        'Students see the score and your comment straight away. The grading job sends the score to Canvas on its next run.</p>';
+      if (!builds.length) html += '<p class="empty">This course has no Build it activities yet.</p>';
+
+      builds.forEach(function (lesson) {
+        var mine = handins.filter(function (h) { return h.activity === lesson.id; });
+        mine.sort(function (a, b) {
+          var sa = scores[a.uid + '__' + lesson.id], sb = scores[b.uid + '__' + lesson.id];
+          var wa = !sa || (sa.handinT || 0) < a.t, wb = !sb || (sb.handinT || 0) < b.t;
+          return wa !== wb ? (wa ? -1 : 1) : (names[a.uid] || '').localeCompare(names[b.uid] || '');
+        });
+        html += '<h2>' + esc(lesson.title) + ' <span class="muted">' + lesson.points + ' points · ' + esc(lesson.category) + '</span></h2>';
+        if (!mine.length) { html += '<p class="empty">Nobody has handed this in yet.</p>'; return; }
+        html += '<div class="tablewrap"><table><thead><tr><th scope="col">Student</th><th scope="col">Handed in</th>' +
+          '<th scope="col" class="num">Checks passed</th><th scope="col">Score</th><th scope="col"></th></tr></thead><tbody>';
+        mine.forEach(function (h) {
+          var score = scores[h.uid + '__' + lesson.id];
+          var needs = !score || (score.handinT || 0) < h.t;
+          if (needs) waiting++;
+          html += '<tr><th scope="row">' + esc(names[h.uid] || '(no name)') + '<span class="muted email">' + esc(h.email || '') + '</span></th>' +
+            '<td>' + esc(fmtWhen(h.t)) + '</td>' +
+            '<td class="num">' + (h.auto && h.auto.total ? h.auto.passed + ' / ' + h.auto.total : '–') + '</td>' +
+            '<td>' + (score ? fmtPoints(score.total) + ' / ' + lesson.points + (needs ? ' <strong>handed in again</strong>' : '') : '<strong>Needs scoring</strong>') + '</td>' +
+            '<td><button type="button" class="btn small' + (needs ? ' primary' : '') + '" data-score="' + escAttr(h.uid + '__' + lesson.id) + '">' + (score ? 'Open' : 'Score') + '</button></td></tr>';
+        });
+        html += '</tbody></table></div>';
+      });
+      html += '</section>';
+      app.innerHTML = html.replace('<h1>Hand-ins</h1>', '<h1>Hand-ins</h1><span class="muted">' + waiting + ' waiting to be scored</span>');
+
+      document.getElementById('handins-refresh').addEventListener('click', renderHandins);
+      app.querySelectorAll('[data-score]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var key = button.dataset.score;
+          var handin = handins.filter(function (h) { return h.uid + '__' + h.activity === key; })[0];
+          openScoring(COURSE.lessons[handin.activity], handin, scores[key], names[handin.uid] || handin.email || '');
+        });
+      });
+    }, function () {
+      app.innerHTML = '<p class="empty">Could not load the hand-ins. Check that the newest Firestore rules are published (see ACCOUNTS.md).</p>';
+    });
+  }
+
+  function openScoring(lesson, handin, score, studentName) {
+    var fields = handin.fields || {};
+    var html = '<h2>' + esc(lesson.title) + '</h2><p class="muted">' + esc(studentName) + ' · handed in ' + esc(fmtWhen(handin.t)) + '</p>';
+    lesson.fields.forEach(function (field) {
+      var value = String(fields[field.id] || '');
+      html += '<h3>' + rich(field.label) + '</h3>' +
+        (field.kind === 'code' ? '<pre class="code handin">' + C.highlight(value) + '</pre>'
+          : '<pre class="handin' + (field.kind === 'output' ? ' code' : ' prose') + '">' + esc(value) + '</pre>');
+    });
+    var checks = buildChecks(lesson, fields);
+    if (checks.length) html += '<h3>Automatic checks</h3>' + checksHtml(checks);
+
+    html += '<h3>Score</h3><form id="score-form"><div class="tablewrap"><table><thead><tr><th scope="col">What earns the points</th>' +
+      '<th scope="col" class="num">Earned</th><th scope="col" class="num">Out of</th></tr></thead><tbody>';
+    lesson.rubric.forEach(function (row, index) {
+      var had = score && score.rows && typeof score.rows[index] === 'number' ? score.rows[index] : '';
+      html += '<tr><th scope="row"><label for="row-' + index + '">' + rich(row.text) + '</label></th>' +
+        '<td class="num"><input type="number" class="rowscore" id="row-' + index + '" min="0" max="' + row.points + '" step="0.5" value="' + had + '" required></td>' +
+        '<td class="num">' + fmtPoints(row.points) + '</td></tr>';
+    });
+    html += '</tbody><tfoot><tr><th scope="row">Total</th><td class="num" id="score-total">–</td><td class="num">' + lesson.points + '</td></tr></tfoot></table></div>' +
+      '<label for="score-comment">Comment for the student (optional)</label>' +
+      '<textarea id="score-comment" class="answerbox" rows="3">' + esc(score ? score.comment || '' : '') + '</textarea>' +
+      '<div class="actions"><button class="btn primary">Save score</button>' +
+      '<button type="button" class="btn" id="full-marks">Full marks</button>' +
+      '<button type="button" class="btn ghost" data-close>Close</button></div></form>';
+    openDialog(html);
+    dialog.classList.add('wide');
+
+    var inputs = Array.prototype.slice.call(dialog.querySelectorAll('.rowscore'));
+    function rowValues() {
+      return inputs.map(function (input, index) {
+        var n = parseFloat(input.value);
+        if (isNaN(n)) return null;
+        return Math.max(0, Math.min(lesson.rubric[index].points, n));
+      });
+    }
+    function showTotal() {
+      var rows = rowValues();
+      document.getElementById('score-total').textContent = rows.some(function (n) { return n === null; })
+        ? '–' : fmtPoints(rows.reduce(function (a, b) { return a + b; }, 0));
+    }
+    inputs.forEach(function (input) { input.addEventListener('input', showTotal); });
+    document.getElementById('full-marks').addEventListener('click', function () {
+      inputs.forEach(function (input, index) { input.value = lesson.rubric[index].points; });
+      showTotal();
+    });
+    document.getElementById('score-form').addEventListener('submit', function (event) {
+      event.preventDefault();
+      var rows = rowValues();
+      if (rows.some(function (n) { return n === null; })) { toast('Give every row a score.', 'bad'); return; }
+      var total = Math.round(rows.reduce(function (a, b) { return a + b; }, 0) * 100) / 100;
+      Cloud.saveScore(handin.uid, lesson.id, {
+        rows: rows, total: total, comment: document.getElementById('score-comment').value.trim(), handinT: handin.t
+      }).then(function () {
+        dialog.close();
+        toast('Score saved.');
+        renderHandins();
+      }, function () { toast('Could not save the score.', 'bad'); });
+    });
+    showTotal();
+  }
+
   // ---------- Routing ----------
 
   function route() {
@@ -1702,6 +2090,9 @@
     } else if (location.hash === '#/class') {
       run = null;
       renderClass();
+    } else if (location.hash === '#/handins') {
+      run = null;
+      renderHandins();
     } else if (location.hash === '#/grades') {
       run = null;
       renderGrades();

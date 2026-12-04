@@ -62,6 +62,30 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Build activities: one document per student per activity, named <account ID>__<activity>.
+    // A student can hand in and hand in again. Only that student and teachers can read it.
+    match /handins/{id} {
+      allow get: if isTeacher() || (request.auth != null && id.split('__')[0] == request.auth.uid);
+      allow list: if isTeacher();
+      allow create, update: if isAllowed()
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'activity', 'fields', 'auto', 't'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.activity is string
+        && request.resource.data.fields is map
+        && request.resource.data.auto is map
+        && request.resource.data.t is int
+        && id == request.auth.uid + '__' + request.resource.data.activity;
+      allow delete: if false;
+    }
+
+    // The teacher's score for a hand-in, with the same name as the hand-in.
+    // A student can read their own scores. Only teachers can write them.
+    match /scores/{id} {
+      allow read: if isTeacher() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow write: if isTeacher();
+    }
+
     // The class list. Anyone signed in can check whether their own email is on it.
     match /allowed/{email} {
       allow read: if request.auth != null && (request.auth.token.email == email || isTeacher());

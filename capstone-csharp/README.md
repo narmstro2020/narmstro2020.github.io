@@ -2,7 +2,7 @@
 
 The site for Semester 2 of 7253 Software Development Capstone, which follows Ivy Tech's SDEV 240
 (Software Development Using C#). It takes the place of the textbook: students read each chapter,
-build a C# file one step at a time, and take the chapter knowledge check.
+build a C# file one step at a time in Visual Studio, and take the chapter knowledge check.
 
 It is built on the same engine as `../digilib-mastery`.
 
@@ -23,13 +23,14 @@ The course content holds the knowledge check answers, so it is kept out of this 
 the private planning repo at `4_Capstone/03_Semester 2/site-content`. The build writes
 `js/course.js`, which `.gitignore` keeps out of this repo as well.
 
-## Three kinds of activity
+## Four kinds of activity
 
 | Kind | Content file | Graded |
 |---|---|---|
 | Reading | `*.read.md` | No |
 | Coding lab | `*.lab.cs` | Full points for finishing |
 | Knowledge check | `*.quiz.md` | Best of two attempts |
+| Build it | `*.build.md` | Scored by the teacher against a rubric |
 
 `course.json` in the content folder lists the modules and the order of the activities in each.
 The file formats are described in `AUTHORING.md`.
@@ -39,10 +40,6 @@ The file formats are described in `AUTHORING.md`.
 Sign-in, the class list, publishing and grading are described in `ACCOUNTS.md`. Knowledge checks
 are scored by a job in the private planning repo, not by the browser, and that job also sends
 site grades to Canvas.
-
-## Not built yet
-
-- Hand-in forms and rubric grading for exercises and design activities.
 
 ## Tests
 

@@ -57,8 +57,13 @@ their email or login in Canvas, because grades are matched to Canvas by email.
 - **Knowledge checks.** The student presses Submit and the attempt is handed in. It cannot be
   changed afterwards. The grading job scores it, usually within 15 minutes, and the score appears
   on the site. The answers are shown only after the last attempt.
-- **Coding labs.** Full points when the lab is finished.
-- **Everything else** is handed in and graded in Canvas.
+- **Coding labs.** Full points when the lab is finished: the student's pasted file matches and
+  any "Your turn" task passes its checks.
+- **Build it activities.** The student hands the work in on the site. Open **Class > Hand-ins to
+  score**, read it, and give each rubric row its points. The student sees the score and your
+  comment the next time they load the page. A student can hand in again, and the page marks it
+  as needing a new score.
+- **The final project and the Unity project** are handed in and graded in Canvas.
 
 The grading job is in the private planning repo, at `4_Capstone/03_Semester 2/grader`. Its README
 covers the Canvas settings.
@@ -80,11 +85,23 @@ covers the Canvas settings.
 | `keys` | Knowledge check answers | Teachers | Teachers |
 | `users` | Each student's progress, as their browser reports it | That student, teachers | That student |
 | `submissions` | Knowledge check attempts as handed in | That student, teachers | That student, once |
+| `handins` | Build it work as handed in | That student, teachers | That student |
+| `scores` | Your rubric scores and comments | That student, teachers | Teachers |
 | `grades` | Official scores | That student, teachers | The grading job only |
 | `allowed` | The class list | Teachers | Teachers |
 | `teachers` | Teacher accounts | That teacher | Nobody, from the site |
 
+## When the rules file changes
+
+`firestore.rules` gained the `handins` and `scores` sections when Build it activities were added.
+If your project was set up before that, paste the file into **Firestore Database > Rules** again
+and press Publish. Until you do, students cannot hand in and the Hand-ins page cannot load.
+
 ## Limits to know about
+
+- The site cannot run C#. It checks what a student pastes: that a lab file matches, that required
+  pieces of code are present, and that pasted output contains the expected text. It cannot tell
+  whether the output really came from that code. Your rubric score is the real check.
 
 - Lab completion and XP come from the student's browser, so a determined student could fake
   them. Knowledge check scores cannot be faked this way.

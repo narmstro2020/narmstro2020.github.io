@@ -74,13 +74,14 @@ The grade is `points` times the share of questions right on the best attempt.
 
 ## Coding labs: `name.lab.cs`
 
-A lab is a real C# file with `//:` lines added.
+A lab is a real C# file with `//:` lines added. Students type each step in Visual Studio. After
+the last step that adds code, the site asks them to paste the whole file and checks it against
+the finished code. Spacing, blank lines and comments do not count.
 
 ```
 //:file id=m1-ch01-lab project=ProfileCard path=Program.cs points=5
 //:part Chapter 1 Lab: Profile Card
 //:intro Shown before the first step.
-//:check A checkpoint: something to do in Visual Studio. No code.
 //: Explains the next step. The code below it is what the student types.
 //:hint Optional hint for that step.
 using System;
@@ -89,12 +90,60 @@ using System;
 // A comment line
 ```
 
+- A lab whose `path` is `Program.cs` opens with a standard "set up your starter project" step,
+  written by the site from the `project` name. Do not write your own. Add `starter=no` to the
+  `//:file` line for a lab that carries on in a project the student already has.
+- `//:check` steps placed after the last code step are shown after the file has been checked, so
+  put "run it" and "make it yours" there.
 - `//:` starts a step. Its code runs until the next `//:` line.
+- `//:recall` under a step's explanation hides its code. The student writes it from the
+  explanation, so the explanation has to pin down every name and value. Use it for a step that
+  repeats something the student has already typed. Looking at the code costs a star.
+- `//:task` adds a "Your turn" task after the typed steps. No code is given. Follow it with the
+  checks the student's pasted work has to pass:
+  - `//:need What the student sees :: code the file must contain` (matched whatever the spacing)
+  - `//:expect Which run to do :: text the pasted output must contain`
 - `//:given` marks a step the student copies in. Steps that are only comments are always given.
 - `//:check` is a checkpoint with no code.
 - A second `//:part` line splits a long file into two labs. Points go on the last part.
 - `points=` is what finishing the lab is worth. The category is Applied Learning Activities
   unless `category=Some_Name` says otherwise (underscores for spaces).
+
+## Build it activities: `name.build.md`
+
+Work the student plans and writes alone, hands in on the site, and you score against a rubric on
+the Hand-ins page.
+
+```
+---
+id: m1-shipping
+title: Programming Exercise: Shipping Calculator
+points: 20
+category: Programming Exercises
+intro: Shown at the top.
+---
+
+## What the program must do
+
+The instructions, written like a reading page.
+
+@field plan text Your plan. Write the pseudocode.
+@field code code Your `Program.cs` file.
+@need code A constant named `RushFee` :: const double RushFee
+@field run1 output Test run 1. Run the program with weight `1.5`.
+@expect run1 Shipping for Book: $4.50
+
+@rubric 4 The plan covers the inputs, the decisions and the output
+@rubric 16 ...
+```
+
+- `@field name kind label` is one box the student fills in. `kind` is `text` (a written answer),
+  `code` (a pasted file) or `output` (pasted console output).
+- `@need field label :: code` and `@expect field text` are automatic checks on that box. The
+  student can run them before handing in, and you see the results when you score. They do not
+  block a hand-in and they do not set the grade.
+- `@rubric points text` is one row you score. The rows must add up to `points`.
+- For a Canvas grade, add `canvas: 123456` to the block at the top.
 
 ## Sending a grade to Canvas
 

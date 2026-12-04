@@ -10,6 +10,7 @@
 //   *.read.md   a reading, split into pages, with practice questions
 //   *.lab.cs    a C# file typed one step at a time
 //   *.quiz.md   a graded knowledge check
+//   *.build.md  a program or design the student makes on their own and hands in for scoring
 // course.json lists the modules and the order of the activities in each.
 
 import fs from 'node:fs';
@@ -44,7 +45,7 @@ function findFiles(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) found.push(...findFiles(full));
-    else if (/\.(lab\.cs|read\.md|quiz\.md)$/.test(entry.name)) found.push(full);
+    else if (/\.(lab\.cs|read\.md|quiz\.md|build\.md)$/.test(entry.name)) found.push(full);
   }
   return found.sort();
 }
@@ -97,10 +98,30 @@ function parseLab(file) {
         pending = null;
         return;
       }
-      if (!pending) pending = { explain: [], hint: [], given: false, lineNo };
+      if (name === 'task') {
+        // A "Your turn" task: the student designs and writes the code. It comes after the typed steps.
+        part.steps.push({ kind: 'task', explain: text.trim(), needs: [], expects: [], from: source.length, to: source.length });
+        step = null;
+        pending = null;
+        return;
+      }
+      if (name === 'need' || name === 'expect') {
+        const task = part.steps[part.steps.length - 1];
+        if (!task || task.kind !== 'task') return fail(lineNo, `Put //:${name} straight after a //:task line.`);
+        const cut = text.indexOf(' :: ');
+        if (cut === -1) return fail(lineNo, `Write //:${name} as "what the student sees :: what the site looks for".`);
+        const label = text.slice(0, cut).trim();
+        const value = text.slice(cut + 4).trim();
+        if (!label || !value) return fail(lineNo, `//:${name} needs text on both sides of the "::".`);
+        if (name === 'need') task.needs.push({ label, code: value });
+        else task.expects.push({ label, text: value });
+        return;
+      }
+      if (!pending) pending = { explain: [], hint: [], given: false, faded: false, lineNo };
       if (name === '') pending.explain.push(text.trim());
       else if (name === 'hint') pending.hint.push(text.trim());
       else if (name === 'given') pending.given = true;
+      else if (name === 'recall') pending.faded = true;
       else fail(lineNo, `Unknown directive //:${name}`);
       return;
     }
@@ -114,6 +135,10 @@ function parseLab(file) {
         from: source.length,
         to: source.length
       };
+      if (pending.faded && pending.given) fail(pending.lineNo, 'A step cannot be both //:given and //:recall.');
+      // A recall step hides its code: the student writes it from the explanation.
+      if (pending.faded && !pending.given) step.faded = true;
+      if (part.steps.some((earlier) => earlier.kind === 'task')) fail(pending.lineNo, 'Code cannot come after a //:task. Put tasks at the end of the lab.');
       part.steps.push(step);
       pending = null;
     }
@@ -131,9 +156,12 @@ function parseLab(file) {
 
   for (const p of parts) {
     for (const s of p.steps) {
-      if (s.kind === 'check') continue;
+      if (s.kind === 'check' || s.kind === 'task') {
+        if (s.kind === 'task' && !s.needs.length && !s.expects.length) fail(1, `The task "${s.explain.slice(0, 40)}" needs at least one //:need or //:expect line.`);
+        continue;
+      }
       const codeLines = source.slice(s.from, s.to);
-      if (tokenize(codeLines.join('\n')).length === 0) s.kind = 'given';
+      if (tokenize(codeLines.join('\n')).length === 0) { s.kind = 'given'; delete s.faded; }
       const typedLines = codeLines.filter((l) => l.trim() !== '').length;
       if (s.kind === 'type' && typedLines > 8) {
         warnings.push(`${rel}: a typed step is ${typedLines} lines long (starts "${codeLines.find((l) => l.trim()).trim().slice(0, 50)}"). Consider splitting it.`);
@@ -141,6 +169,13 @@ function parseLab(file) {
       if (!s.hint) delete s.hint;
     }
     if (p.steps.length === 0) fail(1, `Part "${p.title}" has no steps.`);
+  }
+
+  // A lab that starts a new project opens with the standard "set up your starter project" step,
+  // which the site writes from the project name. starter=no on the //:file line leaves it out,
+  // for a lab that carries on in a project the student already has.
+  if (parts.length && meta.starter !== 'no' && meta.path === 'Program.cs') {
+    parts[0].steps.unshift({ kind: 'check', setup: true, explain: '', from: 0, to: 0 });
   }
 
   files[meta.id] = { project: meta.project, path: meta.path, lines: source };
@@ -303,6 +338,65 @@ function parseQuiz(file) {
   }];
 }
 
+// ---------- Build it: work the student designs, hands in, and the teacher scores ----------
+
+function parseBuild(file) {
+  const rel = relTo(file);
+  const { meta, body, offset } = parseFrontMatter(readLines(file), rel);
+  if (!meta.id || !meta.title) { errors.push(`${rel}:1: A build activity needs id and title.`); return []; }
+  const fail = (index, message) => errors.push(`${rel}:${index + offset + 1}: ${message}`);
+
+  const fields = [];
+  const rubric = [];
+  const text = [];
+  body.forEach((line, index) => {
+    const m = line.match(/^@(\w+)\s+(.*)$/);
+    if (!m) { text.push(line); return; }
+    text.push('');   // keep the line numbers of the rest of the file
+    const [, name, rest] = m;
+    if (name === 'field') {
+      const f = rest.match(/^(\w+)\s+(text|code|output)\s+(.+)$/);
+      if (!f) return fail(index, 'Write @field as: @field name text|code|output The label the student sees');
+      if (fields.some((field) => field.id === f[1])) return fail(index, `Two fields are named "${f[1]}".`);
+      fields.push({ id: f[1], kind: f[2], label: f[3].trim(), needs: [], expects: [] });
+    } else if (name === 'need' || name === 'expect') {
+      const f = rest.match(/^(\w+)\s+(.+)$/);
+      const field = f && fields.find((x) => x.id === f[1]);
+      if (!field) return fail(index, `@${name} must name a field declared above it.`);
+      if (name === 'expect') { field.expects.push(f[2].trim()); return; }
+      const cut = f[2].indexOf(' :: ');
+      if (cut === -1) return fail(index, 'Write @need as: @need field what the student sees :: the code the site looks for');
+      field.needs.push({ label: f[2].slice(0, cut).trim(), code: f[2].slice(cut + 4).trim() });
+    } else if (name === 'rubric') {
+      const f = rest.match(/^(\d+(?:\.\d+)?)\s+(.+)$/);
+      if (!f) return fail(index, 'Write @rubric as: @rubric 5 What earns the points');
+      rubric.push({ points: Number(f[1]), text: f[2].trim() });
+    } else {
+      fail(index, `Unknown line @${name}. Use @field, @need, @expect or @rubric.`);
+    }
+  });
+
+  // The instructions are one page. A "## " heading becomes a heading inside it.
+  const blocks = [];
+  for (const page of parseBody(text, offset, rel)) {
+    if (page.title) blocks.push({ t: 'h', text: page.title });
+    blocks.push(...page.blocks);
+    if (page.questions.length) errors.push(`${rel}: A build activity cannot hold ?? questions.`);
+  }
+
+  const points = Number(meta.points || 0);
+  const total = rubric.reduce((sum, row) => sum + row.points, 0);
+  if (!points) errors.push(`${rel}:1: A build activity needs "points:".`);
+  if (!fields.length) errors.push(`${rel}: Add at least one @field line for the student to hand in.`);
+  if (!rubric.length) errors.push(`${rel}: Add @rubric lines so the work can be scored.`);
+  else if (Math.abs(total - points) > 0.001) errors.push(`${rel}: The @rubric lines add up to ${total}, but points is ${points}.`);
+  if (!meta.category) errors.push(`${rel}:1: A build activity needs "category:".`);
+  return [{
+    id: meta.id, type: 'build', title: meta.title, intro: meta.intro || '', chapter: meta.chapter || '',
+    points, category: meta.category || '', canvas: meta.canvas || '', blocks, fields, rubric, steps: []
+  }];
+}
+
 // ---------- Assemble ----------
 
 const files = {};
@@ -310,7 +404,8 @@ const lessons = {};
 const groups = {};   // the id used in course.json -> the activity ids it expands to
 
 for (const file of findFiles(contentDir)) {
-  const made = file.endsWith('.lab.cs') ? parseLab(file) : file.endsWith('.read.md') ? parseReading(file) : parseQuiz(file);
+  const made = file.endsWith('.lab.cs') ? parseLab(file) : file.endsWith('.read.md') ? parseReading(file)
+    : file.endsWith('.build.md') ? parseBuild(file) : parseQuiz(file);
   if (made.length === 0) continue;
   const groupId = made[0].fileId || made[0].id;
   if (groups[groupId]) errors.push(`${relTo(file)}: the id "${groupId}" is used by two content files.`);
@@ -355,5 +450,5 @@ fs.writeFileSync(path.join(root, 'js/course.js'),
 const all = Object.values(lessons);
 const count = (type) => all.filter((l) => l.type === type).length;
 const points = all.reduce((sum, l) => sum + (l.points || 0), 0);
-console.log(`Built ${count('read')} readings, ${count('lab')} labs and ${count('quiz')} knowledge checks ` +
+console.log(`Built ${count('read')} readings, ${count('lab')} labs, ${count('quiz')} knowledge checks and ${count('build')} build activities ` +
   `(${all.reduce((sum, l) => sum + l.steps.length, 0)} steps, ${points} points graded on the site).`);

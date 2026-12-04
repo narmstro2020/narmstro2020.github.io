@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const { tokenize, check, describeUnfinished, highlight } = require(path.join(root, 'js/checker.js'));
+const { tokenize, check, checkFile, containsCode, outputHas, describeUnfinished, highlight } = require(path.join(root, 'js/checker.js'));
 
 const texts = (src) => tokenize(src).map((t) => t.t);
 const run = (expected, typed) => check(tokenize(expected), typed);
@@ -107,6 +107,57 @@ test('highlights keywords, strings and comments', () => {
   assert.match(html, /<span class="tk-kw">static<\/span>/);
   assert.match(html, /<span class="tk-str">\$&quot;a&quot;<\/span>|<span class="tk-str">\$"a"<\/span>/);
   assert.match(html, /<span class="tk-com">\/\/ done<\/span>/);
+});
+
+const FILE = 'using System;\n\nclass Program\n{\n    static void Main()\n    {\n        Console.WriteLine("Hi");\n    }\n}\n';
+
+test('checkFile matches whatever the spacing, comments and line endings', () => {
+  assert.equal(checkFile(FILE, FILE).status, 'match');
+  assert.equal(checkFile(FILE, '// mine\r\nusing System;\r\nclass Program {\r\n static void Main() { Console.WriteLine("Hi"); } }').status, 'match');
+});
+
+test('checkFile reports an empty paste', () => {
+  assert.equal(checkFile(FILE, '  \n// nothing yet\n').status, 'empty');
+});
+
+test('checkFile points at the line of the first difference', () => {
+  const r = checkFile(FILE, FILE.replace('WriteLine', 'Writeline'));
+  assert.equal(r.status, 'wrong');
+  assert.equal(r.line, 7);
+  assert.equal(r.lineText, 'Console.Writeline("Hi");');
+  assert.match(r.message, /case-sensitive/);
+});
+
+test('checkFile says what comes next when the file stops early', () => {
+  const r = checkFile(FILE, 'using System;\n\nclass Program\n{\n    static void Main()\n    {\n');
+  assert.equal(r.status, 'short');
+  assert.equal(r.line, 6);
+  assert.equal(r.expectedLine, 'Console.WriteLine("Hi");');
+});
+
+test('checkFile catches code after the end', () => {
+  const r = checkFile(FILE, FILE + '\nint extra = 1;\n');
+  assert.equal(r.status, 'extra');
+  assert.equal(r.line, 11);
+});
+
+test('checkFile catches an unclosed string', () => {
+  assert.equal(checkFile(FILE, FILE.replace('"Hi"', '"Hi')).status, 'wrong');
+});
+
+test('containsCode finds a fragment whatever the spacing', () => {
+  const src = 'if (age<3)\n{\n    price = 0;   // free\n}\nstatic double Average ( int a , int b ) { return (a + b) / 2.0; }';
+  assert.equal(containsCode(src, 'age < 3'), true);
+  assert.equal(containsCode(src, 'static double Average('), true);
+  assert.equal(containsCode(src, 'age < 13'), false);
+  assert.equal(containsCode('// switch (x)', 'switch'), false);
+  assert.equal(containsCode('string s = "switch";', 'switch'), false);
+});
+
+test('outputHas ignores extra spaces and line breaks', () => {
+  assert.equal(outputHas('Age: 2\r\nGuest ticket,  Weekday\r\nPrice: $0.00\r\n', 'Price: $0.00'), true);
+  assert.equal(outputHas('Price: $8.00', 'Price: $0.00'), false);
+  assert.equal(outputHas('', 'Price'), false);
 });
 
 console.log(count + ' checker tests passed.');

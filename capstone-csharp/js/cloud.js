@@ -179,6 +179,48 @@
       });
     },
 
+    // Hands in a build activity. Handing in again replaces the earlier work.
+    // Resolves with the time recorded on the hand-in.
+    handIn: function (user, activityId, fields, auto) {
+      var t = Date.now();
+      return firebase.firestore().collection('handins').doc(user.uid + '__' + activityId).set({
+        uid: user.uid, email: user.email, activity: activityId, fields: fields, auto: auto, t: t
+      }).then(function () { return t; });
+    },
+
+    // The teacher's scores for one student's build activities, by activity id.
+    loadScores: function (uid) {
+      return firebase.firestore().collection('scores').where('uid', '==', uid).get().then(function (query) {
+        var out = {};
+        query.docs.forEach(function (doc) { out[doc.data().activity] = doc.data(); });
+        return out;
+      });
+    },
+
+    // Every hand-in. Teachers only.
+    listHandins: function () {
+      return firebase.firestore().collection('handins').get().then(function (query) {
+        return query.docs.map(function (doc) { return doc.data(); });
+      });
+    },
+
+    // Every score, by "<account ID>__<activity id>". Teachers only.
+    listScores: function () {
+      return firebase.firestore().collection('scores').get().then(function (query) {
+        var out = {};
+        query.docs.forEach(function (doc) { out[doc.id] = doc.data(); });
+        return out;
+      });
+    },
+
+    // Records a teacher's score for one student's build activity.
+    saveScore: function (uid, activityId, score) {
+      return firebase.firestore().collection('scores').doc(uid + '__' + activityId).set({
+        uid: uid, activity: activityId, rows: score.rows, total: score.total,
+        comment: score.comment || '', handinT: score.handinT || 0, t: Date.now()
+      });
+    },
+
     // The grades the grading job has recorded for one student, or null if there are none yet.
     loadGrades: function (uid) {
       return firebase.firestore().collection('grades').doc(uid).get().then(function (snapshot) {
