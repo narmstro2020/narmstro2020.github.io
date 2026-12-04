@@ -344,7 +344,7 @@
         var got = earnedPoints(lesson, p);
         var left;
         if (lesson.type === 'lab') left = starsHtml(p.stars);
-        else if (lesson.type === 'quiz') left = '<span class="score">' + (got === null ? 'Not taken' : fmtPoints(got) + ' / ' + lesson.points) + '</span>';
+        else if (lesson.type === 'quiz') left = '<span class="score">' + (waiting(lesson, p) ? 'Waiting for score' : got === null ? 'Not taken' : fmtPoints(got) + ' / ' + lesson.points) + '</span>';
         else left = '<span class="score">' + (p.done ? 'Read' : started ? 'Started' : '') + '</span>';
         var right = (id === upNext && !p.done ? '<strong class="nexttag">Next up</strong> · ' : '') +
           (lesson.points ? lesson.points + ' pts' : 'Not graded');
@@ -964,20 +964,66 @@
 
   // ---------- Knowledge checks ----------
 
+  // With accounts on, a knowledge check is handed in and scored by the grading job, so the
+  // answers never reach the browser. Without accounts (the teacher's own preview) it is scored here.
+  function remoteScoring() {
+    return !!(account && Cloud.configured);
+  }
+
+  // True while an attempt has been handed in and its score has not come back yet.
+  function waiting(lesson, p) {
+    return !!p.pending && p.pending > (p.attempts ? p.attempts.length : 0);
+  }
+
+  var official = null;        // this student's grades document, as written by the grading job
+  var gradesCheckedAt = 0;
+
+  // Copies the official knowledge check results into the saved progress.
+  function applyGrades(doc) {
+    official = doc;
+    if (!doc || !doc.items || !COURSE) return;
+    Object.keys(doc.items).forEach(function (id) {
+      var lesson = COURSE.lessons[id];
+      var item = doc.items[id];
+      if (!lesson || lesson.type !== 'quiz' || !item.attempts) return;
+      var p = progress(id);
+      p.attempts = item.attempts;
+      p.reveal = item.reveal || null;
+      if (p.pending && item.attempts.length >= p.pending) delete p.pending;
+      if (item.attempts.length) p.done = true;
+    });
+    save();
+  }
+
+  function refreshGrades(force) {
+    if (!remoteScoring()) return Promise.resolve();
+    if (!force && Date.now() - gradesCheckedAt < 30000) return Promise.resolve();
+    gradesCheckedAt = Date.now();
+    return Cloud.loadGrades(account.uid).then(applyGrades, function () { /* try again next time */ });
+  }
+
   function renderQuiz(lesson) {
     var p = progress(lesson.id);
     if (!p.attempts) p.attempts = [];
-    var left = lesson.attempts - p.attempts.length;
+    var used = Math.max(p.attempts.length, p.pending || 0);
+    var left = lesson.attempts - used;
     if (p.answers && left > 0 && run.taking === undefined) run.taking = true;   // pick up an attempt left half done
     var got = earnedPoints(lesson, p);
-    var sub = lesson.points + ' points · ' + (got === null ? 'not taken yet' : 'best score ' + fmtPoints(got) + ' / ' + lesson.points);
+    var sub = lesson.points + ' points · ' + (got === null ? (waiting(lesson, p) ? 'waiting for score' : 'not taken yet') : 'best score ' + fmtPoints(got) + ' / ' + lesson.points);
 
     app.className = 'lesson quiz';
     app.innerHTML = lessonHead(lesson, sub) +
       '<div class="lesson-body single"><section class="stepcard" id="stepcard"></section></div>';
-    if (run.taking && left > 0) renderQuizForm(lesson, p);
+    if (run.taking && left > 0 && !waiting(lesson, p)) renderQuizForm(lesson, p);
     else renderQuizHome(lesson, p, left);
     window.scrollTo(0, 0);
+
+    // Pick up a score that has come back since the page was drawn.
+    if (waiting(lesson, p)) {
+      refreshGrades(false).then(function () {
+        if (run && run.lesson === lesson && !waiting(lesson, progress(lesson.id))) { renderPlayer(); renderQuiz(lesson); }
+      });
+    }
   }
 
   function renderQuizHome(lesson, p, left) {
@@ -990,38 +1036,59 @@
       '<dl class="stats">' +
         '<div><dt>Questions</dt><dd>' + lesson.steps.length + '</dd></div>' +
         '<div><dt>Points</dt><dd>' + lesson.points + '</dd></div>' +
-        '<div><dt>Attempts used</dt><dd>' + p.attempts.length + '<span class="muted"> / ' + lesson.attempts + '</span></dd></div>' +
+        '<div><dt>Attempts used</dt><dd>' + Math.max(p.attempts.length, p.pending || 0) + '<span class="muted"> / ' + lesson.attempts + '</span></dd></div>' +
         '<div><dt>Your grade</dt><dd>' + (got === null ? '–' : fmtPoints(got) + '<span class="muted"> / ' + lesson.points + '</span>') + '</dd></div>' +
       '</dl>';
 
+    var isWaiting = waiting(lesson, p);
+    if (isWaiting) {
+      html += '<div class="note"><strong>Attempt ' + p.pending + ' is handed in.</strong> Scores are worked out a few times an hour, ' +
+        'so yours should appear within about 15 minutes. You can keep working and come back.</div>' +
+        '<div class="actions"><button type="button" class="btn" id="recheck">Check for my score</button></div>';
+    }
     if (last) {
       // Explanations would give the second attempt away, so they wait until the attempts are used up.
-      var reveal = left <= 0 || last.right === last.total;
+      // With accounts on, the answers arrive with the score, and only once they may be shown.
+      var answers = lesson.remote ? p.reveal : lesson.steps.map(function (step) {
+        return { answerText: step.options ? step.options[step.answer] : step.accept[0].text, explain: step.explain, code: !step.options };
+      });
+      var reveal = !!answers && (left <= 0 || last.right === last.total) && !isWaiting;
       html += '<h2>' + (p.attempts.length > 1 ? 'Attempt ' + p.attempts.length : 'Your attempt') + ': ' + last.right + ' of ' + last.total + ' correct</h2><ol class="results">';
       lesson.steps.forEach(function (step, i) {
         var ok = last.marks[i];
         html += '<li class="' + (ok ? 'right' : 'wrong') + '"><span class="mark">' + (ok ? 'Correct' : 'Incorrect') + '</span>' +
           '<div class="prompt">' + blocksHtml(step.q) + '</div>' +
-          (reveal ? '<p class="muted">Answer: ' + (step.options ? rich(step.options[step.answer]) : '<code>' + esc(step.accept[0].text) + '</code>') +
-            (step.explain ? '. ' + rich(step.explain) : '') + '</p>' : '') + '</li>';
+          (reveal && answers[i] ? '<p class="muted">Answer: ' + (step.options ? rich(answers[i].answerText) : '<code>' + esc(answers[i].answerText) + '</code>') +
+            (answers[i].explain ? '. ' + rich(answers[i].explain) : '') + '</p>' : '') + '</li>';
       });
       html += '</ol>';
-      if (!reveal) html += '<p class="muted">The answers are shown after your last attempt. Reread the chapter before you try again: only the better score counts.</p>';
-    } else {
+      if (!reveal && !isWaiting) html += '<p class="muted">The answers are shown after your last attempt. Reread the chapter before you try again: only the better score counts.</p>';
+    } else if (!isWaiting) {
       html += '<p>You get ' + lesson.attempts + ' attempts and the better score counts. Nothing is graded until you press Submit, and your answers are saved as you go.</p>';
     }
 
     html += '<div class="actions">';
-    if (left > 0 && !(last && last.right === last.total)) {
+    if (left > 0 && !isWaiting && !(last && last.right === last.total)) {
       html += '<button type="button" class="btn ' + (last ? '' : 'primary') + '" id="start">' +
         (last ? 'Use attempt ' + (p.attempts.length + 1) + ' of ' + lesson.attempts : 'Start') + '</button>';
     }
-    if (last) html += nextLink(lesson);
+    if (last || isWaiting) html += nextLink(lesson);
     html += '</div>';
     card.innerHTML = html;
 
     var start = document.getElementById('start');
     if (start) start.addEventListener('click', function () { run.taking = true; renderQuiz(lesson); });
+    var recheck = document.getElementById('recheck');
+    if (recheck) {
+      recheck.addEventListener('click', function () {
+        recheck.disabled = true;
+        refreshGrades(true).then(function () {
+          if (waiting(lesson, progress(lesson.id))) toast('No score yet. Try again in a few minutes.');
+          renderPlayer();
+          renderQuiz(lesson);
+        });
+      });
+    }
   }
 
   function renderQuizForm(lesson, p) {
@@ -1069,6 +1136,29 @@
       var blank = lesson.steps.length - Object.keys(p.answers).length;
       if (blank > 0 && !confirm(blank + ' question' + (blank === 1 ? ' is' : 's are') + ' not answered. Submit anyway?')) return;
       if (blank === 0 && !confirm('Submit this attempt? It cannot be changed afterwards.')) return;
+      if (remoteScoring()) {
+        var attempt = p.attempts.length + 1;
+        var handedIn = {};
+        Object.keys(p.answers).forEach(function (i) { handedIn[i] = String(p.answers[i]); });
+        var button = form.querySelector('button.primary');
+        button.disabled = true;
+        Cloud.submitAttempt(account, lesson.id, attempt, handedIn).then(function () {
+          p.pending = attempt;
+          delete p.answers;
+          p.done = true;
+          p.t = Date.now();
+          awardModuleBadge(lesson);
+          run.taking = false;
+          gradesCheckedAt = Date.now();   // no point asking for a score in the first half minute
+          save();
+          toast('Attempt ' + attempt + ' handed in.');
+          renderQuiz(lesson);
+        }, function () {
+          button.disabled = false;
+          toast('Could not hand it in. Your answers are saved. Check the connection and press Submit again.', 'bad');
+        });
+        return;
+      }
       var marks = lesson.steps.map(function (step, i) { return isRight(step, p.answers[i]); });
       var right = marks.filter(Boolean).length;
       p.attempts.push({ right: right, total: marks.length, marks: marks, t: Date.now() });
@@ -1099,7 +1189,8 @@
       groups[lesson.category].push(lesson);
     });
     var html = '<section class="classview"><header><h1>Grades on this site</h1></header>' +
-      '<p class="muted">These are the knowledge checks and coding labs the site grades. Everything else in the course is handed in and graded in Canvas.</p>';
+      '<p class="muted">These are the knowledge checks and coding labs the site grades. Everything else in the course is handed in and graded in Canvas.' +
+      (remoteScoring() ? ' Knowledge check scores are worked out a few times an hour, and the same scores are sent to Canvas.' : '') + '</p>';
     names.forEach(function (name) {
       var earned = 0;
       var graded = 0;
@@ -1109,7 +1200,7 @@
         var got = earnedPoints(lesson, p);
         if (got !== null) { earned += got; graded += lesson.points; }
         var note = lesson.type === 'quiz'
-          ? (p.attempts ? p.attempts.length : 0) + ' of ' + lesson.attempts + ' attempts used'
+          ? (waiting(lesson, p) ? 'Attempt ' + p.pending + ' handed in, waiting for score' : (p.attempts ? p.attempts.length : 0) + ' of ' + lesson.attempts + ' attempts used')
           : (p.done ? 'Finished' : p.step > 0 ? 'Step ' + p.step + ' of ' + lesson.steps.length : 'Not started');
         rows += '<tr><th scope="row"><a href="#/lesson/' + lesson.id + '">' + esc(lesson.title) + '</a></th>' +
           '<td>' + note + '</td><td class="num">' + (got === null ? '–' : fmtPoints(got)) + '</td><td class="num">' + lesson.points + '</td></tr>';
@@ -1273,6 +1364,8 @@
       var longer = (y.attempts || []).length > (x.attempts || []).length ? y : x;
       if (longer.attempts) merged.attempts = longer.attempts;
       merged.paid = Math.max(x.paid || 0, y.paid || 0);
+      var pending = Math.max(x.pending || 0, y.pending || 0);
+      if (pending) merged.pending = pending;
       out.lessons[id] = merged;
     });
     return out;
@@ -1287,7 +1380,7 @@
       if (COURSE.lessons[id].type === 'lab') stars += p.stars;
     });
     return {
-      name: state.name || account.name, email: account.email,
+      uid: account.uid, name: state.name || account.name, email: account.email,
       xp: state.xp, lines: state.lines, bestCombo: state.bestCombo,
       lessonsDone: done, stars: stars, updatedAt: Date.now(), state: state
     };
@@ -1326,6 +1419,8 @@
     cloudLoaded = false;
     isTeacher = false;
     denied = false;
+    official = null;
+    gradesCheckedAt = 0;
     clearTimeout(cloudTimer);
     courseState = user ? 'loading' : 'idle';
     if (!localCourse) setCourse(null);
@@ -1368,6 +1463,7 @@
         save();
         refreshAll();
         toast('Signed in as ' + (user.name || user.email) + '.');
+        refreshGrades(true).then(function () { if (account === user) { renderPlayer(); route(); } });
       });
     }).catch(function () {
       if (!COURSE) courseState = 'error';
@@ -1433,6 +1529,20 @@
 
   // ---------- Class view (teachers only) ----------
 
+  // Total points the grading job has recorded for one student, as "earned / possible so far".
+  function gradedPoints(doc) {
+    if (!doc || !doc.items) return '–';
+    var earned = 0;
+    var possible = 0;
+    Object.keys(doc.items).forEach(function (id) {
+      var item = doc.items[id];
+      if (typeof item.earned !== 'number') return;
+      earned += item.earned;
+      possible += item.points || 0;
+    });
+    return fmtPoints(earned) + ' / ' + possible;
+  }
+
   function renderClass() {
     document.title = 'Class · ' + SITE;
     app.className = 'map';
@@ -1442,7 +1552,7 @@
       return;
     }
     app.innerHTML = '<p class="empty">Loading the class…</p>';
-    Promise.all([Cloud.listStudents(), Cloud.listAllowed(), Cloud.loadCourseMeta()]).then(function (results) {
+    Promise.all([Cloud.listStudents(), Cloud.listAllowed(), Cloud.loadCourseMeta(), Cloud.listGrades()]).then(function (results) {
       if (location.hash !== '#/class') return;
       var records = results[0];
       var classList = results[1].sort();
@@ -1453,7 +1563,7 @@
         '<span class="muted">' + records.length + ' student' + (records.length === 1 ? '' : 's') + '</span>' +
         '<button type="button" class="btn small" id="class-refresh">Refresh</button></header>' +
         '<div class="tablewrap"><table><thead><tr><th scope="col">Student</th><th scope="col">Level</th>' +
-        '<th scope="col" class="num">XP</th><th scope="col" class="num">Activities</th><th scope="col" class="num">Lab stars</th>';
+        '<th scope="col" class="num">XP</th><th scope="col" class="num">Activities</th><th scope="col" class="num" title="Points recorded by the grading job">Graded points</th><th scope="col" class="num">Lab stars</th>';
       quests.forEach(function (quest, index) {
         html += '<th scope="col" class="num" title="' + escAttr(quest.title) + '">Q' + (index + 1) + '</th>';
       });
@@ -1468,6 +1578,7 @@
           '<td>' + info.number + ' ' + esc(info.name) + '</td>' +
           '<td class="num">' + (record.xp || 0).toLocaleString() + '</td>' +
           '<td class="num">' + (record.lessonsDone || 0) + ' / ' + ORDER.length + '</td>' +
+          '<td class="num">' + gradedPoints(results[3][record.uid]) + '</td>' +
           '<td class="num">' + (record.stars || 0) + '</td>';
         quests.forEach(function (quest) {
           var done = quest.lessons.filter(function (id) { return lessons[id] && lessons[id].done; }).length;
@@ -1476,7 +1587,7 @@
         html += '<td class="num">' + (record.lines || 0).toLocaleString() + '</td>' +
           '<td>' + (seen ? esc(seen.toLocaleDateString() + ' ' + seen.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })) : '') + '</td></tr>';
 
-        html += '<tr class="detail" id="detail-' + row + '" hidden><td colspan="' + (7 + quests.length) + '">';
+        html += '<tr class="detail" id="detail-' + row + '" hidden><td colspan="' + (8 + quests.length) + '">';
         quests.forEach(function (quest) {
           html += '<h3>' + esc(quest.title) + '</h3><ul>';
           quest.lessons.forEach(function (id) {
@@ -1594,6 +1705,7 @@
     } else if (location.hash === '#/grades') {
       run = null;
       renderGrades();
+      refreshGrades(false).then(function () { if (location.hash === '#/grades') renderGrades(); });
     } else {
       run = null;
       renderMap();

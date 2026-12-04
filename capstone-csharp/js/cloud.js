@@ -96,53 +96,102 @@
       return allowed().doc(email).delete();
     },
 
-    // The lessons are stored as one "meta" document plus one document per source file.
-    // Returns the same object that js/lessons.js defines, or null if nothing is published.
+    // The course is stored as one "meta" document, one document per activity and one per lab file.
+    // Returns the same object that js/course.js defines, or null if nothing is published.
     loadCourse: function () {
       return course().get().then(function (query) {
         var out = null;
-        var parts = [];
+        var lessons = {};
+        var files = {};
         query.docs.forEach(function (doc) {
           if (doc.id === 'meta') out = doc.data();
-          else parts.push(JSON.parse(doc.data().json));
+          else if (doc.id.indexOf('a_') === 0) { var lesson = JSON.parse(doc.data().json); lessons[lesson.id] = lesson; }
+          else if (doc.id.indexOf('f_') === 0) files[doc.id.slice(2)] = JSON.parse(doc.data().json);
         });
         if (!out) return null;
-        out.lessons = {};
-        out.files = {};
-        parts.forEach(function (part) {
-          out.files[part.fileId] = part.file;
-          part.lessons.forEach(function (lesson) { out.lessons[lesson.id] = lesson; });
-        });
+        out.lessons = lessons;
+        out.files = files;
         return out;
       });
     },
 
-    // Just the summary: which commits the published lessons were built from, and when.
+    // Just the summary: when the published course was built and published.
     loadCourseMeta: function () {
       return course().doc('meta').get().then(function (snapshot) {
         return snapshot.exists ? snapshot.data() : null;
       });
     },
 
-    // Replaces the published lessons. Teachers only.
+    // Replaces the published course. Teachers only.
+    // Students get the knowledge checks without their answers. The answers go in a separate
+    // document that only teachers and the grading job can read.
     saveCourse: function (data) {
+      var graded = [];
+      var docs = {};
+      Object.keys(data.lessons).forEach(function (id) {
+        var lesson = data.lessons[id];
+        var published = lesson;
+        if (lesson.type === 'quiz') {
+          published = Object.assign({}, lesson, {
+            remote: true,
+            steps: lesson.steps.map(function (step) {
+              return step.options ? { kind: 'ask', q: step.q, options: step.options } : { kind: 'ask', q: step.q };
+            })
+          });
+        }
+        docs['a_' + id] = { json: JSON.stringify(published) };
+        if (lesson.points) {
+          graded.push({
+            id: id, type: lesson.type, title: lesson.title, points: lesson.points, category: lesson.category,
+            attempts: lesson.attempts || 0, canvas: lesson.canvas || '',
+            key: lesson.type !== 'quiz' ? [] : lesson.steps.map(function (step) {
+              return step.options
+                ? { answer: step.answer, answerText: step.options[step.answer], explain: step.explain || '' }
+                : { accept: step.accept, answerText: step.accept[0].text, explain: step.explain || '' };
+            })
+          });
+        }
+      });
+      Object.keys(data.files).forEach(function (fileId) {
+        docs['f_' + fileId] = { json: JSON.stringify(data.files[fileId]) };
+      });
+      docs.meta = {
+        title: data.title || '', categories: data.categories || [], builtAt: data.builtAt || '',
+        quests: data.quests, publishedAt: Date.now()
+      };
       return course().get().then(function (query) {
         var batch = firebase.firestore().batch();
-        var keep = { meta: true };
-        Object.keys(data.files).forEach(function (fileId) {
-          var lessons = Object.keys(data.lessons)
-            .map(function (id) { return data.lessons[id]; })
-            .filter(function (lesson) { return lesson.fileId === fileId; });
-          keep['file_' + fileId] = true;
-          batch.set(course().doc('file_' + fileId), {
-            json: JSON.stringify({ fileId: fileId, file: data.files[fileId], lessons: lessons })
-          });
-        });
-        query.docs.forEach(function (doc) { if (!keep[doc.id]) batch.delete(doc.ref); });
-        batch.set(course().doc('meta'), {
-          title: data.title || '', sources: data.sources || {}, quests: data.quests, publishedAt: Date.now()
+        Object.keys(docs).forEach(function (docId) { batch.set(course().doc(docId), docs[docId]); });
+        query.docs.forEach(function (doc) { if (!docs[doc.id]) batch.delete(doc.ref); });
+        batch.set(firebase.firestore().collection('keys').doc('course'), {
+          json: JSON.stringify({ activities: graded }), publishedAt: Date.now()
         });
         return batch.commit();
+      });
+    },
+
+    // Hands in one attempt at a knowledge check. The grading job scores it later.
+    // It can be written once and never changed (see firestore.rules).
+    submitAttempt: function (user, quizId, attempt, answers) {
+      var id = user.uid + '__' + quizId + '__' + attempt;
+      return firebase.firestore().collection('submissions').doc(id).set({
+        uid: user.uid, email: user.email, quiz: quizId, attempt: attempt, answers: answers, t: Date.now(), graded: false
+      });
+    },
+
+    // The grades the grading job has recorded for one student, or null if there are none yet.
+    loadGrades: function (uid) {
+      return firebase.firestore().collection('grades').doc(uid).get().then(function (snapshot) {
+        return snapshot.exists ? snapshot.data() : null;
+      });
+    },
+
+    // Every student's recorded grades, by account ID. Teachers only.
+    listGrades: function () {
+      return firebase.firestore().collection('grades').get().then(function (query) {
+        var out = {};
+        query.docs.forEach(function (doc) { out[doc.id] = doc.data(); });
+        return out;
       });
     },
 

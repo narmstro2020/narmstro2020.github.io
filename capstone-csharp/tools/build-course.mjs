@@ -152,6 +152,8 @@ function parseLab(file) {
     // A lab split into parts is graded once, on its last part.
     points: i === parts.length - 1 ? points : 0,
     category: meta.category ? meta.category.replace(/_/g, ' ') : (points ? 'Applied Learning Activities' : ''),
+    // The Canvas assignment this grade is sent to (the number in the assignment's web address).
+    canvas: i === parts.length - 1 ? (meta.canvas || '') : '',
     steps: p.steps
   }));
 }
@@ -297,7 +299,7 @@ function parseQuiz(file) {
   if (!points) warnings.push(`${rel}: no "points:" line, so this knowledge check is worth nothing.`);
   return [{
     id: meta.id, type: 'quiz', title: meta.title, intro: meta.intro || '', introBlocks: intro, chapter: meta.chapter || '',
-    points, category: meta.category || 'Quizzes', attempts: Number(meta.attempts || 2), steps
+    points, category: meta.category || 'Quizzes', attempts: Number(meta.attempts || 2), canvas: meta.canvas || '', steps
   }];
 }
 

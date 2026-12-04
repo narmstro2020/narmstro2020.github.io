@@ -34,10 +34,14 @@ the private planning repo at `4_Capstone/03_Semester 2/site-content`. The build 
 `course.json` in the content folder lists the modules and the order of the activities in each.
 The file formats are described in `AUTHORING.md`.
 
+## Accounts and grades
+
+Sign-in, the class list, publishing and grading are described in `ACCOUNTS.md`. Knowledge checks
+are scored by a job in the private planning repo, not by the browser, and that job also sends
+site grades to Canvas.
+
 ## Not built yet
 
-- Accounts, the class list and publishing content to students (the Firebase project).
-- Scoring knowledge checks on the server and sending grades to Canvas.
 - Hand-in forms and rubric grading for exercises and design activities.
 
 ## Tests

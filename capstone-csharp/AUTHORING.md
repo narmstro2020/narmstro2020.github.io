@@ -95,3 +95,11 @@ using System;
 - A second `//:part` line splits a long file into two labs. Points go on the last part.
 - `points=` is what finishing the lab is worth. The category is Applied Learning Activities
   unless `category=Some_Name` says otherwise (underscores for spaces).
+
+## Sending a grade to Canvas
+
+Give a graded activity the number of its Canvas assignment (the number at the end of the
+assignment's web address), and the grading job sends each student's grade there.
+
+- Knowledge check: add `canvas: 123456` to the block at the top of the file.
+- Coding lab: add `canvas=123456` to the `//:file` line.
