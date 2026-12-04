@@ -10,8 +10,11 @@
   var localCourse = !!COURSE;
   var courseState = 'idle';   // idle, loading, ready, missing or error
   var Cloud = window.Cloud || { configured: false, init: function () { return Promise.resolve(); } };
-  var STORAGE_KEY = 'capstone-csharp-v1';
-  var SITE = 'Capstone C#';
+  // A second course can reuse this engine: its page sets window.SITE_CONFIG before this file loads.
+  var CONFIG = window.SITE_CONFIG || {};
+  var STORAGE_KEY = CONFIG.storageKey || 'capstone-csharp-v1';
+  var SITE = CONFIG.name || 'Capstone C#';
+  var AUDIENCE = CONFIG.audience || 'Software Development Capstone';
   var storageKey = STORAGE_KEY;   // signed-in students get their own key, so shared computers do not mix progress
   var app = document.getElementById('app');
 
@@ -312,7 +315,7 @@
 
     html += '<section class="howto"><h2>How it works</h2><ol>' +
       '<li><strong>Readings</strong> teach each chapter. Read a page, answer the practice questions, move on. They are not graded.</li>' +
-      '<li><strong>Coding labs</strong> build a real C# program one step at a time. Set up the starter project in Visual Studio, type each step there, then paste your finished file here to be checked. Finishing a lab earns its points. Stars are for practice: three when your file matches on the first check.</li>' +
+      (labs.length ? '<li><strong>Coding labs</strong> build a real C# program one step at a time. Set up the starter project in Visual Studio, type each step there, then paste your finished file here to be checked. Finishing a lab earns its points. Stars are for practice: three when your file matches on the first check.</li>' : '') +
       '<li><strong>Build it</strong> activities give you a goal and no code. You plan it, write it, and hand it in for your teacher to score.</li>' +
       '<li><strong>Knowledge checks</strong> are graded. You get two attempts and the better score counts.</li>' +
       '<li>Work through each module in order. <strong>Next up</strong> marks where you are.</li>' +
@@ -1757,7 +1760,7 @@
     if (!Cloud.configured) {
       body = '<h1>No course content found</h1><p>Run <code>node tools/build-course.mjs</code> to create <code>js/course.js</code>.</p>';
     } else if (!account) {
-      body = '<h1>Sign in to start</h1><p>This course is for Software Development Capstone students. Sign in with the Google account your teacher has on the class list.</p>' +
+      body = '<h1>Sign in to start</h1><p>This course is for ' + esc(AUDIENCE) + ' students. Sign in with the Google account your teacher has on the class list.</p>' +
         '<div class="actions"><button type="button" class="btn primary" id="gate-in">Sign in with Google</button></div>';
     } else if (courseState === 'missing') {
       body = '<h1>Nothing published yet</h1><p>' + (isTeacher
