@@ -1,0 +1,1612 @@
+// Capstone C#: the map, the activity players (readings, labs, knowledge checks), grades and
+// progress tracking. Course content comes from js/course.js (generated), checking from js/checker.js.
+(function () {
+  'use strict';
+
+  var C = window.Checker;
+  // On the teacher's own computer the course comes from js/course.js. On the public site that file
+  // is not published, and the lessons are loaded from the account service after sign-in.
+  var COURSE = window.COURSE || null;
+  var localCourse = !!COURSE;
+  var courseState = 'idle';   // idle, loading, ready, missing or error
+  var Cloud = window.Cloud || { configured: false, init: function () { return Promise.resolve(); } };
+  var STORAGE_KEY = 'capstone-csharp-v1';
+  var SITE = 'Capstone C#';
+  var storageKey = STORAGE_KEY;   // signed-in students get their own key, so shared computers do not mix progress
+  var app = document.getElementById('app');
+
+  // ---------- Game rules ----------
+
+  var LEVELS = [
+    [0, 'New Hire'], [200, 'Intern'], [500, 'Code Cadet'], [1000, 'Line Writer'],
+    [1800, 'Junior Developer'], [3000, 'Builder'], [4500, 'Debugger'], [6500, 'Developer'],
+    [9000, 'Designer'], [12000, 'Senior Developer'], [16000, 'Architect'], [21000, 'Tech Lead']
+  ];
+  var CLEAN_TARGET = 0.9;   // share of typed steps that must be clean for the second star
+  var BADGES = [
+    { id: 'first-line', name: 'First Line', how: 'Finish your first typed step.' },
+    { id: 'combo-10', name: 'On a Roll', how: '10 clean steps in a row.' },
+    { id: 'combo-25', name: 'Locked In', how: '25 clean steps in a row.' },
+    { id: 'lines-100', name: '100 Lines', how: 'Type 100 lines of code.' },
+    { id: 'lines-500', name: '500 Lines', how: 'Type 500 lines of code.' },
+    { id: 'lines-1000', name: '1,000 Lines', how: 'Type 1,000 lines of code.' },
+    { id: 'memory', name: 'From Memory', how: 'Earn three stars on a lab.' },
+    { id: 'perfect-check', name: 'Perfect Check', how: 'Score 100% on a knowledge check.' }
+  ];
+  var BASE_BADGES = BADGES.slice();
+  var ORDER = [];
+
+  function setCourse(course) {
+    COURSE = course;
+    BADGES = BASE_BADGES.slice();
+    ORDER = [];
+    if (!course) return;
+    course.quests.forEach(function (quest) {
+      if (quest.soon) return;
+      BADGES.push({ id: 'quest:' + quest.id, name: quest.title, how: 'Finish every activity in this module.' });
+      ORDER = ORDER.concat(quest.lessons);
+    });
+  }
+  setCourse(COURSE);
+
+  // ---------- Saved progress ----------
+
+  function blankState() {
+    return { v: 1, name: '', xp: 0, lines: 0, combo: 0, bestCombo: 0, badges: {}, lessons: {}, settings: { unlockAll: false } };
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(storageKey);
+      if (raw) return Object.assign(blankState(), JSON.parse(raw));
+    } catch (e) { /* storage blocked or corrupt: start fresh */ }
+    return blankState();
+  }
+
+  var state = loadState();
+
+  function save() {
+    try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch (e) { /* keep playing without saving */ }
+    cloudSave(false);
+  }
+
+  function blankProgress() {
+    return { step: 0, missed: [], mode: 'guided', stars: 0, done: false, earned: { guided: 0, memory: 0 } };
+  }
+
+  function peekProgress(id) {
+    return state.lessons[id] || blankProgress();
+  }
+
+  function progress(id) {
+    if (!state.lessons[id]) state.lessons[id] = blankProgress();
+    return state.lessons[id];
+  }
+
+  // Every lesson is open. These two helpers say what the build order is, so the site can
+  // recommend a next lesson and warn when a student jumps ahead of code their project needs.
+
+  // The unfinished lessons whose code this lesson builds on: earlier lessons in the same quest,
+  // plus every lesson in the quests this quest needs.
+  function missingBefore(id) {
+    var byId = {};
+    COURSE.quests.forEach(function (quest) { byId[quest.id] = quest; });
+    var home = COURSE.quests.find(function (quest) { return quest.lessons.indexOf(id) !== -1; });
+    if (!home) return [];
+    var needed = [];
+    var seen = {};
+    function addQuest(questId) {
+      var quest = byId[questId];
+      if (!quest || seen[questId]) return;
+      seen[questId] = true;
+      (quest.needs || []).forEach(addQuest);
+      needed = needed.concat(quest.lessons);
+    }
+    (home.needs || []).forEach(addQuest);
+    needed = needed.concat(home.lessons.slice(0, home.lessons.indexOf(id)));
+    return needed.filter(function (other) { return !peekProgress(other).done; });
+  }
+
+  // The first unfinished lesson in map order.
+  function nextUp() {
+    return ORDER.find(function (id) { return !peekProgress(id).done; }) || null;
+  }
+
+  function levelInfo(xp) {
+    var level = 0;
+    while (level + 1 < LEVELS.length && xp >= LEVELS[level + 1][0]) level++;
+    var next = LEVELS[level + 1];
+    return {
+      number: level + 1, name: LEVELS[level][1], floor: LEVELS[level][0],
+      ceiling: next ? next[0] : null
+    };
+  }
+
+  // ---------- Small helpers ----------
+
+  var esc = C.escapeHtml;
+
+  // Today's date in local time, as YYYY-MM-DD.
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function escAttr(s) {
+    return esc(s).replace(/"/g, '&quot;');
+  }
+
+  // Text allows `code`, **bold** and [links](https://...) only.
+  function rich(text) {
+    return esc(text)
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  }
+
+  // Readings and questions are stored as a list of blocks, never as HTML.
+  function blocksHtml(blocks) {
+    return (blocks || []).map(function (block) {
+      if (block.t === 'p') return '<p>' + rich(block.text) + '</p>';
+      if (block.t === 'h') return '<h3>' + rich(block.text) + '</h3>';
+      if (block.t === 'note') return '<div class="note">' + rich(block.text) + '</div>';
+      if (block.t === 'code') return '<pre class="code sample">' + (block.plain ? esc(block.code) : C.highlight(block.code)) + '</pre>';
+      if (block.t === 'ul' || block.t === 'ol') {
+        return '<' + block.t + '>' + block.items.map(function (item) { return '<li>' + rich(item) + '</li>'; }).join('') + '</' + block.t + '>';
+      }
+      if (block.t === 'table') {
+        return '<div class="tablewrap"><table class="doc"><thead><tr>' +
+          block.rows[0].map(function (cell) { return '<th scope="col">' + rich(cell) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          block.rows.slice(1).map(function (row) {
+            return '<tr>' + row.map(function (cell) { return '<td>' + rich(cell) + '</td>'; }).join('') + '</tr>';
+          }).join('') + '</tbody></table></div>';
+      }
+      return '';
+    }).join('');
+  }
+
+  var TYPE_NAMES = { read: 'Reading', lab: 'Coding lab', quiz: 'Knowledge check' };
+
+  function typeChip(type) {
+    return '<span class="chip chip-' + type + '">' + TYPE_NAMES[type] + '</span>';
+  }
+
+  // Points earned on a graded activity, or null if there is nothing to grade yet.
+  function earnedPoints(lesson, p) {
+    if (!lesson.points) return null;
+    if (lesson.type === 'quiz') {
+      if (!p.attempts || !p.attempts.length) return null;
+      var best = Math.max.apply(null, p.attempts.map(function (a) { return a.right / a.total; }));
+      return Math.round(lesson.points * best * 100) / 100;
+    }
+    return p.done ? lesson.points : null;
+  }
+
+  function fmtPoints(n) {
+    return String(Math.round(n * 100) / 100);
+  }
+
+  function starsHtml(count) {
+    var out = '<span class="stars" role="img" aria-label="' + count + ' of 3 stars">';
+    for (var i = 1; i <= 3; i++) out += '<span class="' + (i <= count ? 'on' : 'off') + '">★</span>';
+    return out + '</span>';
+  }
+
+  function toast(text, kind) {
+    var el = document.createElement('div');
+    el.className = 'toast' + (kind ? ' toast-' + kind : '');
+    el.textContent = text;
+    document.getElementById('toasts').appendChild(el);
+    setTimeout(function () { el.classList.add('leaving'); }, 2600);
+    setTimeout(function () { el.remove(); }, 3100);
+  }
+
+  function copyText(text, doneMessage) {
+    function fallback() {
+      var area = document.createElement('textarea');
+      area.value = text;
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      area.remove();
+      toast(ok ? doneMessage : 'Copy failed. Select the text and copy it by hand.', ok ? '' : 'bad');
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { toast(doneMessage); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  // The code of a step with blank edges and shared indentation removed.
+  function stepCode(lesson, step) {
+    var lines = COURSE.files[lesson.fileId].lines.slice(step.from, step.to);
+    while (lines.length && lines[0].trim() === '') lines.shift();
+    while (lines.length && lines[lines.length - 1].trim() === '') lines.pop();
+    var indent = Infinity;
+    lines.forEach(function (line) {
+      if (line.trim() !== '') indent = Math.min(indent, line.match(/^\s*/)[0].length);
+    });
+    if (indent === Infinity) indent = 0;
+    return lines.map(function (line) { return line.slice(indent); }).join('\n');
+  }
+
+  function typedLineCount(code) {
+    return C.tokenize(code).length === 0 ? 0 : code.split('\n').filter(function (line) {
+      return C.tokenize(line).length > 0;
+    }).length;
+  }
+
+  function awardBadge(id) {
+    if (state.badges[id]) return;
+    var badge = BADGES.find(function (b) { return b.id === id; });
+    if (!badge) return;
+    state.badges[id] = today();
+    toast('Badge earned: ' + badge.name, 'gold');
+  }
+
+  function addXp(amount) {
+    if (amount <= 0) return;
+    var before = levelInfo(state.xp).number;
+    state.xp += amount;
+    var after = levelInfo(state.xp);
+    if (after.number > before) toast('Level ' + after.number + ': ' + after.name, 'gold');
+  }
+
+  // ---------- Header and footer ----------
+
+  function renderPlayer() {
+    var info = levelInfo(state.xp);
+    var span = info.ceiling ? info.ceiling - info.floor : 1;
+    var pct = info.ceiling ? Math.round(100 * (state.xp - info.floor) / span) : 100;
+    document.getElementById('player').innerHTML =
+      '<span class="level">Lv ' + info.number + '</span>' +
+      '<span class="rank">' + esc(info.name) + '</span>' +
+      '<span class="xpbar" title="' + state.xp + ' XP"><span style="width:' + pct + '%"></span></span>' +
+      '<span class="xp">' + state.xp.toLocaleString() + ' XP' +
+      (info.ceiling ? ' <span class="muted">/ ' + info.ceiling.toLocaleString() + '</span>' : '') + '</span>';
+  }
+
+  function renderFooter() {
+    document.getElementById('footer').innerHTML =
+      (COURSE && COURSE.builtAt ? 'Course content built ' + esc(COURSE.builtAt) + '. ' : '') +
+      (account ? 'Progress is saved to your account (' + esc(account.email) + ').'
+        : 'Progress is saved in this browser on this computer.' + (Cloud.configured ? ' Sign in to save it to your account.' : ''));
+  }
+
+  // ---------- Map ----------
+
+  function renderMap() {
+    document.title = SITE;
+    var labs = ORDER.filter(function (id) { return COURSE.lessons[id].type === 'lab'; });
+    var totalStars = 0;
+    var doneCount = 0;
+    var earned = 0;
+    var possible = 0;
+    ORDER.forEach(function (id) {
+      var p = peekProgress(id);
+      var lesson = COURSE.lessons[id];
+      if (lesson.type === 'lab') totalStars += p.stars;
+      if (p.done) doneCount++;
+      possible += lesson.points || 0;
+      earned += earnedPoints(lesson, p) || 0;
+    });
+
+    var html = '<section class="hero">';
+    if (!state.name) {
+      html += '<form class="namebox" id="name-form"><label for="name-input">What is your name?</label>' +
+        '<div class="row"><input id="name-input" autocomplete="name" maxlength="40" required>' +
+        '<button class="btn primary">Start</button></div>' +
+        '<p class="muted">It goes on your progress report.</p></form>';
+    } else {
+      html += '<h1>' + esc(state.name) + '</h1>';
+    }
+    html += '<dl class="stats">' +
+      '<div><dt>Activities</dt><dd>' + doneCount + '<span class="muted"> / ' + ORDER.length + '</span></dd></div>' +
+      '<div><dt>Site points</dt><dd>' + fmtPoints(earned) + '<span class="muted"> / ' + possible + '</span></dd></div>' +
+      '<div><dt>Lab stars</dt><dd>' + totalStars + '<span class="muted"> / ' + labs.length * 3 + '</span></dd></div>' +
+      '<div><dt>Lines typed</dt><dd>' + state.lines.toLocaleString() + '</dd></div>' +
+      '</dl></section>';
+
+    html += '<section class="howto"><h2>How it works</h2><ol>' +
+      '<li><strong>Readings</strong> replace the textbook. Read a page, answer the practice questions, move on. They are not graded.</li>' +
+      '<li><strong>Coding labs</strong> build a real C# file one step at a time. Type each step here, then put the same lines in Visual Studio and run it. Finishing a lab earns its points. Stars are for practice: two for ' +
+        Math.round(CLEAN_TARGET * 100) + '% clean steps, three for doing that in Memory mode.</li>' +
+      '<li><strong>Knowledge checks</strong> are graded. You get two attempts and the better score counts.</li>' +
+      '<li>Work through each module in order. <strong>Next up</strong> marks where you are.</li>' +
+      '</ol></section>';
+
+    html += '<section class="badges"><h2>Badges</h2><ul>';
+    BADGES.forEach(function (badge) {
+      var got = state.badges[badge.id];
+      html += '<li class="' + (got ? 'earned' : '') + '" title="' + escAttr(badge.how) + '">' +
+        '<span class="medal" aria-hidden="true">' + (got ? '★' : '☆') + '</span>' + esc(badge.name) +
+        '<span class="visually-hidden">' + (got ? ' (earned)' : ' (not yet earned)') + '</span></li>';
+    });
+    html += '</ul></section>';
+
+    var upNext = nextUp();
+    COURSE.quests.forEach(function (quest) {
+      if (quest.soon) return;
+      var finished = quest.lessons.filter(function (id) { return peekProgress(id).done; }).length;
+      html += '<section class="quest"><header><h2>' + esc(quest.title) + '</h2>' +
+        '<span class="qcount">' + finished + ' / ' + quest.lessons.length + '</span></header>' +
+        '<p class="blurb">' + esc(quest.blurb) + '</p><div class="cards">';
+      quest.lessons.forEach(function (id) {
+        var lesson = COURSE.lessons[id];
+        var p = peekProgress(id);
+        var pct = p.done ? 100 : Math.round(100 * p.step / lesson.steps.length);
+        var started = p.step > 0 || (p.answers && Object.keys(p.answers).length > 0);
+        var status = p.done ? 'done' : (started ? 'started' : (id === upNext ? 'next' : 'ready'));
+        var got = earnedPoints(lesson, p);
+        var left;
+        if (lesson.type === 'lab') left = starsHtml(p.stars);
+        else if (lesson.type === 'quiz') left = '<span class="score">' + (got === null ? 'Not taken' : fmtPoints(got) + ' / ' + lesson.points) + '</span>';
+        else left = '<span class="score">' + (p.done ? 'Read' : started ? 'Started' : '') + '</span>';
+        var right = (id === upNext && !p.done ? '<strong class="nexttag">Next up</strong> · ' : '') +
+          (lesson.points ? lesson.points + ' pts' : 'Not graded');
+        html += '<a class="card ' + status + '" href="#/lesson/' + id + '">' +
+          '<span class="card-top">' + typeChip(lesson.type) +
+            (lesson.type === 'lab' && lesson.parts > 1 ? '<span>part ' + lesson.part + ' of ' + lesson.parts + '</span>' : '') + '</span>' +
+          '<span class="card-title">' + esc(lesson.title) + '</span>' +
+          '<span class="card-bottom">' + left + '<span class="muted">' + right + '</span></span>' +
+          '<span class="bar"><span style="width:' + pct + '%"></span></span></a>';
+      });
+      html += '</div></section>';
+    });
+
+    var soon = COURSE.quests.filter(function (quest) { return quest.soon; });
+    if (soon.length) {
+      html += '<section class="quest soon"><header><h2>Coming up</h2></header><ul class="soonlist">';
+      soon.forEach(function (quest) {
+        html += '<li><strong>' + esc(quest.title) + '</strong> ' + esc(quest.blurb) + '</li>';
+      });
+      html += '</ul></section>';
+    }
+
+    app.className = 'map';
+    app.innerHTML = html;
+
+    var form = document.getElementById('name-form');
+    if (form) {
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        state.name = document.getElementById('name-input').value.trim();
+        save();
+        renderMap();
+      });
+    }
+  }
+
+  // ---------- Activity player ----------
+
+  // What is on screen right now: { lesson, missedThisStep, peeked, lastRange, runXp, view }.
+  var run = null;
+
+  function lessonHead(lesson, sub, extra) {
+    return '<div class="lesson-head">' +
+      '<a class="back" href="#/">← Map</a>' +
+      '<div class="lesson-title"><h1>' + esc(lesson.title) + '</h1>' +
+        '<span class="muted">' + typeChip(lesson.type) + ' ' + sub + '</span></div>' + (extra || '') +
+      '</div>';
+  }
+
+  // Earlier activities in the same module that are not finished yet.
+  function orderNote(lesson) {
+    var missing = missingBefore(lesson.id);
+    if (!missing.length) return '';
+    var first = COURSE.lessons[missing[0]];
+    return '<div class="jumpnote"><strong>You are jumping ahead.</strong> This comes after ' +
+      '<a href="#/lesson/' + first.id + '">' + esc(first.title) + '</a>' +
+      (missing.length > 1 ? ' and ' + (missing.length - 1) + ' more' : '') + ', which you have not finished.</div>';
+  }
+
+  function renderLesson(id) {
+    var lesson = COURSE.lessons[id];
+    if (!lesson) { location.hash = '#/'; return; }
+    if (!run || run.lesson !== lesson) run = { lesson: lesson, missedThisStep: false, peeked: false, lastRange: null, runXp: 0, view: null };
+    document.title = lesson.title + ' · ' + SITE;
+    if (lesson.type === 'read') renderReading(lesson);
+    else if (lesson.type === 'quiz') renderQuiz(lesson);
+    else renderLab(lesson);
+  }
+
+  function renderLab(lesson) {
+    var id = lesson.id;
+
+    var p = progress(id);
+    var total = lesson.steps.length;
+    var atEnd = p.step >= total;
+    var pct = Math.round(100 * Math.min(p.step, total) / total);
+
+    app.className = 'lesson';
+    app.innerHTML =
+      lessonHead(lesson, atEnd ? 'Finished' : 'Step ' + (p.step + 1) + ' of ' + total,
+        '<div class="mode" role="group" aria-label="Mode">' +
+          '<button type="button" data-mode="guided" class="' + (p.mode === 'guided' ? 'on' : '') + '" title="The code stays on screen while you type.">Guided</button>' +
+          '<button type="button" data-mode="memory" class="' + (p.mode === 'memory' ? 'on' : '') + '" title="The code hides when you start typing. Needed for three stars.">Memory</button>' +
+        '</div>' +
+        '<div class="combo' + (state.combo >= 3 ? ' hot' : '') + '" title="Clean steps in a row">Combo <strong>' + state.combo + '</strong></div>') +
+      '<div class="progressbar"><span style="width:' + pct + '%"></span></div>' +
+      '<div class="lesson-body"><section class="stepcard" id="stepcard"></section>' +
+      '<aside class="filepanel" id="filepanel"></aside></div>';
+
+    app.querySelectorAll('.mode button').forEach(function (button) {
+      button.addEventListener('click', function () { changeMode(lesson, button.dataset.mode); });
+    });
+
+    renderFilePanel(lesson, p);
+    if (atEnd) renderFinished(lesson, p);
+    else renderStep(lesson, p);
+  }
+
+  function changeMode(lesson, mode) {
+    var p = progress(lesson.id);
+    if (p.mode === mode) return;
+    if (p.step > 0 && p.step < lesson.steps.length &&
+        !confirm('Changing mode starts this lab again from step 1. Change it?')) return;
+    restart(lesson, mode);
+  }
+
+  function restart(lesson, mode) {
+    var p = progress(lesson.id);
+    p.step = 0;
+    p.missed = [];
+    p.mode = mode;
+    p.t = Date.now();
+    run = null;
+    save();
+    renderLesson(lesson.id);
+  }
+
+  function renderFilePanel(lesson, p) {
+    var file = COURSE.files[lesson.fileId];
+    var total = lesson.steps.length;
+    var upTo = p.step >= total ? lesson.steps[total - 1].to : lesson.steps[p.step].from;
+    var lines = file.lines.slice(0, upTo);
+    var range = run.lastRange;
+    var panel = document.getElementById('filepanel');
+
+    var body;
+    if (lines.join('').trim() === '') {
+      body = '<p class="empty">Nothing here yet. Each step you finish is added to this file.</p>';
+    } else {
+      // Highlight the newest step, not the blank lines around it.
+      var freshFrom = range ? range[0] : 0;
+      var freshTo = range ? range[1] : 0;
+      while (freshFrom < freshTo && lines[freshFrom].trim() === '') freshFrom++;
+      while (freshTo > freshFrom && lines[freshTo - 1].trim() === '') freshTo--;
+      var highlighted = C.highlight(lines.join('\n')).split('\n');
+      body = '<pre class="code file" id="filecode">' + highlighted.map(function (lineHtml, index) {
+        var fresh = index >= freshFrom && index < freshTo;
+        return '<span class="line' + (fresh ? ' fresh' : '') + '">' + (lineHtml || ' ') + '</span>';
+      }).join('') + '</pre>';
+    }
+
+    panel.innerHTML =
+      '<header><div class="filepath"><span class="chip chip-lab">' + esc(lesson.project) + '</span>' +
+        '<span class="path" title="' + escAttr(lesson.path) + '">' + esc(lesson.path) + '</span></div>' +
+        '<div class="row">' +
+          '<button type="button" class="btn small" id="copy-new"' + (range ? '' : ' disabled') + '>Copy new lines</button>' +
+          '<button type="button" class="btn small ghost" id="copy-all"' + (lines.length ? '' : ' disabled') + '>Copy file so far</button>' +
+        '</div></header>' + body +
+      '<p class="panel-note">This is what your file in Visual Studio should look like so far. New lines are highlighted.</p>';
+
+    document.getElementById('copy-new').addEventListener('click', function () {
+      copyText(file.lines.slice(range[0], range[1]).join('\n') + '\n', 'New lines copied. Paste them into Visual Studio.');
+    });
+    document.getElementById('copy-all').addEventListener('click', function () {
+      copyText(lines.join('\n') + '\n', 'File so far copied.');
+    });
+
+    var code = document.getElementById('filecode');
+    if (code) {
+      var fresh = code.querySelector('.fresh');
+      if (fresh) code.scrollTop = Math.max(0, fresh.offsetTop - code.clientHeight / 2);
+      else code.scrollTop = code.scrollHeight;
+    }
+  }
+
+  function introHtml(lesson) {
+    var where = lesson.part === 1
+      ? 'In Visual Studio, create or open the <strong>' + esc(lesson.project) + '</strong> project and open <code>' + esc(lesson.path) + '</code>.'
+      : 'Keep going in <code>' + esc(lesson.path.split('/').pop()) + '</code>, right where part ' + (lesson.part - 1) + ' stopped.';
+    return orderNote(lesson) + '<div class="intro">' + (lesson.intro ? '<p>' + rich(lesson.intro) + '</p>' : '') + '<p>' + where + '</p></div>';
+  }
+
+  function renderStep(lesson, p) {
+    var step = lesson.steps[p.step];
+    var card = document.getElementById('stepcard');
+    var html = p.step === 0 ? introHtml(lesson) : '';
+    html += '<p class="explain">' + rich(step.explain) + '</p>';
+
+    if (step.kind === 'check') {
+      html += '<div class="actions"><button type="button" class="btn primary" id="next">Done, keep going</button></div>';
+      card.innerHTML = '<div class="kind kind-check">Checkpoint</div>' + html;
+      bindNext(lesson, step);
+      return;
+    }
+
+    var code = stepCode(lesson, step);
+    if (step.kind === 'given') {
+      html += '<pre class="code target">' + C.highlight(code) + '</pre>' +
+        '<div class="actions"><button type="button" class="btn primary" id="next">I have added it, next</button>' +
+        '<button type="button" class="btn" id="copy-given">Copy</button></div>';
+      card.innerHTML = '<div class="kind kind-given">Copy this in</div>' + html;
+      document.getElementById('copy-given').addEventListener('click', function () {
+        var file = COURSE.files[lesson.fileId];
+        copyText(file.lines.slice(step.from, step.to).join('\n') + '\n', 'Copied. Paste it into Visual Studio.');
+      });
+      bindNext(lesson, step);
+      return;
+    }
+
+    var memory = p.mode === 'memory';
+    html +=
+      '<div class="targetwrap" id="targetwrap"><pre class="code target" id="target">' + C.highlight(code) + '</pre>' +
+        '<div class="veil"><span>Hidden. Type it from memory.</span>' +
+        '<button type="button" class="btn small" id="peek">Peek</button></div></div>' +
+      '<label class="visually-hidden" for="input">Type the code for this step</label>' +
+      '<div class="editor" id="editor"><pre class="code mirror" id="mirror" aria-hidden="true"></pre>' +
+        '<textarea id="input" rows="1" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" ' +
+        'placeholder="Type the code here"></textarea></div>' +
+      '<p class="feedback" id="feedback" role="status"></p>' +
+      (step.hint ? '<p class="hint" id="hint" hidden>' + rich(step.hint) + '</p>' : '') +
+      '<div class="actions">' +
+        '<button type="button" class="btn primary" id="check">Check <kbd>Enter</kbd></button>' +
+        (step.hint ? '<button type="button" class="btn" id="show-hint">Hint</button>' : '') +
+        '<button type="button" class="btn ghost" id="fill">Stuck? Fill it in</button>' +
+      '</div>' +
+      (memory ? '' : '<p class="tip muted">Spacing and line breaks do not matter here. Visual Studio can tidy them (Edit, Advanced, Format Document).</p>');
+    card.innerHTML = '<div class="kind kind-type">Type this' + (memory ? ' · Memory mode' : '') + '</div>' + html;
+    bindTyping(lesson, step, code, memory);
+  }
+
+  function bindNext(lesson, step) {
+    var button = document.getElementById('next');
+    button.addEventListener('click', function () { finishStep(lesson, step, { typed: false }); });
+    button.focus();
+  }
+
+  function bindTyping(lesson, step, code, memory) {
+    var expected = C.tokenize(code);
+    var expectedLines = code.split('\n').length;
+    var input = document.getElementById('input');
+    var mirror = document.getElementById('mirror');
+    var feedback = document.getElementById('feedback');
+    var wrap = document.getElementById('targetwrap');
+    var editor = document.getElementById('editor');
+
+    function setFeedback(kind, text) {
+      feedback.className = 'feedback ' + kind;
+      feedback.innerHTML = text ? rich(text) : '';
+    }
+
+    function refresh() {
+      var result = C.check(expected, input.value);
+      // The zero-width space keeps a trailing empty line tall enough to hold the cursor.
+      mirror.innerHTML = C.highlight(input.value, result.errorAt) + '​';
+      editor.classList.toggle('bad', result.status === 'error');
+      editor.classList.toggle('good', result.status === 'complete');
+      if (memory && !run.peeked) wrap.classList.toggle('hidden', input.value !== '');
+      if (input.value === '') setFeedback('', '');
+      else if (result.status === 'error') setFeedback('bad', result.message);
+      else if (result.status === 'complete') setFeedback('good', 'That matches. Press Enter.');
+      else setFeedback('ok', 'Right so far.');
+      return result;
+    }
+
+    function miss() {
+      run.missedThisStep = true;
+      editor.classList.remove('shake');
+      void editor.offsetWidth;   // restart the animation
+      editor.classList.add('shake');
+    }
+
+    function submit() {
+      var result = refresh();
+      if (result.status === 'complete') {
+        finishStep(lesson, step, { typed: true, clean: !run.missedThisStep, code: code });
+      } else if (result.status === 'error') {
+        miss();
+      } else if (input.value.trim() === '') {
+        setFeedback('ok', 'Type the code for this step first.');
+      } else {
+        miss();
+        setFeedback('bad', C.describeUnfinished(expected, result.matched));
+      }
+    }
+
+    function insertAtCursor(text) {
+      var start = input.selectionStart;
+      input.value = input.value.slice(0, start) + text + input.value.slice(input.selectionEnd);
+      input.selectionStart = input.selectionEnd = start + text.length;
+      refresh();
+    }
+
+    input.addEventListener('input', refresh);
+    input.addEventListener('paste', function (event) {
+      event.preventDefault();
+      setFeedback('ok', 'Pasting is switched off in this box. Typing the line is the practice.');
+    });
+    input.addEventListener('drop', function (event) { event.preventDefault(); });
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Tab' && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        insertAtCursor('    ');
+        return;
+      }
+      if (event.key !== 'Enter' || event.isComposing) return;
+      event.preventDefault();
+      var result = C.check(expected, input.value);
+      var typedLines = input.value.split('\n').length;
+      var canContinue = result.status === 'partial' && result.matched > 0 && typedLines < expectedLines;
+      if (event.shiftKey || canContinue) {
+        // A multi-line step: Enter moves to the next line, keeping the indentation.
+        var before = input.value.slice(0, input.selectionStart);
+        var indent = before.slice(before.lastIndexOf('\n') + 1).match(/^[ \t]*/)[0];
+        insertAtCursor('\n' + indent);
+        return;
+      }
+      submit();
+    });
+
+    document.getElementById('check').addEventListener('click', function () { submit(); input.focus(); });
+    document.getElementById('fill').addEventListener('click', function () {
+      finishStep(lesson, step, { typed: true, clean: false, filled: true, code: code });
+    });
+    document.getElementById('peek').addEventListener('click', function () {
+      run.peeked = true;
+      run.missedThisStep = true;
+      wrap.classList.remove('hidden');
+      input.focus();
+    });
+    var hintButton = document.getElementById('show-hint');
+    if (hintButton) {
+      hintButton.addEventListener('click', function () {
+        document.getElementById('hint').hidden = false;
+        hintButton.disabled = true;
+        input.focus();
+      });
+    }
+
+    refresh();
+    input.focus();
+  }
+
+  function finishStep(lesson, step, outcome) {
+    var p = progress(lesson.id);
+    var index = p.step;
+    var memory = p.mode === 'memory';
+    var xp = 0;
+
+    if (outcome.typed) {
+      var lines = typedLineCount(outcome.code);
+      if (!outcome.filled) {
+        xp = 10 * Math.min(lines, 4);
+        if (outcome.clean) xp = Math.round(xp * 1.5);
+        if (memory) xp = Math.round(xp * 1.5);
+        state.lines += lines;
+      }
+      if (outcome.clean) {
+        state.combo++;
+        state.bestCombo = Math.max(state.bestCombo, state.combo);
+      } else {
+        state.combo = 0;
+        if (p.missed.indexOf(index) === -1) p.missed.push(index);
+      }
+    } else {
+      xp = step.kind === 'check' ? 5 : 3;
+    }
+
+    // XP is paid once per step per mode, so replaying a lesson cannot farm it.
+    if (index >= p.earned[p.mode]) p.earned[p.mode] = index + 1;
+    else xp = 0;
+
+    addXp(xp);
+    run.runXp += xp;
+    if (xp > 0 && outcome.typed) toast('+' + xp + ' XP' + (outcome.clean && state.combo >= 3 ? ' · combo ' + state.combo : ''));
+
+    if (outcome.typed && !outcome.filled) awardBadge('first-line');
+    if (state.combo >= 10) awardBadge('combo-10');
+    if (state.combo >= 25) awardBadge('combo-25');
+    if (state.lines >= 100) awardBadge('lines-100');
+    if (state.lines >= 500) awardBadge('lines-500');
+    if (state.lines >= 1000) awardBadge('lines-1000');
+
+    p.step = index + 1;
+    p.t = Date.now();
+    run.missedThisStep = false;
+    run.peeked = false;
+    run.lastRange = step.to > step.from ? [step.from, step.to] : run.lastRange;
+
+    if (p.step >= lesson.steps.length) completeLesson(lesson, p);
+    save();
+    renderPlayer();
+    renderLesson(lesson.id);
+  }
+
+  function cleanShare(lesson, p) {
+    var typed = lesson.steps.filter(function (s) { return s.kind === 'type'; }).length;
+    return typed === 0 ? 1 : 1 - p.missed.length / typed;
+  }
+
+  function completeLesson(lesson, p) {
+    var clean = cleanShare(lesson, p);
+    var stars = 1;
+    if (clean >= CLEAN_TARGET) stars = p.mode === 'memory' ? 3 : 2;
+    run.finishedStars = stars;
+    run.finishedClean = clean;
+    p.done = true;
+    p.stars = Math.max(p.stars, stars);
+    if (p.stars === 3) awardBadge('memory');
+    COURSE.quests.forEach(function (quest) {
+      if (quest.soon || quest.lessons.indexOf(lesson.id) === -1) return;
+      if (quest.lessons.every(function (id) { return peekProgress(id).done; })) awardBadge('quest:' + quest.id);
+    });
+  }
+
+  function renderFinished(lesson, p) {
+    var card = document.getElementById('stepcard');
+    var stars = run.finishedStars || p.stars;
+    var clean = run.finishedClean === undefined ? cleanShare(lesson, p) : run.finishedClean;
+    var nextId = ORDER[ORDER.indexOf(lesson.id) + 1];
+    var advice = '';
+    if (p.stars < 2) advice = 'The points are yours either way. For two stars, replay it with at least ' + Math.round(CLEAN_TARGET * 100) + '% of the typed steps clean: no wrong Enter, no fill-in.';
+    else if (p.stars < 3) advice = 'For three stars, do the same in Memory mode.';
+
+    card.innerHTML =
+      '<div class="kind kind-done">Lab complete' + (lesson.points ? ' · ' + lesson.points + ' / ' + lesson.points + ' points' : '') + '</div>' +
+      '<div class="finish">' + starsHtml(stars) +
+      '<h2>' + esc(lesson.title) + '</h2>' +
+      '<dl class="stats">' +
+        '<div><dt>Clean steps</dt><dd>' + Math.round(clean * 100) + '%</dd></div>' +
+        '<div><dt>XP this run</dt><dd>' + (run.runXp || 0) + '</dd></div>' +
+        '<div><dt>Best</dt><dd>' + starsHtml(p.stars) + '</dd></div>' +
+      '</dl>' +
+      '<p>Check that your file in Visual Studio matches the panel on the right, then run it (Ctrl+F5) before moving on.</p>' +
+      (advice ? '<p class="muted">' + advice + '</p>' : '') +
+      '<div class="actions">' +
+        (nextId ? '<a class="btn primary" id="next-lesson" href="#/lesson/' + nextId + '">Next: ' + esc(COURSE.lessons[nextId].title) + '</a>' : '<a class="btn primary" href="#/">Back to the map</a>') +
+        '<button type="button" class="btn" id="replay-memory">Replay in Memory mode</button>' +
+        '<button type="button" class="btn ghost" id="replay-guided">Replay guided</button>' +
+      '</div></div>';
+    document.getElementById('replay-memory').addEventListener('click', function () { restart(lesson, 'memory'); });
+    document.getElementById('replay-guided').addEventListener('click', function () { restart(lesson, 'guided'); });
+    var next = document.getElementById('next-lesson');
+    if (next) next.focus();
+  }
+
+  // ---------- Shared by readings and knowledge checks ----------
+
+  function awardModuleBadge(lesson) {
+    COURSE.quests.forEach(function (quest) {
+      if (quest.soon || quest.lessons.indexOf(lesson.id) === -1) return;
+      if (quest.lessons.every(function (id) { return peekProgress(id).done; })) awardBadge('quest:' + quest.id);
+    });
+  }
+
+  function normalizeAnswer(text) {
+    return String(text).replace(/\s+/g, ' ').trim();
+  }
+
+  // value is the chosen option number, or the typed text.
+  function isRight(step, value) {
+    if (value === undefined || value === null || value === '') return false;
+    if (step.options) return Number(value) === step.answer;
+    var typed = normalizeAnswer(value);
+    return step.accept.some(function (answer) {
+      var want = normalizeAnswer(answer.text);
+      return answer.ci ? want.toLowerCase() === typed.toLowerCase() : want === typed;
+    });
+  }
+
+  function nextLink(lesson) {
+    var nextId = ORDER[ORDER.indexOf(lesson.id) + 1];
+    return nextId
+      ? '<a class="btn primary" id="next-lesson" href="#/lesson/' + nextId + '">Next: ' + esc(COURSE.lessons[nextId].title) + '</a>'
+      : '<a class="btn primary" id="next-lesson" href="#/">Back to the map</a>';
+  }
+
+  // ---------- Readings ----------
+
+  function pageNumber(lesson, index) {
+    var n = 0;
+    for (var i = 0; i <= index && i < lesson.steps.length; i++) if (lesson.steps[i].kind === 'read') n++;
+    return n;
+  }
+
+  function renderReading(lesson) {
+    var p = progress(lesson.id);
+    var total = lesson.steps.length;
+    var finished = p.step >= total;
+    // run.view is set while looking back at a page that is already done.
+    var viewing = run.view !== null && run.view < p.step ? run.view : null;
+    var index = viewing !== null ? viewing : p.step;
+    var pages = pageNumber(lesson, total - 1);
+    var sub = finished && viewing === null ? 'Finished'
+      : 'Page ' + Math.max(1, pageNumber(lesson, index)) + ' of ' + pages + (viewing !== null ? ' · looking back' : '');
+    var pct = Math.round(100 * Math.min(p.step, total) / total);
+
+    app.className = 'lesson reading';
+    app.innerHTML = lessonHead(lesson, sub) +
+      '<div class="progressbar"><span style="width:' + pct + '%"></span></div>' +
+      '<div class="lesson-body single"><section class="stepcard" id="stepcard"></section></div>';
+
+    if (finished && viewing === null) { renderReadingDone(lesson, p); return; }
+    var step = lesson.steps[index];
+    if (step.kind === 'read') renderPage(lesson, p, step, index, viewing !== null);
+    else renderPractice(lesson, p, step, index);
+    window.scrollTo(0, 0);
+  }
+
+  function advanceReading(lesson, p, index, xp) {
+    if (index >= p.earned.guided) p.earned.guided = index + 1;
+    else xp = 0;
+    addXp(xp);
+    p.step = index + 1;
+    p.t = Date.now();
+    run.missedThisStep = false;
+    if (p.step >= lesson.steps.length && !p.done) {
+      p.done = true;
+      awardModuleBadge(lesson);
+    }
+    save();
+    renderPlayer();
+    renderReading(lesson);
+  }
+
+  function renderPage(lesson, p, step, index, lookingBack) {
+    var card = document.getElementById('stepcard');
+    var previous = -1;
+    for (var i = index - 1; i >= 0; i--) if (lesson.steps[i].kind === 'read') { previous = i; break; }
+    card.innerHTML =
+      (index === 0 ? orderNote(lesson) + (lesson.intro ? '<div class="intro"><p>' + rich(lesson.intro) + '</p></div>' : '') : '') +
+      '<article class="page">' + (step.title ? '<h2>' + rich(step.title) + '</h2>' : '') + blocksHtml(step.blocks) + '</article>' +
+      '<div class="actions">' +
+        '<button type="button" class="btn primary" id="next">Continue</button>' +
+        (previous >= 0 ? '<button type="button" class="btn ghost" id="back">Back a page</button>' : '') +
+      '</div>';
+
+    document.getElementById('next').addEventListener('click', function () {
+      if (!lookingBack) { advanceReading(lesson, p, index, 3); return; }
+      var later = null;
+      for (var i = index + 1; i < p.step; i++) if (lesson.steps[i].kind === 'read') { later = i; break; }
+      run.view = later;
+      renderReading(lesson);
+    });
+    var back = document.getElementById('back');
+    if (back) back.addEventListener('click', function () { run.view = previous; renderReading(lesson); });
+  }
+
+  function renderPractice(lesson, p, step, index) {
+    var card = document.getElementById('stepcard');
+    var html = '<div class="kind kind-type">Practice question</div><div class="prompt">' + blocksHtml(step.q) + '</div>';
+    if (step.options) {
+      html += '<div class="options" role="group" aria-label="Answers">' + step.options.map(function (option, i) {
+        return '<button type="button" class="option" data-option="' + i + '">' + rich(option) + '</button>';
+      }).join('') + '</div>';
+    } else {
+      html += '<form id="typed-form" class="row"><label class="visually-hidden" for="typed">Your answer</label>' +
+        '<input id="typed" class="answer" autocomplete="off" spellcheck="false" autocapitalize="off">' +
+        '<button class="btn primary">Check</button></form>';
+    }
+    html += '<p class="feedback" id="feedback" role="status"></p><div class="actions" id="after"></div>';
+    card.innerHTML = html;
+    var feedback = document.getElementById('feedback');
+
+    function solved() {
+      var clean = !run.missedThisStep;
+      if (!clean && p.missed.indexOf(index) === -1) p.missed.push(index);
+      feedback.className = 'feedback good';
+      feedback.innerHTML = (clean ? 'Correct. ' : 'That is it. ') + rich(step.explain || '');
+      document.getElementById('after').innerHTML = '<button type="button" class="btn primary" id="next">Continue</button>';
+      var next = document.getElementById('next');
+      next.addEventListener('click', function () { advanceReading(lesson, p, index, clean ? 10 : 4); });
+      next.focus();
+    }
+
+    function wrong(message) {
+      run.missedThisStep = true;
+      feedback.className = 'feedback bad';
+      feedback.textContent = message;
+    }
+
+    card.querySelectorAll('.option').forEach(function (button) {
+      button.addEventListener('click', function () {
+        if (isRight(step, button.dataset.option)) {
+          card.querySelectorAll('.option').forEach(function (other) { other.disabled = true; });
+          button.classList.add('right');
+          solved();
+        } else {
+          button.disabled = true;
+          button.classList.add('wrong');
+          wrong('Not that one. Look again and try another.');
+        }
+      });
+    });
+    var form = document.getElementById('typed-form');
+    if (form) {
+      var input = document.getElementById('typed');
+      var tries = 0;
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (input.value.trim() === '') return;
+        if (isRight(step, input.value)) {
+          input.disabled = true;
+          form.querySelector('button').disabled = true;
+          solved();
+        } else {
+          tries++;
+          wrong(tries >= 3 ? 'Not quite. The answer is: ' + step.accept[0].text : 'Not quite. Check capitals, spaces and punctuation, then try again.');
+        }
+      });
+      input.focus();
+    }
+  }
+
+  function renderReadingDone(lesson, p) {
+    var asks = lesson.steps.filter(function (s) { return s.kind === 'ask'; }).length;
+    var card = document.getElementById('stepcard');
+    card.innerHTML =
+      '<div class="kind kind-done">Reading complete</div>' +
+      '<div class="finish"><h2>' + esc(lesson.title) + '</h2>' +
+      (asks ? '<dl class="stats"><div><dt>Practice questions right first time</dt><dd>' + (asks - p.missed.length) + ' / ' + asks + '</dd></div></dl>' : '') +
+      '<p>You can come back and reread this at any time. It never changes your grade.</p>' +
+      '<div class="actions">' + nextLink(lesson) +
+        '<button type="button" class="btn" id="reread">Read it again</button></div></div>';
+    document.getElementById('reread').addEventListener('click', function () { run.view = 0; renderReading(lesson); });
+    document.getElementById('next-lesson').focus();
+  }
+
+  // ---------- Knowledge checks ----------
+
+  function renderQuiz(lesson) {
+    var p = progress(lesson.id);
+    if (!p.attempts) p.attempts = [];
+    var left = lesson.attempts - p.attempts.length;
+    if (p.answers && left > 0 && run.taking === undefined) run.taking = true;   // pick up an attempt left half done
+    var got = earnedPoints(lesson, p);
+    var sub = lesson.points + ' points · ' + (got === null ? 'not taken yet' : 'best score ' + fmtPoints(got) + ' / ' + lesson.points);
+
+    app.className = 'lesson quiz';
+    app.innerHTML = lessonHead(lesson, sub) +
+      '<div class="lesson-body single"><section class="stepcard" id="stepcard"></section></div>';
+    if (run.taking && left > 0) renderQuizForm(lesson, p);
+    else renderQuizHome(lesson, p, left);
+    window.scrollTo(0, 0);
+  }
+
+  function renderQuizHome(lesson, p, left) {
+    var card = document.getElementById('stepcard');
+    var last = p.attempts[p.attempts.length - 1];
+    var got = earnedPoints(lesson, p);
+    var html = orderNote(lesson) +
+      '<div class="kind kind-check">Knowledge check</div>' +
+      (lesson.intro ? '<p>' + rich(lesson.intro) + '</p>' : '') + blocksHtml(lesson.introBlocks) +
+      '<dl class="stats">' +
+        '<div><dt>Questions</dt><dd>' + lesson.steps.length + '</dd></div>' +
+        '<div><dt>Points</dt><dd>' + lesson.points + '</dd></div>' +
+        '<div><dt>Attempts used</dt><dd>' + p.attempts.length + '<span class="muted"> / ' + lesson.attempts + '</span></dd></div>' +
+        '<div><dt>Your grade</dt><dd>' + (got === null ? '–' : fmtPoints(got) + '<span class="muted"> / ' + lesson.points + '</span>') + '</dd></div>' +
+      '</dl>';
+
+    if (last) {
+      // Explanations would give the second attempt away, so they wait until the attempts are used up.
+      var reveal = left <= 0 || last.right === last.total;
+      html += '<h2>' + (p.attempts.length > 1 ? 'Attempt ' + p.attempts.length : 'Your attempt') + ': ' + last.right + ' of ' + last.total + ' correct</h2><ol class="results">';
+      lesson.steps.forEach(function (step, i) {
+        var ok = last.marks[i];
+        html += '<li class="' + (ok ? 'right' : 'wrong') + '"><span class="mark">' + (ok ? 'Correct' : 'Incorrect') + '</span>' +
+          '<div class="prompt">' + blocksHtml(step.q) + '</div>' +
+          (reveal ? '<p class="muted">Answer: ' + (step.options ? rich(step.options[step.answer]) : '<code>' + esc(step.accept[0].text) + '</code>') +
+            (step.explain ? '. ' + rich(step.explain) : '') + '</p>' : '') + '</li>';
+      });
+      html += '</ol>';
+      if (!reveal) html += '<p class="muted">The answers are shown after your last attempt. Reread the chapter before you try again: only the better score counts.</p>';
+    } else {
+      html += '<p>You get ' + lesson.attempts + ' attempts and the better score counts. Nothing is graded until you press Submit, and your answers are saved as you go.</p>';
+    }
+
+    html += '<div class="actions">';
+    if (left > 0 && !(last && last.right === last.total)) {
+      html += '<button type="button" class="btn ' + (last ? '' : 'primary') + '" id="start">' +
+        (last ? 'Use attempt ' + (p.attempts.length + 1) + ' of ' + lesson.attempts : 'Start') + '</button>';
+    }
+    if (last) html += nextLink(lesson);
+    html += '</div>';
+    card.innerHTML = html;
+
+    var start = document.getElementById('start');
+    if (start) start.addEventListener('click', function () { run.taking = true; renderQuiz(lesson); });
+  }
+
+  function renderQuizForm(lesson, p) {
+    var card = document.getElementById('stepcard');
+    if (!p.answers) p.answers = {};
+    var html = '<div class="kind kind-check">Attempt ' + (p.attempts.length + 1) + ' of ' + lesson.attempts + '</div><form id="quiz-form">';
+    lesson.steps.forEach(function (step, i) {
+      html += '<fieldset class="question"><legend>Question ' + (i + 1) + '</legend><div class="prompt">' + blocksHtml(step.q) + '</div>';
+      if (step.options) {
+        html += step.options.map(function (option, o) {
+          return '<label class="choice"><input type="radio" name="q' + i + '" value="' + o + '"' +
+            (String(p.answers[i]) === String(o) ? ' checked' : '') + '><span>' + rich(option) + '</span></label>';
+        }).join('');
+      } else {
+        html += '<label class="visually-hidden" for="q' + i + '">Your answer</label><input class="answer" id="q' + i + '" name="q' + i +
+          '" autocomplete="off" spellcheck="false" autocapitalize="off" value="' + escAttr(p.answers[i] || '') + '">';
+      }
+      html += '</fieldset>';
+    });
+    html += '<div class="actions"><button class="btn primary">Submit attempt</button>' +
+      '<button type="button" class="btn ghost" id="later">Save and finish later</button></div></form>';
+    card.innerHTML = html;
+
+    var form = document.getElementById('quiz-form');
+    function collect() {
+      lesson.steps.forEach(function (step, i) {
+        var field = form.elements['q' + i];
+        var value = field ? field.value : '';
+        if (value === '') delete p.answers[i];
+        else p.answers[i] = value;
+      });
+      p.t = Date.now();
+      save();
+    }
+    form.addEventListener('change', collect);
+    form.addEventListener('input', collect);
+    document.getElementById('later').addEventListener('click', function () {
+      collect();
+      run.taking = false;
+      location.hash = '#/';
+    });
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      collect();
+      var blank = lesson.steps.length - Object.keys(p.answers).length;
+      if (blank > 0 && !confirm(blank + ' question' + (blank === 1 ? ' is' : 's are') + ' not answered. Submit anyway?')) return;
+      if (blank === 0 && !confirm('Submit this attempt? It cannot be changed afterwards.')) return;
+      var marks = lesson.steps.map(function (step, i) { return isRight(step, p.answers[i]); });
+      var right = marks.filter(Boolean).length;
+      p.attempts.push({ right: right, total: marks.length, marks: marks, t: Date.now() });
+      delete p.answers;
+      p.done = true;
+      // XP is paid once per question, so a second attempt only pays for the improvement.
+      var paid = p.paid || 0;
+      if (right > paid) { addXp(10 * (right - paid)); p.paid = right; }
+      if (right === marks.length) awardBadge('perfect-check');
+      awardModuleBadge(lesson);
+      run.taking = false;
+      save();
+      renderPlayer();
+      renderQuiz(lesson);
+    });
+  }
+
+  // ---------- Grades ----------
+
+  function renderGrades() {
+    document.title = 'Grades · ' + SITE;
+    var groups = {};
+    var names = [];
+    ORDER.forEach(function (id) {
+      var lesson = COURSE.lessons[id];
+      if (!lesson.points) return;
+      if (!groups[lesson.category]) { groups[lesson.category] = []; names.push(lesson.category); }
+      groups[lesson.category].push(lesson);
+    });
+    var html = '<section class="classview"><header><h1>Grades on this site</h1></header>' +
+      '<p class="muted">These are the knowledge checks and coding labs the site grades. Everything else in the course is handed in and graded in Canvas.</p>';
+    names.forEach(function (name) {
+      var earned = 0;
+      var graded = 0;
+      var rows = '';
+      groups[name].forEach(function (lesson) {
+        var p = peekProgress(lesson.id);
+        var got = earnedPoints(lesson, p);
+        if (got !== null) { earned += got; graded += lesson.points; }
+        var note = lesson.type === 'quiz'
+          ? (p.attempts ? p.attempts.length : 0) + ' of ' + lesson.attempts + ' attempts used'
+          : (p.done ? 'Finished' : p.step > 0 ? 'Step ' + p.step + ' of ' + lesson.steps.length : 'Not started');
+        rows += '<tr><th scope="row"><a href="#/lesson/' + lesson.id + '">' + esc(lesson.title) + '</a></th>' +
+          '<td>' + note + '</td><td class="num">' + (got === null ? '–' : fmtPoints(got)) + '</td><td class="num">' + lesson.points + '</td></tr>';
+      });
+      html += '<h2>' + esc(name) + '</h2><div class="tablewrap"><table><thead><tr><th scope="col">Activity</th><th scope="col">Status</th>' +
+        '<th scope="col" class="num">Earned</th><th scope="col" class="num">Out of</th></tr></thead><tbody>' + rows + '</tbody>' +
+        '<tfoot><tr><th scope="row">Graded so far</th><td></td><td class="num">' + fmtPoints(earned) + '</td><td class="num">' + graded + '</td></tr></tfoot></table></div>';
+    });
+    if (!names.length) html += '<p class="empty">Nothing on the site is graded yet.</p>';
+    html += '</section>';
+    app.className = 'map';
+    app.innerHTML = html;
+  }
+
+  // ---------- Progress report and settings ----------
+
+  function checksum(text) {
+    var hash = 2166136261;
+    for (var i = 0; i < text.length; i++) {
+      hash ^= text.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return (hash >>> 0).toString(16).padStart(8, '0');
+  }
+
+  function buildReport() {
+    var info = levelInfo(state.xp);
+    var lines = [
+      SITE + ' progress report',
+      'Name: ' + (state.name || '(not set)'),
+      'Date: ' + today(),
+      'Level ' + info.number + ' (' + info.name + '), ' + state.xp + ' XP, ' + state.lines + ' lines typed, best combo ' + state.bestCombo,
+      ''
+    ];
+    COURSE.quests.forEach(function (quest) {
+      if (quest.soon) return;
+      var done = quest.lessons.filter(function (id) { return peekProgress(id).done; }).length;
+      lines.push(quest.title + ': ' + done + '/' + quest.lessons.length + ' activities');
+      quest.lessons.forEach(function (id) {
+        var p = peekProgress(id);
+        var lesson = COURSE.lessons[id];
+        var got = earnedPoints(lesson, p);
+        var status = lesson.type === 'quiz' ? (got === null ? 'not taken' : fmtPoints(got) + '/' + lesson.points + ' points, ' + p.attempts.length + ' attempt' + (p.attempts.length === 1 ? '' : 's'))
+          : p.done ? (lesson.type === 'lab' ? 'finished, ' + p.stars + '/3 stars' : 'read')
+          : (p.step > 0 ? 'step ' + p.step + ' of ' + lesson.steps.length : 'not started');
+        lines.push('  ' + TYPE_NAMES[lesson.type] + ' - ' + lesson.title + ': ' + status);
+      });
+    });
+    var badges = BADGES.filter(function (b) { return state.badges[b.id]; }).map(function (b) { return b.name; });
+    lines.push('', 'Badges: ' + (badges.length ? badges.join(', ') : 'none yet'));
+    var body = lines.join('\n');
+    return body + '\nCheck code: ' + checksum(body + '|7253');
+  }
+
+  var dialog = document.getElementById('dialog');
+
+  function openDialog(html) {
+    dialog.innerHTML = html;
+    dialog.querySelectorAll('[data-close]').forEach(function (button) {
+      button.addEventListener('click', function () { dialog.close(); });
+    });
+    if (dialog.showModal) dialog.showModal();
+    else dialog.setAttribute('open', '');
+  }
+
+  function openReport() {
+    if (!COURSE) { toast('Sign in first.'); return; }
+    var report = buildReport();
+    openDialog('<h2>Progress report</h2><p class="muted">A summary of everything you have done on the site.</p>' +
+      '<textarea class="report" readonly rows="16">' + esc(report) + '</textarea>' +
+      '<div class="actions"><button type="button" class="btn primary" id="copy-report">Copy report</button>' +
+      '<button type="button" class="btn" data-close>Close</button></div>');
+    document.getElementById('copy-report').addEventListener('click', function () { copyText(report, 'Report copied.'); });
+  }
+
+  function openSettings() {
+    openDialog('<h2>Settings</h2>' +
+      '<label class="field">Name<input id="set-name" maxlength="40" value="' + escAttr(state.name) + '"></label>' +
+      (account ? '<p class="muted">Signed in as ' + esc(account.email) + '. Account ID: <code>' + esc(account.uid) + '</code></p>' : '') +
+      '<h3>Move progress to another computer</h3>' +
+      '<div class="actions"><button type="button" class="btn" id="export">Copy my save</button>' +
+      '<button type="button" class="btn" id="import">Load a save</button></div>' +
+      '<textarea id="import-box" class="report" rows="4" placeholder="Paste a save here, then press Load a save" hidden></textarea>' +
+      '<h3>Start over</h3>' +
+      '<div class="actions"><button type="button" class="btn danger" id="reset">Erase all progress</button></div>' +
+      '<div class="actions end"><button type="button" class="btn primary" data-close>Done</button></div>');
+
+    document.getElementById('set-name').addEventListener('input', function (event) {
+      state.name = event.target.value.trim();
+      save();
+    });
+    document.getElementById('export').addEventListener('click', function () {
+      copyText(JSON.stringify(state), 'Save copied. Paste it into Settings on the other computer.');
+    });
+    document.getElementById('import').addEventListener('click', function () {
+      var box = document.getElementById('import-box');
+      if (box.hidden) { box.hidden = false; box.focus(); return; }
+      try {
+        var loaded = JSON.parse(box.value);
+        if (!loaded || loaded.v !== 1 || typeof loaded.lessons !== 'object') throw new Error('not a save');
+        state = Object.assign(blankState(), loaded);
+        save();
+        dialog.close();
+        toast('Save loaded.');
+      } catch (e) {
+        toast('That is not a save from this site.', 'bad');
+      }
+    });
+    document.getElementById('reset').addEventListener('click', function () {
+      if (!confirm('Erase all XP, stars and badges on this computer? This cannot be undone.')) return;
+      state = blankState();
+      save();
+      dialog.close();
+    });
+  }
+
+  dialog.addEventListener('close', function () {
+    renderPlayer();
+    route();
+  });
+  document.getElementById('open-report').addEventListener('click', openReport);
+  document.getElementById('open-settings').addEventListener('click', openSettings);
+
+  // ---------- Accounts (optional, see ACCOUNTS.md) ----------
+
+  var account = null;        // {uid, name, email} when signed in
+  var isTeacher = false;
+  var denied = false;        // signed in, but not on the class list
+  var cloudLoaded = false;   // never save to the account before its saved progress has been read
+  var cloudTimer = null;
+  var cloudFailed = false;
+
+  function hasProgress(s) {
+    return s.xp > 0 || Object.keys(s.lessons).length > 0;
+  }
+
+  // Combines progress from two computers, keeping the best of each.
+  function mergeStates(a, b) {
+    var out = blankState();
+    out.name = a.name || b.name;
+    out.xp = Math.max(a.xp || 0, b.xp || 0);
+    out.lines = Math.max(a.lines || 0, b.lines || 0);
+    out.bestCombo = Math.max(a.bestCombo || 0, b.bestCombo || 0);
+    out.combo = a.combo || 0;
+    out.settings = Object.assign({}, b.settings, a.settings);
+    out.badges = Object.assign({}, b.badges, a.badges);
+    var ids = Object.keys(Object.assign({}, a.lessons, b.lessons));
+    ids.forEach(function (id) {
+      var x = a.lessons[id];
+      var y = b.lessons[id];
+      if (!x || !y) { out.lessons[id] = x || y; return; }
+      var newer = (y.t || 0) > (x.t || 0) ? y : x;   // where they are in the lesson: most recent wins
+      var merged = Object.assign(blankProgress(), newer);
+      merged.done = !!(x.done || y.done);
+      merged.stars = Math.max(x.stars || 0, y.stars || 0);
+      merged.earned = {
+        guided: Math.max((x.earned || {}).guided || 0, (y.earned || {}).guided || 0),
+        memory: Math.max((x.earned || {}).memory || 0, (y.earned || {}).memory || 0)
+      };
+      // Knowledge checks: attempts are never lost, whichever computer they were made on.
+      var longer = (y.attempts || []).length > (x.attempts || []).length ? y : x;
+      if (longer.attempts) merged.attempts = longer.attempts;
+      merged.paid = Math.max(x.paid || 0, y.paid || 0);
+      out.lessons[id] = merged;
+    });
+    return out;
+  }
+
+  function cloudRecord() {
+    var done = 0;
+    var stars = 0;
+    ORDER.forEach(function (id) {
+      var p = peekProgress(id);
+      if (p.done) done++;
+      if (COURSE.lessons[id].type === 'lab') stars += p.stars;
+    });
+    return {
+      name: state.name || account.name, email: account.email,
+      xp: state.xp, lines: state.lines, bestCombo: state.bestCombo,
+      lessonsDone: done, stars: stars, updatedAt: Date.now(), state: state
+    };
+  }
+
+  function cloudSave(immediately) {
+    if (!account || !cloudLoaded) return;
+    clearTimeout(cloudTimer);
+    cloudTimer = setTimeout(function () {
+      Cloud.save(account.uid, cloudRecord()).then(function () {
+        cloudFailed = false;
+      }, function () {
+        if (!cloudFailed) toast('Could not save to your account. Progress is still saved on this computer.', 'bad');
+        cloudFailed = true;
+      });
+    }, immediately ? 0 : 1500);
+  }
+
+  function renderAccount() {
+    var button = document.getElementById('account');
+    button.hidden = !Cloud.configured;
+    button.textContent = account ? 'Sign out' : 'Sign in with Google';
+    button.className = account ? 'btn ghost' : 'btn primary';
+    document.getElementById('open-class').hidden = !isTeacher;
+  }
+
+  function refreshAll() {
+    renderAccount();
+    renderPlayer();
+    renderFooter();
+    run = null;
+    route();
+  }
+
+  function onAccount(user) {
+    cloudLoaded = false;
+    isTeacher = false;
+    denied = false;
+    clearTimeout(cloudTimer);
+    courseState = user ? 'loading' : 'idle';
+    if (!localCourse) setCourse(null);
+    if (!user) {
+      account = null;
+      storageKey = STORAGE_KEY;
+      state = loadState();
+      refreshAll();
+      return;
+    }
+    var guest = state;
+    account = user;
+    storageKey = STORAGE_KEY + ':' + user.uid;
+    var local = loadState();
+    state = local;
+    refreshAll();
+
+    Promise.all([Cloud.isTeacher(user.uid), Cloud.isAllowed(user.email)]).then(function (answers) {
+      if (account !== user) return null;   // signed out while this was loading
+      isTeacher = answers[0];
+      denied = !answers[0] && !answers[1];
+      if (denied) { refreshAll(); return null; }
+      return (localCourse ? Promise.resolve(COURSE) : Cloud.loadCourse()).then(function (course) {
+        if (account !== user) return null;
+        courseState = course ? 'ready' : 'missing';
+        if (!localCourse) setCourse(course);
+        if (!course) { refreshAll(); return null; }
+        return Cloud.load(user.uid);
+      }).then(function (record) {
+        if (account !== user || courseState !== 'ready') return;
+        var merged = record && record.state ? mergeStates(local, Object.assign(blankState(), record.state)) : local;
+        if (!hasProgress(merged) && hasProgress(guest) &&
+            confirm('Move the progress already on this computer into your account?')) {
+          merged = guest;
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* nothing to clear */ }
+        }
+        if (!merged.name) merged.name = user.name;
+        state = merged;
+        cloudLoaded = true;
+        save();
+        refreshAll();
+        toast('Signed in as ' + (user.name || user.email) + '.');
+      });
+    }).catch(function () {
+      if (!COURSE) courseState = 'error';
+      toast('Could not load from your account. Reload the page to try again.', 'bad');
+      refreshAll();
+    });
+  }
+
+  document.getElementById('account').addEventListener('click', function () {
+    if (account) {
+      // Finish saving before signing out, or the last few steps could be lost.
+      clearTimeout(cloudTimer);
+      var saved = cloudLoaded ? Cloud.save(account.uid, cloudRecord()) : Promise.resolve();
+      saved.catch(function () { /* still saved on this computer */ }).then(function () { Cloud.signOut(); });
+      return;
+    }
+    Cloud.signIn().catch(function (error) {
+      if (error && (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request')) return;
+      var local = location.protocol === 'file:';
+      toast(local ? 'Sign-in does not work from a file on disk. Open the site from its web address.'
+        : 'Sign-in failed. Check that pop-ups are allowed and try again.', 'bad');
+    });
+  });
+
+  window.addEventListener('pagehide', function () { cloudSave(true); });
+
+  // Shown when there are no lessons to show yet: before sign-in on the public site, while they
+  // load, or when none have been published.
+  function renderGate() {
+    document.title = SITE;
+    app.className = 'map';
+    var body;
+    if (!Cloud.configured) {
+      body = '<h1>No course content found</h1><p>Run <code>node tools/build-course.mjs</code> to create <code>js/course.js</code>.</p>';
+    } else if (!account) {
+      body = '<h1>Sign in to start</h1><p>This course is for Software Development Capstone students. Sign in with the Google account your teacher has on the class list.</p>' +
+        '<div class="actions"><button type="button" class="btn primary" id="gate-in">Sign in with Google</button></div>';
+    } else if (courseState === 'missing') {
+      body = '<h1>Nothing published yet</h1><p>' + (isTeacher
+        ? 'Open the site on your own computer, where the content files are, and use <strong>Publish to the class</strong> on the Class page.'
+        : 'Your teacher has not published the course yet. Check back soon.') + '</p>';
+    } else if (courseState === 'error') {
+      body = '<h1>Could not load the course</h1><p>Check the internet connection and reload the page.</p>';
+    } else {
+      body = '<p class="muted">Loading the course…</p>';
+    }
+    app.innerHTML = '<section class="denied">' + body + '</section>';
+    var button = document.getElementById('gate-in');
+    if (button) button.addEventListener('click', function () { document.getElementById('account').click(); });
+  }
+
+  // Shown instead of the site to a signed-in account that is not on the class list.
+  function renderDenied() {
+    document.title = SITE;
+    app.className = 'map';
+    app.innerHTML = '<section class="denied"><h1>This account is not on the class list</h1>' +
+      '<p>You are signed in as <strong>' + esc(account.email) + '</strong>. ' +
+      'If you have a school account, sign out and use that one. Otherwise ask your teacher to add this email.</p>' +
+      '<p class="muted">Account ID: <code>' + esc(account.uid) + '</code></p>' +
+      '<div class="actions"><button type="button" class="btn primary" id="denied-out">Sign out</button></div></section>';
+    document.getElementById('denied-out').addEventListener('click', function () { Cloud.signOut(); });
+  }
+
+  // ---------- Class view (teachers only) ----------
+
+  function renderClass() {
+    document.title = 'Class · ' + SITE;
+    app.className = 'map';
+    if (!account || !isTeacher) {
+      app.innerHTML = '<p class="empty">The class view is for teacher accounts. ' +
+        (account ? 'This account is not set up as a teacher.' : 'Sign in first.') + ' <a href="#/">Back to the map</a></p>';
+      return;
+    }
+    app.innerHTML = '<p class="empty">Loading the class…</p>';
+    Promise.all([Cloud.listStudents(), Cloud.listAllowed(), Cloud.loadCourseMeta()]).then(function (results) {
+      if (location.hash !== '#/class') return;
+      var records = results[0];
+      var classList = results[1].sort();
+      records.sort(function (a, b) { return (a.name || '').localeCompare(b.name || ''); });
+      var quests = COURSE.quests.filter(function (quest) { return !quest.soon; });
+
+      var html = '<section class="classview"><header><h1>Class progress</h1>' +
+        '<span class="muted">' + records.length + ' student' + (records.length === 1 ? '' : 's') + '</span>' +
+        '<button type="button" class="btn small" id="class-refresh">Refresh</button></header>' +
+        '<div class="tablewrap"><table><thead><tr><th scope="col">Student</th><th scope="col">Level</th>' +
+        '<th scope="col" class="num">XP</th><th scope="col" class="num">Activities</th><th scope="col" class="num">Lab stars</th>';
+      quests.forEach(function (quest, index) {
+        html += '<th scope="col" class="num" title="' + escAttr(quest.title) + '">Q' + (index + 1) + '</th>';
+      });
+      html += '<th scope="col" class="num">Lines</th><th scope="col">Last active</th></tr></thead><tbody>';
+
+      records.forEach(function (record, row) {
+        var lessons = (record.state && record.state.lessons) || {};
+        var info = levelInfo(record.xp || 0);
+        var seen = record.updatedAt ? new Date(record.updatedAt) : null;
+        html += '<tr><th scope="row"><button type="button" class="linkbtn" data-row="' + row + '" aria-expanded="false">' +
+          esc(record.name || '(no name)') + '</button><span class="muted email">' + esc(record.email || '') + '</span></th>' +
+          '<td>' + info.number + ' ' + esc(info.name) + '</td>' +
+          '<td class="num">' + (record.xp || 0).toLocaleString() + '</td>' +
+          '<td class="num">' + (record.lessonsDone || 0) + ' / ' + ORDER.length + '</td>' +
+          '<td class="num">' + (record.stars || 0) + '</td>';
+        quests.forEach(function (quest) {
+          var done = quest.lessons.filter(function (id) { return lessons[id] && lessons[id].done; }).length;
+          html += '<td class="num' + (done === quest.lessons.length ? ' full' : '') + '">' + done + '/' + quest.lessons.length + '</td>';
+        });
+        html += '<td class="num">' + (record.lines || 0).toLocaleString() + '</td>' +
+          '<td>' + (seen ? esc(seen.toLocaleDateString() + ' ' + seen.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })) : '') + '</td></tr>';
+
+        html += '<tr class="detail" id="detail-' + row + '" hidden><td colspan="' + (7 + quests.length) + '">';
+        quests.forEach(function (quest) {
+          html += '<h3>' + esc(quest.title) + '</h3><ul>';
+          quest.lessons.forEach(function (id) {
+            var p = lessons[id];
+            var lesson = COURSE.lessons[id];
+            var got = p ? earnedPoints(lesson, p) : null;
+            var status = !p ? '<span class="muted">not started</span>'
+              : lesson.type === 'quiz' ? (got === null ? '<span class="muted">started</span>' : fmtPoints(got) + ' / ' + lesson.points + ' <span class="muted">(' + p.attempts.length + ' attempt' + (p.attempts.length === 1 ? '' : 's') + ')</span>')
+              : p.done ? (lesson.type === 'lab' ? starsHtml(p.stars || 0) : '<span class="muted">read</span>')
+              : '<span class="muted">step ' + p.step + ' of ' + lesson.steps.length + '</span>';
+            html += '<li>' + TYPE_NAMES[lesson.type] + ': ' + esc(lesson.title) + ' ' + status + '</li>';
+          });
+          html += '</ul>';
+        });
+        html += '</td></tr>';
+      });
+      html += '</tbody></table></div>' +
+        '<p class="muted">Q1 to Q' + quests.length + ' are the modules in map order: ' +
+        quests.map(function (quest, index) { return 'Q' + (index + 1) + ' ' + esc(quest.title); }).join(', ') +
+        '. Select a name for the activity-by-activity view.</p></section>';
+      if (records.length === 0) html = '<p class="empty">No students have signed in yet.</p>';
+
+      var signedIn = {};
+      records.forEach(function (record) { signedIn[(record.email || '').toLowerCase()] = true; });
+      html += '<section class="classlist"><h2>Class list</h2>' +
+        '<p class="muted">Only these Google accounts, and teachers, can sign in and save progress.</p>' +
+        '<form id="allow-form"><label for="allow-box">Add students, one email per line</label>' +
+        '<textarea id="allow-box" rows="4" spellcheck="false" placeholder="student@school.org"></textarea>' +
+        '<div class="actions"><button class="btn primary">Add to class list</button></div></form>';
+      if (classList.length === 0) {
+        html += '<p class="empty">The list is empty, so no student can sign in yet.</p>';
+      } else {
+        html += '<ul>';
+        classList.forEach(function (email) {
+          html += '<li><span>' + esc(email) + (signedIn[email] ? '' : ' <span class="muted">(has not signed in)</span>') + '</span>' +
+            '<button type="button" class="btn small ghost" data-remove="' + escAttr(email) + '">Remove</button></li>';
+        });
+        html += '</ul>';
+      }
+      html += '</section>';
+
+      var published = results[2];
+      html += '<section class="classlist"><h2>Course content</h2><p>' + (published
+        ? 'Students currently get the content published ' + esc(new Date(published.publishedAt).toLocaleString()) + '.'
+        : 'Nothing is published yet, so students see an empty site.') + '</p>';
+      if (localCourse) {
+        html += '<p>This computer has the content built ' + esc(COURSE.builtAt || '') + '.</p>' +
+          '<div class="actions"><button type="button" class="btn primary" id="publish-course">Publish to the class</button></div>';
+      } else {
+        html += '<p class="muted">To publish new content, open the site on the computer that has the content files and come back to this page.</p>';
+      }
+      html += '</section>';
+      app.innerHTML = html;
+
+      var publish = document.getElementById('publish-course');
+      if (publish) {
+        publish.addEventListener('click', function () {
+          publish.disabled = true;
+          Cloud.saveCourse(COURSE).then(function () {
+            toast('Course content published to the class.');
+            renderClass();
+          }, function () {
+            publish.disabled = false;
+            toast('Could not publish the lessons.', 'bad');
+          });
+        });
+      }
+
+      document.getElementById('allow-form').addEventListener('submit', function (event) {
+        event.preventDefault();
+        var entries = document.getElementById('allow-box').value.split(/[\s,;]+/)
+          .map(function (entry) { return entry.trim().toLowerCase(); })
+          .filter(function (entry) { return entry !== ''; });
+        var bad = entries.filter(function (entry) { return !/^[^@\s\/]+@[^@\s\/]+\.[^@\s\/]+$/.test(entry); });
+        if (bad.length) { toast('Not an email address: ' + bad[0], 'bad'); return; }
+        if (entries.length === 0) return;
+        Cloud.addAllowed(entries).then(function () {
+          toast(entries.length + ' added to the class list.');
+          renderClass();
+        }, function () { toast('Could not update the class list.', 'bad'); });
+      });
+      app.querySelectorAll('[data-remove]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var email = button.dataset.remove;
+          if (!confirm('Remove ' + email + ' from the class list? Their saved progress is kept, but they can no longer sign in to it.')) return;
+          Cloud.removeAllowed(email).then(renderClass, function () { toast('Could not update the class list.', 'bad'); });
+        });
+      });
+
+      app.querySelectorAll('.linkbtn').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var detail = document.getElementById('detail-' + button.dataset.row);
+          detail.hidden = !detail.hidden;
+          button.setAttribute('aria-expanded', String(!detail.hidden));
+        });
+      });
+      var refresh = document.getElementById('class-refresh');
+      if (refresh) refresh.addEventListener('click', renderClass);
+    }, function () {
+      app.innerHTML = '<p class="empty">Could not load the class. Check that the Firestore rules are published and that this account has a teacher document.</p>';
+    });
+  }
+
+  // ---------- Routing ----------
+
+  function route() {
+    if (denied) { renderDenied(); return; }
+    if (!COURSE) { renderGate(); return; }
+    var match = location.hash.match(/^#\/lesson\/([\w-]+)$/);
+    if (match) {
+      renderLesson(match[1]);
+    } else if (location.hash === '#/class') {
+      run = null;
+      renderClass();
+    } else if (location.hash === '#/grades') {
+      run = null;
+      renderGrades();
+    } else {
+      run = null;
+      renderMap();
+    }
+    if (!match) window.scrollTo(0, 0);
+  }
+
+  window.addEventListener('hashchange', route);
+  renderPlayer();
+  renderFooter();
+  renderAccount();
+  route();
+  Cloud.init(onAccount).catch(function () {
+    toast('Could not reach the sign-in service. Progress is saved on this computer only.', 'bad');
+  });
+})();

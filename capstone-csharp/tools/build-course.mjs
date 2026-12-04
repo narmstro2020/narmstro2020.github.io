@@ -1,0 +1,357 @@
+#!/usr/bin/env node
+// Turns the course content files into js/course.js, which the site loads.
+//
+//   node tools/build-course.mjs
+//       Build from the content/ folder inside this site folder.
+//   node tools/build-course.mjs --content="/path/to/content"
+//       Build from a content folder kept somewhere else.
+//
+// Three kinds of content file, described in AUTHORING.md:
+//   *.read.md   a reading, split into pages, with practice questions
+//   *.lab.cs    a C# file typed one step at a time
+//   *.quiz.md   a graded knowledge check
+// course.json lists the modules and the order of the activities in each.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const { tokenize } = require(path.join(root, 'js/checker.js'));
+
+let contentDir = path.join(root, 'content');
+for (const arg of process.argv.slice(2)) {
+  const m = arg.match(/^--content=(.*)$/);
+  if (m) contentDir = path.resolve(m[1]);
+  else {
+    console.error('Unknown argument: ' + arg);
+    process.exit(1);
+  }
+}
+if (!fs.existsSync(path.join(contentDir, 'course.json'))) {
+  console.error('No course.json found in ' + contentDir);
+  process.exit(1);
+}
+
+const errors = [];
+const warnings = [];
+const relTo = (file) => path.relative(contentDir, file);
+
+function findFiles(dir) {
+  const found = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) found.push(...findFiles(full));
+    else if (/\.(lab\.cs|read\.md|quiz\.md)$/.test(entry.name)) found.push(full);
+  }
+  return found.sort();
+}
+
+function readLines(file) {
+  return fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').replace(/\n$/, '').split('\n');
+}
+
+// ---------- Labs: annotated C# ----------
+
+function parseLab(file) {
+  const rel = relTo(file);
+  const fail = (lineNo, message) => errors.push(`${rel}:${lineNo}: ${message}`);
+  const lines = readLines(file);
+
+  let meta = null;
+  const source = [];
+  const parts = [];
+  let part = null;
+  let step = null;
+  let pending = null;
+
+  lines.forEach((line, index) => {
+    const lineNo = index + 1;
+    const directive = line.match(/^\s*\/\/:(\w*)\s?(.*)$/);
+    if (directive) {
+      const [, name, text] = directive;
+      if (name === 'file') {
+        meta = Object.fromEntries(text.trim().split(/\s+/).map((pair) => {
+          const eq = pair.indexOf('=');
+          return [pair.slice(0, eq), pair.slice(eq + 1)];
+        }));
+        return;
+      }
+      if (name === 'part') {
+        part = { title: text.trim(), intro: '', steps: [] };
+        parts.push(part);
+        step = null;
+        pending = null;
+        return;
+      }
+      if (!part) return fail(lineNo, 'Put a //:part line before the first step.');
+      if (name === 'intro') {
+        part.intro = (part.intro + ' ' + text.trim()).trim();
+        return;
+      }
+      if (name === 'check') {
+        part.steps.push({ kind: 'check', explain: text.trim(), from: source.length, to: source.length });
+        step = null;
+        pending = null;
+        return;
+      }
+      if (!pending) pending = { explain: [], hint: [], given: false, lineNo };
+      if (name === '') pending.explain.push(text.trim());
+      else if (name === 'hint') pending.hint.push(text.trim());
+      else if (name === 'given') pending.given = true;
+      else fail(lineNo, `Unknown directive //:${name}`);
+      return;
+    }
+
+    if (pending) {
+      if (pending.explain.length === 0) fail(pending.lineNo, 'A step needs a "//: explanation" line.');
+      step = {
+        kind: pending.given ? 'given' : 'type',
+        explain: pending.explain.join(' '),
+        hint: pending.hint.join(' '),
+        from: source.length,
+        to: source.length
+      };
+      part.steps.push(step);
+      pending = null;
+    }
+    source.push(line);
+    if (step) step.to = source.length;
+    else if (line.trim() !== '') fail(lineNo, 'Code with no step. Add a "//: explanation" line above it.');
+  });
+
+  if (!meta || !meta.id || !meta.project || !meta.path) {
+    fail(1, 'The first line must be //:file id=... project=... path=...');
+    return [];
+  }
+  if (pending) fail(pending.lineNo, 'The last step has no code after it.');
+  if (parts.length === 0) fail(1, 'No //:part line found.');
+
+  for (const p of parts) {
+    for (const s of p.steps) {
+      if (s.kind === 'check') continue;
+      const codeLines = source.slice(s.from, s.to);
+      if (tokenize(codeLines.join('\n')).length === 0) s.kind = 'given';
+      const typedLines = codeLines.filter((l) => l.trim() !== '').length;
+      if (s.kind === 'type' && typedLines > 8) {
+        warnings.push(`${rel}: a typed step is ${typedLines} lines long (starts "${codeLines.find((l) => l.trim()).trim().slice(0, 50)}"). Consider splitting it.`);
+      }
+      if (!s.hint) delete s.hint;
+    }
+    if (p.steps.length === 0) fail(1, `Part "${p.title}" has no steps.`);
+  }
+
+  files[meta.id] = { project: meta.project, path: meta.path, lines: source };
+  const points = meta.points ? Number(meta.points) : 0;
+  return parts.map((p, i) => ({
+    id: parts.length === 1 ? meta.id : `${meta.id}-p${i + 1}`,
+    type: 'lab', fileId: meta.id, title: p.title, intro: p.intro,
+    project: meta.project, path: meta.path, part: i + 1, parts: parts.length,
+    // A lab split into parts is graded once, on its last part.
+    points: i === parts.length - 1 ? points : 0,
+    category: meta.category ? meta.category.replace(/_/g, ' ') : (points ? 'Applied Learning Activities' : ''),
+    steps: p.steps
+  }));
+}
+
+// ---------- Readings and knowledge checks: a small Markdown subset ----------
+
+function parseFrontMatter(lines, rel) {
+  const meta = {};
+  if (lines[0] !== '---') {
+    errors.push(`${rel}:1: The file must start with a --- block giving id and title.`);
+    return { meta, body: lines, offset: 0 };
+  }
+  let i = 1;
+  for (; i < lines.length && lines[i] !== '---'; i++) {
+    const m = lines[i].match(/^([A-Za-z]+):\s*(.*)$/);
+    if (m) meta[m[1]] = m[2].trim();
+    else if (lines[i].trim() !== '') errors.push(`${rel}:${i + 1}: Expected "key: value".`);
+  }
+  return { meta, body: lines.slice(i + 1), offset: i + 1 };
+}
+
+// Parses body lines into pages. Each page is { title, blocks, questions }.
+// A question is { q: blocks, options, answer, accept, explain }.
+function parseBody(body, offset, rel) {
+  const fail = (index, message) => errors.push(`${rel}:${index + offset + 1}: ${message}`);
+  const pages = [];
+  let page = { title: '', blocks: [], questions: [] };
+  let question = null;
+  let paragraph = null;
+  let list = null;
+  let table = null;
+
+  const target = () => (question ? question.q : page.blocks);
+  const flush = () => { paragraph = null; list = null; table = null; };
+  const endQuestion = (index) => {
+    if (!question) return;
+    const right = question.options.filter((o) => o.right).length;
+    if (question.options.length && question.accept.length) fail(index, 'A question has either ( ) options or = answers, not both.');
+    else if (question.options.length && right !== 1) fail(index, 'Mark exactly one option with (x).');
+    else if (!question.options.length && !question.accept.length) fail(index, 'A question needs ( ) options or an = answer.');
+    const out = { q: question.q, explain: question.explain.join(' ') };
+    if (question.options.length) {
+      out.options = question.options.map((o) => o.text);
+      out.answer = question.options.findIndex((o) => o.right);
+    } else {
+      out.accept = question.accept;
+    }
+    page.questions.push(out);
+    question = null;
+  };
+  const endPage = (index) => {
+    endQuestion(index);
+    if (page.title || page.blocks.length || page.questions.length) pages.push(page);
+  };
+
+  for (let i = 0; i < body.length; i++) {
+    const line = body[i];
+    const fence = line.match(/^```(\w*)\s*$/);
+    if (fence) {
+      flush();
+      const code = [];
+      i++;
+      while (i < body.length && !/^```\s*$/.test(body[i])) code.push(body[i++]);
+      if (i >= body.length) fail(i - 1, 'A ``` code block is never closed.');
+      target().push({ t: 'code', code: code.join('\n'), plain: fence[1] === 'text' || fence[1] === 'output' });
+      continue;
+    }
+    if (line.trim() === '') { flush(); continue; }
+
+    let m;
+    if ((m = line.match(/^## (.*)$/))) {
+      flush();
+      endPage(i);
+      page = { title: m[1].trim(), blocks: [], questions: [] };
+    } else if ((m = line.match(/^\?\? (.*)$/))) {
+      flush();
+      endQuestion(i);
+      question = { q: [{ t: 'p', text: m[1].trim() }], options: [], accept: [], explain: [] };
+      paragraph = question.q[0];
+    } else if (question && (m = line.match(/^\((x| )\) (.*)$/))) {
+      flush();
+      question.options.push({ right: m[1] === 'x', text: m[2].trim() });
+    } else if (question && (m = line.match(/^=(i?) ?(.*)$/))) {
+      // "= text" must match exactly; "=i text" ignores capital letters.
+      flush();
+      question.accept.push({ text: m[2], ci: m[1] === 'i' });
+    } else if (question && (m = line.match(/^! (.*)$/))) {
+      flush();
+      question.explain.push(m[1].trim());
+    } else if ((m = line.match(/^### (.*)$/))) {
+      flush();
+      target().push({ t: 'h', text: m[1].trim() });
+    } else if ((m = line.match(/^> (.*)$/))) {
+      const blocks = target();
+      const last = blocks[blocks.length - 1];
+      if (last && last.t === 'note' && !paragraph && !list && !table) last.text += ' ' + m[1].trim();
+      else { flush(); blocks.push({ t: 'note', text: m[1].trim() }); }
+    } else if ((m = line.match(/^(-|\d+\.) (.*)$/))) {
+      const kind = m[1] === '-' ? 'ul' : 'ol';
+      if (!list || list.t !== kind) { flush(); list = { t: kind, items: [] }; target().push(list); }
+      list.items.push(m[2].trim());
+    } else if (/^\|.*\|\s*$/.test(line)) {
+      const cells = line.trim().slice(1, -1).split('|').map((c) => c.trim());
+      if (cells.every((c) => /^:?-+:?$/.test(c))) continue;   // the header separator row
+      if (!table) { flush(); table = { t: 'table', rows: [] }; target().push(table); }
+      table.rows.push(cells);
+    } else {
+      if (!paragraph) { flush(); paragraph = { t: 'p', text: line.trim() }; target().push(paragraph); }
+      else paragraph.text += ' ' + line.trim();
+    }
+  }
+  endPage(body.length);
+  return pages;
+}
+
+function parseReading(file) {
+  const rel = relTo(file);
+  const { meta, body, offset } = parseFrontMatter(readLines(file), rel);
+  if (!meta.id || !meta.title) { errors.push(`${rel}:1: A reading needs id and title.`); return []; }
+  const pages = parseBody(body, offset, rel);
+  const steps = [];
+  for (const page of pages) {
+    if (page.title || page.blocks.length) steps.push({ kind: 'read', title: page.title, blocks: page.blocks });
+    for (const q of page.questions) steps.push(Object.assign({ kind: 'ask' }, q));
+  }
+  if (steps.length === 0) errors.push(`${rel}: The reading has no pages. Start each page with "## Title".`);
+  return [{ id: meta.id, type: 'read', title: meta.title, intro: meta.intro || '', chapter: meta.chapter || '', points: 0, category: '', steps }];
+}
+
+function parseQuiz(file) {
+  const rel = relTo(file);
+  const { meta, body, offset } = parseFrontMatter(readLines(file), rel);
+  if (!meta.id || !meta.title) { errors.push(`${rel}:1: A knowledge check needs id and title.`); return []; }
+  const pages = parseBody(body, offset, rel);
+  const intro = [];
+  const steps = [];
+  for (const page of pages) {
+    intro.push(...page.blocks);
+    for (const q of page.questions) steps.push(Object.assign({ kind: 'ask' }, q));
+  }
+  if (steps.length === 0) errors.push(`${rel}: The knowledge check has no questions.`);
+  const points = Number(meta.points || 0);
+  if (!points) warnings.push(`${rel}: no "points:" line, so this knowledge check is worth nothing.`);
+  return [{
+    id: meta.id, type: 'quiz', title: meta.title, intro: meta.intro || '', introBlocks: intro, chapter: meta.chapter || '',
+    points, category: meta.category || 'Quizzes', attempts: Number(meta.attempts || 2), steps
+  }];
+}
+
+// ---------- Assemble ----------
+
+const files = {};
+const lessons = {};
+const groups = {};   // the id used in course.json -> the activity ids it expands to
+
+for (const file of findFiles(contentDir)) {
+  const made = file.endsWith('.lab.cs') ? parseLab(file) : file.endsWith('.read.md') ? parseReading(file) : parseQuiz(file);
+  if (made.length === 0) continue;
+  const groupId = made[0].fileId || made[0].id;
+  if (groups[groupId]) errors.push(`${relTo(file)}: the id "${groupId}" is used by two content files.`);
+  groups[groupId] = made.map((lesson) => lesson.id);
+  for (const lesson of made) lessons[lesson.id] = lesson;
+}
+
+const campaign = JSON.parse(fs.readFileSync(path.join(contentDir, 'course.json'), 'utf8'));
+const used = new Set();
+const quests = campaign.modules.map((mod) => {
+  const ids = [];
+  for (const groupId of mod.activities || []) {
+    if (!groups[groupId]) {
+      errors.push(`course.json: module "${mod.id}" lists "${groupId}", but no content file has that id.`);
+      continue;
+    }
+    if (used.has(groupId)) errors.push(`course.json: "${groupId}" is listed twice.`);
+    used.add(groupId);
+    ids.push(...groups[groupId]);
+  }
+  return { id: mod.id, title: mod.title, blurb: mod.blurb || '', soon: ids.length === 0, needs: [], lessons: ids };
+});
+for (const groupId of Object.keys(groups)) {
+  if (!used.has(groupId)) warnings.push(`"${groupId}" is not in any module in course.json, so students will not see it.`);
+}
+
+for (const w of warnings) console.warn('warning: ' + w);
+if (errors.length) {
+  for (const e of errors) console.error('error: ' + e);
+  console.error(`\n${errors.length} error(s). js/course.js was not written.`);
+  process.exit(1);
+}
+
+const course = {
+  title: campaign.title, categories: campaign.categories || [], builtAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+  quests, lessons, files
+};
+fs.writeFileSync(path.join(root, 'js/course.js'),
+  '// Generated by tools/build-course.mjs from the course content files. Do not edit by hand.\n' +
+  'window.COURSE = ' + JSON.stringify(course) + ';\n');
+
+const all = Object.values(lessons);
+const count = (type) => all.filter((l) => l.type === type).length;
+const points = all.reduce((sum, l) => sum + (l.points || 0), 0);
+console.log(`Built ${count('read')} readings, ${count('lab')} labs and ${count('quiz')} knowledge checks ` +
+  `(${all.reduce((sum, l) => sum + l.steps.length, 0)} steps, ${points} points graded on the site).`);
