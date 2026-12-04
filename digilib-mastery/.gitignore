@@ -1,0 +1,6 @@
+.DS_Store
+.idea/
+
+# Private: these contain source from the private DigiLib and robot repos.
+lessons/
+js/lessons.js
