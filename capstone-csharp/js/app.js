@@ -312,7 +312,7 @@
       '</dl></section>';
 
     html += '<section class="howto"><h2>How it works</h2><ol>' +
-      '<li><strong>Readings</strong> replace the textbook. Read a page, answer the practice questions, move on. They are not graded.</li>' +
+      '<li><strong>Readings</strong> teach each chapter. Read a page, answer the practice questions, move on. They are not graded.</li>' +
       '<li><strong>Coding labs</strong> build a real C# file one step at a time. Type each step here, then put the same lines in Visual Studio and run it. Finishing a lab earns its points. Stars are for practice: two for ' +
         Math.round(CLEAN_TARGET * 100) + '% clean steps, three for doing that in Memory mode.</li>' +
       '<li><strong>Knowledge checks</strong> are graded. You get two attempts and the better score counts.</li>' +
