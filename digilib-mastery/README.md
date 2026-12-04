@@ -11,12 +11,17 @@ in this folder and open `http://localhost:8000`.
 
 ## What is public and what is not
 
-DigiLib and the robot prototype are private, and the lessons contain their source. So there are
-two repos:
+DigiLib and the robot prototype are private, and the lessons contain their source. So the site
+and the lessons are kept apart:
 
-- This repo is public and is served by GitHub Pages. It has the site, the tools and the docs.
-  It ignores `lessons/` and `js/lessons.js`.
-- `lessons/` is its own private repo with the annotated lesson files.
+- This folder is part of the public `narmstro2020.github.io` repo and is served by GitHub Pages
+  at `https://narmstro2020.github.io/digilib-mastery/`. It has the site, the tools and the docs.
+  Its `.gitignore` keeps `lessons/` and `js/lessons.js` out of that repo.
+- `lessons/` is its own private repo (`digilib-mastery-lessons`) with the annotated lesson
+  files. Clone it into this folder as `lessons/`.
+
+Keep the DigiLib and robot repos outside the `narmstro2020.github.io` folder, so private source
+is never sitting inside a public repo.
 
 On the public site, students sign in with Google and the lessons are loaded from Firebase, only
 for accounts on the class list. A teacher publishes the lessons from their own computer. Setup
@@ -53,14 +58,17 @@ Lessons are the real source files with `//:` annotation lines added. See `lesson
 After changing a lesson, or after DigiLib or the robot repo changes, rebuild:
 
 ```
-node tools/build-lessons.mjs --DigiLib=../DigiLib --Robot=../FRC-2027-alpha8-Proto
+node tools/build-lessons.mjs --DigiLib=../../DigiLib --Robot=../../FRC-2027-alpha8-Proto
 ```
+
+The paths assume DigiLib and the robot repo are cloned next to the `narmstro2020.github.io`
+folder. Change them if yours are somewhere else.
 
 The build fails and names the first differing line if a lesson no longer matches the real file.
 To start a lesson for a new file:
 
 ```
-node tools/build-lessons.mjs --new DigiLib src/main/java/org/frc829/diglib/control/Foo.java dl-foo --DigiLib=../DigiLib
+node tools/build-lessons.mjs --new DigiLib src/main/java/org/frc829/diglib/control/Foo.java dl-foo --DigiLib=../../DigiLib
 ```
 
 Then add it to a quest in `lessons/campaign.json`.
