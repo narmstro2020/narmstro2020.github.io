@@ -980,18 +980,34 @@
     state = local;
     refreshAll();
 
+    // Everything is asked for at once, not one after another. Whether this is a teacher is not
+    // known yet, so the course is asked for the way it was needed last time on this computer
+    // (as a student the first time). If that guess turns out wrong, it is asked for again.
+    var roleKey = STORAGE_KEY + ':role:' + user.uid;
+    var guess = false;
+    try { guess = localStorage.getItem(roleKey) === 'teacher' && !studentView(); } catch (e) { /* guess student */ }
+    var settled = function (promise) {
+      return promise.then(function (value) { return { value: value }; }, function (error) { return { error: error }; });
+    };
+    var early = localCourse ? null : settled(Cloud.loadCourse(guess));
+    var earlyRecord = settled(Cloud.load(user.uid));
+    var unwrap = function (result) { if (result.error) throw result.error; return result.value; };
+
     Promise.all([Cloud.isTeacher(user.uid), Cloud.isAllowed(user.email)]).then(function (answers) {
       if (account !== user) return null;   // signed out while this was loading
       realTeacher = answers[0];
       isTeacher = realTeacher && !studentView();
+      try { localStorage.setItem(roleKey, realTeacher ? 'teacher' : 'student'); } catch (e) { /* guess again next time */ }
       denied = !answers[0] && !answers[1];
       if (denied) { refreshAll(); return null; }
-      return (localCourse ? Promise.resolve(COURSE) : Cloud.loadCourse(isTeacher)).then(function (course) {
+      var wanted = localCourse ? Promise.resolve(COURSE)
+        : isTeacher === guess ? early.then(unwrap) : Cloud.loadCourse(isTeacher);
+      return wanted.then(function (course) {
         if (account !== user) return null;
         courseState = course ? 'ready' : 'missing';
         if (!localCourse) setCourse(course);
         if (!course) { refreshAll(); return null; }
-        return Cloud.load(user.uid);
+        return earlyRecord.then(unwrap);
       }).then(function (record) {
         if (account !== user || courseState !== 'ready') return;
         var merged = record && record.state ? mergeStates(local, Object.assign(blankState(), record.state)) : local;
