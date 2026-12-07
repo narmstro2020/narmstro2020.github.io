@@ -351,3 +351,5 @@ main.lesson { max-width: 1500px; margin: 0 auto; padding: 16px 20px; }
 .classlist ul { list-style: none; margin: 0; padding: 0; columns: 2 320px; column-gap: 24px; }
 .classlist li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--border); break-inside: avoid; overflow-wrap: anywhere; }
 .denied { max-width: 640px; margin: 40px auto; }
+.viewbar { background: var(--gold); color: #1a1300; font-weight: 600; text-align: center; padding: 6px 16px; font-size: 0.9rem; }
+.viewbar[hidden] { display: none; }

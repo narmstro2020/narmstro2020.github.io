@@ -1812,6 +1812,48 @@
 
   var account = null;        // {uid, name, email} when signed in
   var isTeacher = false;
+
+  // Student view: a teacher can switch to seeing the course exactly as an enrolled student does.
+  // The page then asks for the course the way a student's page does, so the database sends only
+  // what is assigned, and the teacher pages are put away. It is remembered on this computer.
+  var realTeacher = false;
+  var VIEW_KEY = STORAGE_KEY + ':student-view';
+
+  function studentView() {
+    try { return localStorage.getItem(VIEW_KEY) === '1'; } catch (e) { return false; }
+  }
+
+  function renderViewSwitch() {
+    var button = document.getElementById('student-view');
+    var bar = document.getElementById('viewbar');
+    if (!button) {
+      var classLink = document.getElementById('open-class');
+      button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn ghost';
+      button.id = 'student-view';
+      classLink.parentNode.insertBefore(button, classLink);
+      button.addEventListener('click', function () {
+        try {
+          if (studentView()) localStorage.removeItem(VIEW_KEY);
+          else localStorage.setItem(VIEW_KEY, '1');
+        } catch (e) { toast('This browser is blocking saved settings, so the view cannot be switched.', 'bad'); return; }
+        // Start again from the map, so the course is loaded afresh for the new view.
+        location.hash = '#/';
+        location.reload();
+      });
+      bar = document.createElement('div');
+      bar.id = 'viewbar';
+      bar.className = 'viewbar';
+      bar.textContent = 'Student view: this is exactly what an enrolled student sees. Only assigned work is shown.';
+      var header = document.querySelector('.topbar');
+      header.parentNode.insertBefore(bar, header.nextSibling);
+    }
+    var on = realTeacher && studentView();
+    button.hidden = !realTeacher;
+    button.textContent = on ? 'Back to teacher view' : 'Student view';
+    bar.hidden = !on;
+  }
   var denied = false;        // signed in, but not on the class list
   var cloudLoaded = false;   // never save to the account before its saved progress has been read
   var cloudTimer = null;
@@ -1896,6 +1938,7 @@
     button.textContent = account ? 'Sign out' : 'Sign in with Google';
     button.className = account ? 'btn ghost' : 'btn primary';
     document.getElementById('open-class').hidden = !isTeacher;
+    renderViewSwitch();
   }
 
   function refreshAll() {
@@ -1909,6 +1952,7 @@
   function onAccount(user) {
     cloudLoaded = false;
     isTeacher = false;
+    realTeacher = false;
     denied = false;
     official = null;
     gradesCheckedAt = 0;
@@ -1931,7 +1975,8 @@
 
     Promise.all([Cloud.isTeacher(user.uid), Cloud.isAllowed(user.email)]).then(function (answers) {
       if (account !== user) return null;   // signed out while this was loading
-      isTeacher = answers[0];
+      realTeacher = answers[0];
+      isTeacher = realTeacher && !studentView();
       denied = !answers[0] && !answers[1];
       if (denied) { refreshAll(); return null; }
       return (localCourse ? Promise.resolve(COURSE) : Cloud.loadCourse(isTeacher)).then(function (course) {
