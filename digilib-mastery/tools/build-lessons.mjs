@@ -7,7 +7,7 @@
 //       --out="/path/to/lessons.js" writes somewhere else.
 //   node tools/build-lessons.mjs --content=... --DigiLib=/path/to/DigiLib --Robot=/path/to/robot
 //       Build, and also check every lesson still matches the real source file.
-//   node tools/build-lessons.mjs --content=... --new DigiLib src/main/java/org/frc829/diglib/Foo.java dl-foo --DigiLib=/path/to/DigiLib
+//   node tools/build-lessons.mjs --content=... --new DigiLib src/main/java/org/frc829/digilib/Foo.java dl-foo --DigiLib=/path/to/DigiLib
 //       Start a new lesson file from a real source file.
 //
 // The lesson format is described in AUTHORING.md in the lessons repo.

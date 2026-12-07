@@ -70,7 +70,7 @@ The build fails and names the first differing line if a lesson no longer matches
 To start a lesson for a new file:
 
 ```
-node tools/build-lessons.mjs --content="../../digilib-mastery-lessons" --new DigiLib src/main/java/org/frc829/diglib/control/Foo.java dl-foo --DigiLib="/path/to/DigiLib"
+node tools/build-lessons.mjs --content="../../digilib-mastery-lessons" --new DigiLib src/main/java/org/frc829/digilib/control/Foo.java dl-foo --DigiLib="/path/to/DigiLib"
 ```
 
 Then add it to a quest in `campaign.json` in the lessons repo.
