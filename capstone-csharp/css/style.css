@@ -378,6 +378,15 @@ table.doc thead th { background: var(--surface-2); }
   background: var(--surface); color: var(--text); cursor: pointer;
 }
 .option:hover:not(:disabled) { border-color: var(--accent); }
+.arrange { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; counter-reset: arrange; }
+.arrange li { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border: 2px solid var(--border); border-radius: 10px; background: var(--surface); }
+ol.arrange li::before { counter-increment: arrange; content: counter(arrange); font-weight: 700; color: var(--muted); min-width: 1.2em; }
+.arrange li.right { border-color: var(--good); background: var(--good-soft); }
+.arrange li.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.arrange-text { flex: 1; min-width: 0; font-weight: 400; margin: 0; }
+.arrange-move { display: flex; gap: 4px; }
+.arrange select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); max-width: 55%; }
+@media (max-width: 560px) { .arrange.match li { flex-direction: column; align-items: stretch; } .arrange select { max-width: none; } }
 .option.right { border-color: var(--good); background: var(--good-soft); opacity: 1; }
 .option.wrong { border-color: var(--bad); background: var(--bad-soft); text-decoration: line-through; }
 .option:disabled { cursor: default; }

@@ -51,6 +51,26 @@ A question starts with `?? `. It can include a code block before the answers.
   Use `=i answer` to ignore capital letters as well.
 - `! ` lines are the explanation.
 
+Two more kinds work in readings only (a knowledge check cannot use them):
+
+```
+?? Put the steps in the order a programmer does them.
+>> Understand the problem
+>> Plan the logic
+>> Write the code
+! The plan comes before the code.
+
+?? Match each flowchart symbol to its job.
+<> Parallelogram :: Input or output
+<> Rectangle :: A processing step
+<> Diamond :: A decision
+```
+
+- Put in order: write the `>> ` lines in the right order. The site shuffles them, and the student
+  moves each one up or down. At least three lines, all different.
+- Matching: `<> left :: right`. The student picks the right-hand side for each left-hand item from
+  a menu. At least three pairs, and every right-hand side different.
+
 ## Knowledge checks: `name.quiz.md`
 
 ```

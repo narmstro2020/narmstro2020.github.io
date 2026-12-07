@@ -284,11 +284,20 @@ function parseBody(body, offset, rel) {
   const endQuestion = (index) => {
     if (!question) return;
     const right = question.options.filter((o) => o.right).length;
-    if (question.options.length && question.accept.length) fail(index, 'A question has either ( ) options or = answers, not both.');
+    const kinds = [question.options, question.accept, question.order, question.pairs].filter((list) => list.length).length;
+    if (kinds > 1) fail(index, 'A question has one kind of answer: ( ) options, = answers, >> lines to put in order, or <> pairs to match.');
     else if (question.options.length && right !== 1) fail(index, 'Mark exactly one option with (x).');
-    else if (!question.options.length && !question.accept.length) fail(index, 'A question needs ( ) options or an = answer.');
+    else if (kinds === 0) fail(index, 'A question needs ( ) options, an = answer, >> lines to put in order, or <> pairs to match.');
+    else if (question.order.length && question.order.length < 3) fail(index, 'A put-in-order question needs at least three >> lines.');
+    else if (question.order.length && new Set(question.order).size !== question.order.length) fail(index, 'Two >> lines are the same, so their order cannot be checked.');
+    else if (question.pairs.length && question.pairs.length < 3) fail(index, 'A matching question needs at least three <> pairs.');
+    else if (question.pairs.length && new Set(question.pairs.map((pair) => pair[1])).size !== question.pairs.length) fail(index, 'Two <> pairs have the same right-hand side.');
     const out = { q: question.q, explain: question.explain.join(' ') };
-    if (question.options.length) {
+    if (question.order.length) {
+      out.order = question.order;
+    } else if (question.pairs.length) {
+      out.pairs = question.pairs;
+    } else if (question.options.length) {
       out.options = question.options.map((o) => o.text);
       out.answer = question.options.findIndex((o) => o.right);
     } else {
@@ -327,11 +336,19 @@ function parseBody(body, offset, rel) {
     } else if ((m = line.match(/^\?\? (.*)$/))) {
       flush();
       endQuestion(i);
-      question = { q: [{ t: 'p', text: m[1].trim() }], options: [], accept: [], explain: [] };
+      question = { q: [{ t: 'p', text: m[1].trim() }], options: [], accept: [], order: [], pairs: [], explain: [] };
       paragraph = question.q[0];
     } else if (question && (m = line.match(/^\((x| )\) (.*)$/))) {
       flush();
       question.options.push({ right: m[1] === 'x', text: m[2].trim() });
+    } else if (question && (m = line.match(/^>> (.*)$/))) {
+      // Put in order: the lines are written in the right order and shown shuffled.
+      flush();
+      question.order.push(m[1].trim());
+    } else if (question && (m = line.match(/^<> (.*?) :: (.*)$/))) {
+      // Matching: "<> left :: right". The right-hand sides are shown shuffled.
+      flush();
+      question.pairs.push([m[1].trim(), m[2].trim()]);
     } else if (question && (m = line.match(/^=(i?) ?(.*)$/))) {
       // "= text" must match exactly; "=i text" ignores capital letters.
       flush();
@@ -392,7 +409,11 @@ function parseQuiz(file) {
   const steps = [];
   for (const page of pages) {
     intro.push(...page.blocks);
-    for (const q of page.questions) steps.push(Object.assign({ kind: 'ask' }, q));
+    for (const q of page.questions) {
+      // A knowledge check is scored by the grading job, which knows only these two kinds.
+      if (q.order || q.pairs) errors.push(`${rel}: Put-in-order and matching questions are for readings. A knowledge check takes ( ) options or = answers.`);
+      steps.push(Object.assign({ kind: 'ask' }, q));
+    }
   }
   if (steps.length === 0) errors.push(`${rel}: The knowledge check has no questions.`);
   const points = Number(meta.points || 0);

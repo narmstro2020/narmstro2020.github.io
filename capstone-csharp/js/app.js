@@ -1014,7 +1014,8 @@
   function renderTask(lesson, p, step, introHtmlText) {
     var card = document.getElementById('stepcard');
     var fileName = lesson.path.split('/').pop();
-    var html = introHtmlText + '<p class="explain">' + rich(step.explain) + '</p>' +
+    // introHtmlText already holds the task's wording and picture.
+    var html = introHtmlText +
       '<p>No code is given for this one. Plan the change, write it in ' + toolOf(lesson) + ', and run it.</p>';
     if (step.needs.length) {
       html += '<h3>Your program needs</h3><ul>' + step.needs.map(function (need) { return '<li>' + rich(need.label) + '</li>'; }).join('') + '</ul>';
@@ -1202,8 +1203,109 @@
     if (back) back.addEventListener('click', function () { run.view = previous; renderReading(lesson); });
   }
 
+  // A shuffled copy that is never in the original order (unless there is only one way to arrange it).
+  function shuffled(list) {
+    var out = list.slice();
+    for (var attempt = 0; attempt < 20; attempt++) {
+      for (var i = out.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var keep = out[i]; out[i] = out[j]; out[j] = keep;
+      }
+      if (out.some(function (item, at) { return item !== list[at]; })) break;
+    }
+    return out;
+  }
+
+  // Practice by doing: put shuffled lines in order, or match each item to its partner.
+  // Both work with the keyboard and on a touch screen: buttons and menus, no dragging.
+  function renderArrange(lesson, p, step, index) {
+    var card = document.getElementById('stepcard');
+    var ordering = !!step.order;
+    var items = ordering ? shuffled(step.order) : null;
+    var choices = ordering ? null : shuffled(step.pairs.map(function (pair) { return pair[1]; }));
+    var picked = ordering ? null : step.pairs.map(function () { return ''; });
+    var marks = null;   // after a check: which rows are right
+
+    function draw() {
+      var html = '<div class="kind kind-type">' + (ordering ? 'Put in order' : 'Match them up') + '</div>' +
+        '<div class="prompt">' + blocksHtml(step.q) + '</div>';
+      if (ordering) {
+        html += '<ol class="arrange">' + items.map(function (item, at) {
+          return '<li class="' + (marks ? (marks[at] ? 'right' : 'wrong') : '') + '"><span class="arrange-text">' + rich(item) + '</span>' +
+            '<span class="arrange-move">' +
+            '<button type="button" class="btn small" data-up="' + at + '"' + (at === 0 ? ' disabled' : '') + ' aria-label="Move up: ' + escAttr(item) + '">▲</button>' +
+            '<button type="button" class="btn small" data-down="' + at + '"' + (at === items.length - 1 ? ' disabled' : '') + ' aria-label="Move down: ' + escAttr(item) + '">▼</button>' +
+            '</span></li>';
+        }).join('') + '</ol>';
+      } else {
+        html += '<ul class="arrange match">' + step.pairs.map(function (pair, at) {
+          return '<li class="' + (marks ? (marks[at] ? 'right' : 'wrong') : '') + '"><label for="match-' + at + '" class="arrange-text">' + rich(pair[0]) + '</label>' +
+            '<select id="match-' + at + '" data-match="' + at + '"><option value="">Choose…</option>' +
+            choices.map(function (choice) {
+              return '<option' + (picked[at] === choice ? ' selected' : '') + '>' + esc(choice) + '</option>';
+            }).join('') + '</select></li>';
+        }).join('') + '</ul>';
+      }
+      html += '<div class="actions"><button type="button" class="btn primary" id="check-arrange">Check</button></div>' +
+        '<p class="feedback" id="feedback" role="status"></p><div class="actions" id="after"></div>';
+      card.innerHTML = html;
+
+      card.querySelectorAll('[data-up], [data-down]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var up = button.hasAttribute('data-up');
+          var at = Number(button.getAttribute(up ? 'data-up' : 'data-down'));
+          var to = up ? at - 1 : at + 1;
+          var keep = items[at]; items[at] = items[to]; items[to] = keep;
+          marks = null;
+          draw();
+          var again = card.querySelector('[data-' + (up ? 'up' : 'down') + '="' + to + '"]');
+          if (again && !again.disabled) again.focus();
+          else card.querySelector('[data-' + (up ? 'down' : 'up') + '="' + to + '"]').focus();
+        });
+      });
+      card.querySelectorAll('[data-match]').forEach(function (select) {
+        select.addEventListener('change', function () { picked[Number(select.getAttribute('data-match'))] = select.value; });
+      });
+      document.getElementById('check-arrange').addEventListener('click', check);
+    }
+
+    function check() {
+      var feedback;
+      if (!ordering && picked.some(function (choice) { return choice === ''; })) {
+        feedback = document.getElementById('feedback');
+        feedback.className = 'feedback bad';
+        feedback.textContent = 'Choose a match for every row first.';
+        return;
+      }
+      marks = ordering
+        ? items.map(function (item, at) { return item === step.order[at]; })
+        : step.pairs.map(function (pair, at) { return picked[at] === pair[1]; });
+      var right = marks.filter(Boolean).length;
+      draw();
+      feedback = document.getElementById('feedback');
+      if (right < marks.length) {
+        run.missedThisStep = true;
+        feedback.className = 'feedback bad';
+        feedback.textContent = right + ' of ' + marks.length + ' ' + (ordering ? 'are in the right place' : 'are matched correctly') + '. Fix the ones marked and check again.';
+        return;
+      }
+      var clean = !run.missedThisStep;
+      if (!clean && p.missed.indexOf(index) === -1) p.missed.push(index);
+      card.querySelectorAll('.arrange button, .arrange select, #check-arrange').forEach(function (control) { control.disabled = true; });
+      feedback.className = 'feedback good';
+      feedback.innerHTML = (clean ? 'Correct. ' : 'That is it. ') + rich(step.explain || '');
+      document.getElementById('after').innerHTML = '<button type="button" class="btn primary" id="next">Continue</button>';
+      var next = document.getElementById('next');
+      next.addEventListener('click', function () { advanceReading(lesson, p, index, clean ? 10 : 4); });
+      next.focus();
+    }
+
+    draw();
+  }
+
   function renderPractice(lesson, p, step, index) {
     var card = document.getElementById('stepcard');
+    if (step.order || step.pairs) { renderArrange(lesson, p, step, index); return; }
     var html = '<div class="kind kind-type">Practice question</div><div class="prompt">' + blocksHtml(step.q) + '</div>';
     if (step.options) {
       html += '<div class="options" role="group" aria-label="Answers">' + step.options.map(function (option, i) {
