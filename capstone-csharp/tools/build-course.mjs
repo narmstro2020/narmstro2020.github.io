@@ -236,7 +236,7 @@ function parseLab(file) {
   }
 
   files[meta.id] = { project: meta.project, path: meta.path, lines: source };
-  const extra = typed ? { lang, typed: true } : {};
+  const extra = typed ? { lang, typed: true } : { lang };
   const points = meta.points ? Number(meta.points) : 0;
   return parts.map((p, i) => Object.assign({
     id: parts.length === 1 ? meta.id : `${meta.id}-p${i + 1}`,
@@ -311,7 +311,10 @@ function parseBody(body, offset, rel) {
       i++;
       while (i < body.length && !/^```\s*$/.test(body[i])) code.push(body[i++]);
       if (i >= body.length) fail(i - 1, 'A ``` code block is never closed.');
-      target().push({ t: 'code', code: code.join('\n'), plain: fence[1] === 'text' || fence[1] === 'output' });
+      const sample = { t: 'code', code: code.join('\n'), plain: fence[1] === 'text' || fence[1] === 'output' };
+      // The language picks the highlighter. Without one the course's own language is used.
+      if (/^(cs|java|py|gd)$/.test(fence[1])) sample.lang = fence[1];
+      target().push(sample);
       continue;
     }
     if (line.trim() === '') { flush(); continue; }

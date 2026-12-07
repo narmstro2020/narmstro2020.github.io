@@ -3,7 +3,16 @@
 (function () {
   'use strict';
 
+  // C is the checker for the code on screen. A page may load more than one (C#, and the one for
+  // Python and GDScript); each lab and each code sample picks by its language.
   var C = window.Checker;
+  var DEFAULT_CHECKER = C;
+  function checkerFor(lang) {
+    var all = window.Checkers || {};
+    if (lang === 'py' || lang === 'gd') return all.indent || DEFAULT_CHECKER;
+    if (lang === 'cs' || lang === 'java') return all.cs || DEFAULT_CHECKER;
+    return DEFAULT_CHECKER;
+  }
   // On the teacher's own computer the course comes from js/course.js. On the public site that file
   // is not published, and the lessons are loaded from the account service after sign-in.
   var COURSE = window.COURSE || null;
@@ -166,7 +175,7 @@
       if (block.t === 'p') return '<p>' + rich(block.text) + '</p>';
       if (block.t === 'h') return '<h3>' + rich(block.text) + '</h3>';
       if (block.t === 'note') return '<div class="note">' + rich(block.text) + '</div>';
-      if (block.t === 'code') return '<pre class="code sample">' + (block.plain ? esc(block.code) : C.highlight(block.code)) + '</pre>';
+      if (block.t === 'code') return '<pre class="code sample">' + (block.plain ? esc(block.code) : checkerFor(block.lang).highlight(block.code)) + '</pre>';
       if (block.t === 'ul' || block.t === 'ol') {
         return '<' + block.t + '>' + block.items.map(function (item) { return '<li>' + rich(item) + '</li>'; }).join('') + '</' + block.t + '>';
       }
@@ -431,6 +440,7 @@
     if (!lesson) { location.hash = '#/'; return; }
     if (!run || run.lesson !== lesson) run = { lesson: lesson, missedThisStep: false, peeked: false, lastRange: null, runXp: 0, view: null };
     document.title = lesson.title + ' · ' + SITE;
+    C = checkerFor(lesson.lang);
     if (lesson.type === 'read') renderReading(lesson);
     else if (lesson.type === 'quiz') renderQuiz(lesson);
     else if (lesson.type === 'build') renderBuild(lesson);
@@ -2301,6 +2311,7 @@
   function route() {
     if (denied) { renderDenied(); return; }
     if (!COURSE) { renderGate(); return; }
+    C = DEFAULT_CHECKER;
     var match = location.hash.match(/^#\/lesson\/([\w-]+)$/);
     if (match) {
       renderLesson(match[1]);

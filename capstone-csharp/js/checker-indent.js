@@ -366,6 +366,11 @@
     tokenize: tokenize, check: check, checkFile: checkFile, containsCode: containsCode, outputHas: outputHas, describeUnfinished: describeUnfinished,
     highlight: highlight, escapeHtml: escapeHtml, indented: true
   };
+  // See the note at the end of checker.js: both checkers can be loaded on one page.
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  else root.Checker = api;
+  else {
+    root.Checkers = root.Checkers || {};
+    root.Checkers.indent = api;
+    if (!root.Checker) root.Checker = api;
+  }
 })(typeof window !== 'undefined' ? window : globalThis);

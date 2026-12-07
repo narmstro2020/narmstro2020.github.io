@@ -140,8 +140,9 @@ if lives > 0:
 - There is no paste-in check at the end, and no starter project step. Put any setup in the first
   `#:check`, or in a reading before the lab.
 - Stars: three when nine typed steps in ten are right the first time, two for seven in ten.
-- A course that uses these labs loads `checker-indent.js` in its `index.html` in place of
-  `checker.js`. One course cannot mix C# labs with Python or GDScript labs.
+- One course can mix C#, Python and GDScript labs. Each lab is checked by its own language's
+  checker, and a code sample in a reading is colored by the language on its ``` line (`cs`, `py`
+  or `gd`).
 
 ## Pictures
 

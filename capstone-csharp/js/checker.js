@@ -265,6 +265,12 @@
     tokenize: tokenize, check: check, checkFile: checkFile, containsCode: containsCode, outputHas: outputHas, describeUnfinished: describeUnfinished,
     highlight: highlight, escapeHtml: escapeHtml
   };
+  // A page can load this checker and checker-indent.js together. Each lab then uses the one for its
+  // language (window.Checkers), and the first one loaded is the course's default (window.Checker).
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  else root.Checker = api;
+  else {
+    root.Checkers = root.Checkers || {};
+    root.Checkers.cs = api;
+    if (!root.Checker) root.Checker = api;
+  }
 })(typeof window !== 'undefined' ? window : globalThis);
