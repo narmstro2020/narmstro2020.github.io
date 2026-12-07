@@ -16,9 +16,10 @@ and the lessons are kept apart:
 
 - This folder is part of the public `narmstro2020.github.io` repo and is served by GitHub Pages
   at `https://narmstro2020.github.io/digilib-mastery/`. It has the site, the tools and the docs.
-  Its `.gitignore` keeps `lessons/` and `js/lessons.js` out of that repo.
-- `lessons/` is its own private repo (`digilib-mastery-lessons`) with the annotated lesson
-  files. Clone it into this folder as `lessons/`.
+- The annotated lesson files are in their own private repo, `digilib-mastery-lessons`. Clone it
+  next to the `narmstro2020.github.io` folder, not inside it, the same way the course sites keep
+  their content repos.
+- The build writes `js/lessons.js`, which `.gitignore` keeps out of this repo.
 
 Keep the DigiLib and robot repos outside the `narmstro2020.github.io` folder, so private source
 is never sitting inside a public repo.
@@ -53,25 +54,26 @@ and teacher accounts get a **Class** page showing everyone's progress. Setup is 
 
 ## Lessons
 
-Lessons are the real source files with `//:` annotation lines added. See `lessons/AUTHORING.md`.
+Lessons are the real source files with `//:` annotation lines added. See `AUTHORING.md` in the
+lessons repo.
 
-After changing a lesson, or after DigiLib or the robot repo changes, rebuild:
+After changing a lesson, or after DigiLib or the robot repo changes, rebuild from this folder:
 
 ```
-node tools/build-lessons.mjs --DigiLib=../../DigiLib --Robot=../../FRC-2027-alpha8-Proto
+node tools/build-lessons.mjs --content="../../digilib-mastery-lessons" --DigiLib="/path/to/DigiLib" --Robot="/path/to/FRC-2027-alpha8-Proto"
 ```
 
-The paths assume DigiLib and the robot repo are cloned next to the `narmstro2020.github.io`
-folder. Change them if yours are somewhere else.
+`--content` is the lessons repo. `--DigiLib` and `--Robot` are optional: with them the build also
+checks every lesson against the real source file. Leave them off to build without that check.
 
 The build fails and names the first differing line if a lesson no longer matches the real file.
 To start a lesson for a new file:
 
 ```
-node tools/build-lessons.mjs --new DigiLib src/main/java/org/frc829/diglib/control/Foo.java dl-foo --DigiLib=../../DigiLib
+node tools/build-lessons.mjs --content="../../digilib-mastery-lessons" --new DigiLib src/main/java/org/frc829/diglib/control/Foo.java dl-foo --DigiLib="/path/to/DigiLib"
 ```
 
-Then add it to a quest in `lessons/campaign.json`.
+Then add it to a quest in `campaign.json` in the lessons repo.
 
 ## Tests
 
