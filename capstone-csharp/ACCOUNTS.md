@@ -1,5 +1,9 @@
 # Accounts, the class list, publishing and grades
 
+> **Out of date in part.** This course now runs on the shared project `walker-cs`. For sign-in,
+> teachers, enrollment, assigning, publishing and the rules, see `../ACCOUNTS.md`. What follows
+> describes the earlier setup, where this course had a Firebase project of its own.
+
 The public website holds only the site itself. The course content, the class list, each
 student's progress and the grades live in a Firebase project: Google sign-in plus a Firestore
 database. The free Firebase plan is enough.

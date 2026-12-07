@@ -1,11 +1,49 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=HI, initial-scale=1.0">
-    <title>Walker Career Center Computer Science</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Walker Career Center Computer Science</title>
+  <link rel="stylesheet" href="capstone-csharp/css/style.css">
+  <style>
+    .home { max-width: 1000px; margin: 0 auto; padding: 24px 20px 60px; }
+    .home h1 { margin: 0 0 6px; }
+    .home h2 { margin: 32px 0 12px; }
+    .home h3 { margin: 20px 0 10px; color: var(--muted); font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .enroll th { white-space: normal; min-width: 110px; vertical-align: bottom; }
+    .addbox .row label { white-space: normal; }
+    .courses { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+    .courses .card { display: flex; flex-direction: column; gap: 6px; padding: 16px; text-decoration: none; color: inherit; }
+    .enroll th, .enroll td { text-align: center; white-space: nowrap; }
+    .enroll th:first-child, .enroll td:first-child { text-align: left; }
+    .enroll input[type=checkbox] { width: 18px; height: 18px; }
+    .enroll tr.saving { opacity: 0.5; }
+    .addbox { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+    .addbox textarea { width: 100%; font: inherit; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); }
+    .addbox label { margin-right: 16px; white-space: nowrap; }
+    .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+    .idline { font-size: 0.8rem; margin-top: 40px; }
+  </style>
+  <script>
+    // The site has moved off GitHub Pages. Old links and bookmarks land on the new address.
+    if (location.hostname === 'narmstro2020.github.io') location.replace('https://walker-cs.web.app' + location.pathname + location.search + location.hash);
+  </script>
 </head>
 <body>
-    Hi
+  <header class="topbar">
+    <a class="brand" href="./">Walker <span>Computer Science</span></a>
+    <div class="player"></div>
+    <nav class="topnav">
+      <button type="button" class="btn" id="account" hidden></button>
+    </nav>
+  </header>
+
+  <main class="home" id="home"></main>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <noscript>This site needs JavaScript turned on.</noscript>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/courses.js"></script>
+  <script src="js/home.js"></script>
 </body>
 </html>

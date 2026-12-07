@@ -1,5 +1,9 @@
 # Accounts, the class list and publishing lessons
 
+> **Out of date in part.** This course now runs on the shared project `walker-cs`. For sign-in,
+> teachers, enrollment, assigning, publishing and the rules, see `../ACCOUNTS.md`. What follows
+> describes the earlier setup, where this course had a Firebase project of its own.
+
 DigiLib and the robot prototype are private repos, and the lessons contain their source code. So
 the public website holds only the site itself. The lessons are stored in Firebase and are sent
 only to teachers and to students on the class list, after they sign in.

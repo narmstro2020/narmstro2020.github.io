@@ -5,12 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Principles of Computing</title>
   <link rel="stylesheet" href="../capstone-csharp/css/style.css">
+  <script>
+    // The site has moved off GitHub Pages. Old links and bookmarks land on the new address.
+    if (location.hostname === 'narmstro2020.github.io') location.replace('https://walker-cs.web.app' + location.pathname + location.search + location.hash);
+  </script>
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="#/">Principles <span>of Computing</span></a>
     <div class="player" id="player"></div>
     <nav class="topnav">
+      <a class="btn ghost" href="../">All courses</a>
       <a class="btn ghost" id="open-class" href="#/class" hidden>Class</a>
       <a class="btn ghost" href="#/grades">Grades</a>
       <button type="button" class="btn ghost" id="open-report">Progress report</button>
@@ -30,7 +35,7 @@
   <script src="../capstone-csharp/js/checker-indent.js"></script>
   <script src="../capstone-csharp/js/checker.js"></script>
   <script src="js/course.js"></script>
-  <script src="js/firebase-config.js"></script>
+  <script src="../js/firebase-config.js"></script>
   <script src="../capstone-csharp/js/cloud.js"></script>
   <script src="js/site.js"></script>
   <script src="../capstone-csharp/js/app.js"></script>

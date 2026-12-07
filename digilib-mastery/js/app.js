@@ -41,6 +41,10 @@
     if (!course) return;
     course.quests.forEach(function (quest) {
       if (quest.soon) return;
+      // A student is sent only the lessons that are assigned. The rest are counted, not shown.
+      var all = quest.lessons;
+      quest.lessons = all.filter(function (id) { return !!course.lessons[id]; });
+      quest.waiting = all.length - quest.lessons.length;
       BADGES.push({ id: 'quest:' + quest.id, name: quest.title, how: 'Finish every lesson in this quest.' });
       ORDER = ORDER.concat(quest.lessons);
     });
@@ -290,7 +294,9 @@
       var finished = quest.lessons.filter(function (id) { return peekProgress(id).done; }).length;
       html += '<section class="quest"><header><h2><span class="qnum">' + questNumber + '</span>' + esc(quest.title) + '</h2>' +
         repoChip(quest.repo) + '<span class="qcount">' + finished + ' / ' + quest.lessons.length + '</span></header>' +
-        '<p class="blurb">' + esc(quest.blurb) + '</p><div class="cards">';
+        '<p class="blurb">' + esc(quest.blurb) + '</p>' +
+        (quest.waiting ? '<p class="muted">' + (quest.lessons.length ? quest.waiting + ' more ' + (quest.waiting === 1 ? 'lesson has' : 'lessons have') + ' not been assigned yet.' : 'Nothing in this quest has been assigned yet.') + '</p>' : '') +
+        '<div class="cards">';
       quest.lessons.forEach(function (id) {
         var lesson = COURSE.lessons[id];
         var p = peekProgress(id);
@@ -683,7 +689,7 @@
     if (p.stars === 3) awardBadge('memory');
     COURSE.quests.forEach(function (quest) {
       if (quest.soon || quest.lessons.indexOf(lesson.id) === -1) return;
-      if (quest.lessons.every(function (id) { return peekProgress(id).done; })) awardBadge('quest:' + quest.id);
+      if (quest.lessons.length && !quest.waiting && quest.lessons.every(function (id) { return peekProgress(id).done; })) awardBadge('quest:' + quest.id);
     });
   }
 
@@ -935,7 +941,7 @@
       isTeacher = answers[0];
       denied = !answers[0] && !answers[1];
       if (denied) { refreshAll(); return null; }
-      return (localCourse ? Promise.resolve(COURSE) : Cloud.loadCourse()).then(function (course) {
+      return (localCourse ? Promise.resolve(COURSE) : Cloud.loadCourse(isTeacher)).then(function (course) {
         if (account !== user) return null;
         courseState = course ? 'ready' : 'missing';
         if (!localCourse) setCourse(course);
@@ -994,7 +1000,7 @@
         '<div class="actions"><button type="button" class="btn primary" id="gate-in">Sign in with Google</button></div>';
     } else if (courseState === 'missing') {
       body = '<h1>No lessons published yet</h1><p>' + (isTeacher
-        ? 'Open the site on your own computer, where the lesson files are, and use <strong>Publish lessons</strong> on the Class page.'
+        ? 'Publish them from the computer that has the lesson files: <code>node tools/publish.mjs digilib-mastery</code>.'
         : 'Your teacher has not published the lessons yet. Check back soon.') + '</p>';
     } else if (courseState === 'error') {
       body = '<h1>Could not load the lessons</h1><p>Check the internet connection and reload the page.</p>';
@@ -1029,7 +1035,7 @@
       return;
     }
     app.innerHTML = '<p class="empty">Loading the class…</p>';
-    Promise.all([Cloud.listStudents(), Cloud.listAllowed(), Cloud.loadCourseMeta()]).then(function (results) {
+    Promise.all([Cloud.listStudents(), Cloud.listAllowed(), Cloud.loadCourseMeta(), Cloud.listAssigned()]).then(function (results) {
       if (location.hash !== '#/class') return;
       var records = results[0];
       var classList = results[1].sort();
@@ -1117,10 +1123,77 @@
         html += '<p>This computer has the lessons built from ' + sourcesText(COURSE.sources) + '.</p>' +
           '<div class="actions"><button type="button" class="btn primary" id="publish-course">Publish lessons to the class</button></div>';
       } else {
-        html += '<p class="muted">To publish new lessons, open the site on the computer that has the lesson files and come back to this page.</p>';
+        html += '<p class="muted">To publish new lessons, run <code>node tools/publish.mjs digilib-mastery</code> on the computer that has the lesson files.</p>';
       }
       html += '</section>';
+
+      // The teacher chooses when each lesson reaches the class.
+      var assigned = results[3];
+      html += '<section class="classlist assign"><h2>Assign work</h2>' +
+        '<p>Students see only what is ticked here. A change is saved as soon as you make it, and students get it the next time they load the page. Taking a lesson back hides it but keeps any work already done on it.</p>';
+      COURSE.quests.forEach(function (quest) {
+        if (quest.soon) return;
+        var known = quest.lessons.filter(function (id) { return id in assigned; });
+        var on = known.filter(function (id) { return assigned[id]; }).length;
+        html += '<details' + (on > 0 && on < known.length ? ' open' : '') + '><summary><strong>' + esc(quest.title) + '</strong> ' +
+          '<span class="muted">' + on + ' of ' + known.length + ' assigned</span></summary>';
+        if (!known.length) {
+          html += '<p class="muted">Nothing in this quest is published yet.</p>';
+        } else {
+          html += '<div class="actions"><button type="button" class="btn small" data-assign-all="' + escAttr(quest.id) + '">Assign all</button>' +
+            '<button type="button" class="btn small ghost" data-assign-none="' + escAttr(quest.id) + '">Take all back</button></div><ul>';
+          known.forEach(function (id) {
+            html += '<li><label><input type="checkbox" data-assign="' + escAttr(id) + '"' + (assigned[id] ? ' checked' : '') + '> ' +
+              esc(COURSE.lessons[id].title) + '</label></li>';
+          });
+          html += '</ul>';
+        }
+        if (known.length < quest.lessons.length) html += '<p class="muted">' + (quest.lessons.length - known.length) + ' built on this computer but not published yet.</p>';
+        html += '</details>';
+      });
+      html += '</section>';
       app.innerHTML = html;
+
+      function assign(ids, open) {
+        if (!ids.length) return;
+        var after = Object.assign({}, assigned);
+        ids.forEach(function (id) { after[id] = open; });
+        // A file goes to students while any of its lessons is assigned.
+        var fileOpen = {};
+        ids.forEach(function (id) {
+          var fileId = COURSE.lessons[id].fileId;
+          fileOpen[fileId] = Object.keys(after).some(function (other) {
+            return after[other] && COURSE.lessons[other] && COURSE.lessons[other].fileId === fileId;
+          });
+        });
+        Cloud.setAssigned(ids, open, fileOpen).then(function () {
+          toast(open ? (ids.length === 1 ? 'Assigned.' : 'Assigned ' + ids.length + ' lessons.') : (ids.length === 1 ? 'Taken back.' : 'Took back ' + ids.length + ' lessons.'));
+          renderClass.keepOpen = Array.prototype.map.call(app.querySelectorAll('.assign details[open] [data-assign-all]'), function (b) { return b.getAttribute('data-assign-all'); });
+          renderClass.keepScroll = window.scrollY;
+          renderClass();
+        }, function () {
+          toast('Could not save that. Reload the page and try again.', 'bad');
+          renderClass();
+        });
+      }
+      if (renderClass.keepOpen) {
+        renderClass.keepOpen.forEach(function (questId) {
+          var button = app.querySelector('[data-assign-all="' + questId + '"]');
+          if (button) button.closest('details').open = true;
+        });
+        window.scrollTo(0, renderClass.keepScroll);
+        renderClass.keepOpen = null;
+      }
+      Array.prototype.forEach.call(app.querySelectorAll('[data-assign]'), function (box) {
+        box.addEventListener('change', function () { assign([box.getAttribute('data-assign')], box.checked); });
+      });
+      Array.prototype.forEach.call(app.querySelectorAll('[data-assign-all], [data-assign-none]'), function (button) {
+        button.addEventListener('click', function () {
+          var open = button.hasAttribute('data-assign-all');
+          var quest = COURSE.quests.find(function (q) { return q.id === (button.getAttribute('data-assign-all') || button.getAttribute('data-assign-none')); });
+          assign(quest.lessons.filter(function (id) { return id in assigned && assigned[id] !== open; }), open);
+        });
+      });
 
       var publish = document.getElementById('publish-course');
       if (publish) {

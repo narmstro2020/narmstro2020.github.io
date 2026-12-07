@@ -16,16 +16,25 @@
     });
   }
 
-  function users() {
-    return firebase.firestore().collection('users');
+  // This course lives on the shared project with the other courses: its data sits under
+  // courses/digilib-mastery, and who is enrolled is set on the site's home page (see ../js/courses.js).
+  var COURSE_ID = 'digilib-mastery';
+
+  function col(name) {
+    return firebase.firestore().collection('courses').doc(COURSE_ID).collection(name);
   }
 
-  function allowed() {
-    return firebase.firestore().collection('allowed');
+  function users() {
+    return col('users');
+  }
+
+  // One document per student, named by email, listing the courses they are in.
+  function students() {
+    return firebase.firestore().collection('students');
   }
 
   function course() {
-    return firebase.firestore().collection('course');
+    return col('content');
   }
 
   window.Cloud = {
@@ -40,6 +49,11 @@
         })
         .then(function () {
           firebase.initializeApp(config);
+          // A test page can point at the local emulators: ?emulator=1 on localhost only.
+          if (location.hostname === 'localhost' && /[?&]emulator=1/.test(location.search)) {
+            firebase.auth().useEmulator('http://localhost:9099');
+            firebase.firestore().useEmulator('localhost', 8085);
+          }
           firebase.auth().onAuthStateChanged(function (user) {
             onUser(user ? { uid: user.uid, name: user.displayName || '', email: user.email || '' } : null);
           });
@@ -65,54 +79,62 @@
       return users().doc(uid).set(record);
     },
 
-    // Teachers are the accounts with a document in the "teachers" collection (see ACCOUNTS.md).
+    // A teacher has a document in "teachers" that covers every course (all: true) or lists this one.
     isTeacher: function (uid) {
       return firebase.firestore().collection('teachers').doc(uid).get()
-        .then(function (snapshot) { return snapshot.exists; })
+        .then(function (snapshot) {
+          if (!snapshot.exists) return false;
+          var data = snapshot.data();
+          return data.all === true || (Array.isArray(data.courses) && data.courses.indexOf(COURSE_ID) !== -1);
+        })
         .catch(function () { return false; });
     },
 
     // Whether this email is on the class list.
     isAllowed: function (email) {
-      return allowed().doc(email.toLowerCase()).get()
-        .then(function (snapshot) { return snapshot.exists; })
+      return students().doc(email.toLowerCase()).get()
+        .then(function (snapshot) {
+          return snapshot.exists && Array.isArray(snapshot.data().courses) && snapshot.data().courses.indexOf(COURSE_ID) !== -1;
+        })
         .catch(function () { return false; });
     },
 
     // The class list, as an array of emails. Teachers only.
     listAllowed: function () {
-      return allowed().get().then(function (query) {
+      return students().where('courses', 'array-contains', COURSE_ID).get().then(function (query) {
         return query.docs.map(function (doc) { return doc.id; });
       });
     },
 
     addAllowed: function (emails) {
       var batch = firebase.firestore().batch();
-      emails.forEach(function (email) { batch.set(allowed().doc(email), { added: Date.now() }); });
+      emails.forEach(function (email) {
+        batch.set(students().doc(email), { courses: firebase.firestore.FieldValue.arrayUnion(COURSE_ID) }, { merge: true });
+      });
       return batch.commit();
     },
 
     removeAllowed: function (email) {
-      return allowed().doc(email).delete();
+      return students().doc(email).update({ courses: firebase.firestore.FieldValue.arrayRemove(COURSE_ID) });
     },
 
-    // The lessons are stored as one "meta" document plus one document per source file.
-    // Returns the same object that js/lessons.js defines, or null if nothing is published.
-    loadCourse: function () {
-      return course().get().then(function (query) {
+    // The lessons are stored as one "meta" document, one document per lesson (a_<id>) and one per
+    // source file (f_<id>). Returns the same object that js/lessons.js defines, or null if nothing
+    // is published. A student is sent only the lessons that have been assigned, and their files.
+    loadCourse: function (asTeacher) {
+      var wanted = asTeacher ? course() : course().where('open', '==', true);
+      return wanted.get().then(function (query) {
         var out = null;
-        var parts = [];
+        var lessons = {};
+        var files = {};
         query.docs.forEach(function (doc) {
           if (doc.id === 'meta') out = doc.data();
-          else parts.push(JSON.parse(doc.data().json));
+          else if (doc.id.indexOf('a_') === 0) { var lesson = JSON.parse(doc.data().json); lessons[lesson.id] = lesson; }
+          else if (doc.id.indexOf('f_') === 0) { var part = JSON.parse(doc.data().json); files[part.fileId] = part.file; }
         });
         if (!out) return null;
-        out.lessons = {};
-        out.files = {};
-        parts.forEach(function (part) {
-          out.files[part.fileId] = part.file;
-          part.lessons.forEach(function (lesson) { out.lessons[lesson.id] = lesson; });
-        });
+        out.lessons = lessons;
+        out.files = files;
         return out;
       });
     },
@@ -124,24 +146,63 @@
       });
     },
 
-    // Replaces the published lessons. Teachers only.
-    saveCourse: function (data) {
+    // Turns the built lessons (what js/lessons.js defines) into the documents that get stored.
+    // "follow" says which lessons each file belongs to: a file is sent to students once any of
+    // its lessons is assigned. The publish command (../tools/publish.mjs) calls this too.
+    courseDocs: function (data) {
+      var docs = {};
+      var follow = {};
+      Object.keys(data.files).forEach(function (fileId) {
+        docs['f_' + fileId] = { json: JSON.stringify({ fileId: fileId, file: data.files[fileId] }) };
+        follow['f_' + fileId] = [];
+      });
+      Object.keys(data.lessons).forEach(function (id) {
+        var lesson = data.lessons[id];
+        docs['a_' + id] = { json: JSON.stringify(lesson) };
+        if (follow['f_' + lesson.fileId]) follow['f_' + lesson.fileId].push('a_' + id);
+      });
+      docs.meta = { title: data.title || '', sources: data.sources || {}, quests: data.quests, publishedAt: Date.now() };
+      return { docs: docs, key: null, follow: follow };
+    },
+
+    // Which lessons are assigned, as { lesson id: true or false }. Teachers only.
+    listAssigned: function () {
       return course().get().then(function (query) {
+        var out = {};
+        query.docs.forEach(function (doc) {
+          if (doc.id.indexOf('a_') === 0) out[doc.id.slice(2)] = doc.data().open === true;
+        });
+        return out;
+      });
+    },
+
+    // Assigns lessons to the class, or takes them back. fileOpen is { file id: true or false } for
+    // the files those lessons belong to: whether any of the file's lessons is still assigned.
+    setAssigned: function (ids, open, fileOpen) {
+      var batch = firebase.firestore().batch();
+      ids.forEach(function (id) { batch.update(course().doc('a_' + id), { open: open }); });
+      Object.keys(fileOpen).forEach(function (fileId) { batch.update(course().doc('f_' + fileId), { open: fileOpen[fileId] }); });
+      return batch.commit();
+    },
+
+    // Replaces the published lessons. Teachers only. A lesson that was already assigned stays
+    // assigned, and a new one waits until the teacher assigns it on the Class page.
+    saveCourse: function (data) {
+      var built = window.Cloud.courseDocs(data);
+      var docs = built.docs;
+      return course().get().then(function (query) {
+        var wasOpen = {};
+        query.docs.forEach(function (doc) { wasOpen[doc.id] = doc.data().open === true; });
+        Object.keys(docs).forEach(function (docId) {
+          if (docId.indexOf('a_') === 0) docs[docId].open = wasOpen[docId] === true;
+        });
+        Object.keys(docs).forEach(function (docId) {
+          if (docId.indexOf('a_') === 0) return;
+          docs[docId].open = built.follow[docId] ? built.follow[docId].some(function (id) { return docs[id].open; }) : true;
+        });
         var batch = firebase.firestore().batch();
-        var keep = { meta: true };
-        Object.keys(data.files).forEach(function (fileId) {
-          var lessons = Object.keys(data.lessons)
-            .map(function (id) { return data.lessons[id]; })
-            .filter(function (lesson) { return lesson.fileId === fileId; });
-          keep['file_' + fileId] = true;
-          batch.set(course().doc('file_' + fileId), {
-            json: JSON.stringify({ fileId: fileId, file: data.files[fileId], lessons: lessons })
-          });
-        });
-        query.docs.forEach(function (doc) { if (!keep[doc.id]) batch.delete(doc.ref); });
-        batch.set(course().doc('meta'), {
-          title: data.title || '', sources: data.sources || {}, quests: data.quests, publishedAt: Date.now()
-        });
+        Object.keys(docs).forEach(function (docId) { batch.set(course().doc(docId), docs[docId]); });
+        query.docs.forEach(function (doc) { if (!docs[doc.id]) batch.delete(doc.ref); });
         return batch.commit();
       });
     },

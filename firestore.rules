@@ -1,0 +1,154 @@
+rules_version = '2';
+
+// Rules for the shared project, walker-cs, which holds every course.
+// Deploy with: firebase deploy --only firestore:rules
+//
+//   teachers/<account ID>      who teaches. { all: true } for every course, or { courses: [ids] }.
+//   students/<email>           who is enrolled. { courses: [ids] }. The email is in lower case.
+//   courses/<course id>/...    everything that belongs to one course.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function myEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function teacherPath() {
+      return /databases/$(database)/documents/teachers/$(request.auth.uid);
+    }
+
+    // Teaches at least one course.
+    function isAnyTeacher() {
+      return signedIn() && exists(teacherPath());
+    }
+
+    // Runs the whole site: can enrol any student in any course.
+    function isAdmin() {
+      return isAnyTeacher() && get(teacherPath()).data.get('all', false) == true;
+    }
+
+    function isTeacher(course) {
+      return isAnyTeacher()
+        && (get(teacherPath()).data.get('all', false) == true
+          || course in get(teacherPath()).data.get('courses', []));
+    }
+
+    // A student is in a course if their students document lists it. Its teachers always are.
+    function isEnrolled(course) {
+      return signedIn()
+        && (isTeacher(course)
+          || (exists(/databases/$(database)/documents/students/$(myEmail()))
+            && course in get(/databases/$(database)/documents/students/$(myEmail())).data.get('courses', [])));
+    }
+
+    // Teacher documents are created by hand in the console. Nobody can write them from the site.
+    match /teachers/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Enrollment. A student can read their own document, to see which courses they are in.
+    // An admin can change anything. A course's teacher can add or remove only their own courses.
+    match /students/{email} {
+      function validStudent() {
+        return request.resource.data.get('courses', []) is list
+          && request.resource.data.keys().hasOnly(['courses', 'name', 'note']);
+      }
+      function coursesBefore() {
+        return resource == null ? [].toSet() : resource.data.get('courses', []).toSet();
+      }
+      function coursesAfter() {
+        return request.resource.data.get('courses', []).toSet();
+      }
+      function changedCourses() {
+        return coursesAfter().difference(coursesBefore()).union(coursesBefore().difference(coursesAfter()));
+      }
+      function teachesAllChanged() {
+        return isAnyTeacher()
+          && get(teacherPath()).data.get('courses', []).toSet().hasAll(changedCourses())
+          && request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys().hasOnly(['courses']);
+      }
+
+      allow get: if signedIn() && (myEmail() == email || isAnyTeacher());
+      allow list: if isAnyTeacher();
+      allow create, update: if email == email.lower() && validStudent() && (isAdmin() || teachesAllChanged());
+      allow delete: if isAdmin();
+    }
+
+    match /courses/{course} {
+
+      // Each enrolled student can read and write only their own progress. Teachers can read all of it.
+      // Progress is what the student's browser reports. It is never the official grade.
+      match /users/{uid} {
+        allow read: if isTeacher(course) || (isEnrolled(course) && request.auth.uid == uid);
+        allow write: if isEnrolled(course) && request.auth.uid == uid;
+      }
+
+      // The course content, without the knowledge check answers. Only the class can read it,
+      // and a student can read only what the teacher has assigned (open == true).
+      match /content/{part} {
+        allow read: if isTeacher(course) || (isEnrolled(course) && resource.data.get('open', false) == true);
+        allow write: if isTeacher(course);
+      }
+
+      // The knowledge check answers. Students can never read these.
+      // The grading job reads them with a service account, which these rules do not apply to.
+      match /keys/{part} {
+        allow read, write: if isTeacher(course);
+      }
+
+      // One document per knowledge check attempt, named <account ID>__<check>__<attempt number>.
+      // A student can hand an attempt in once and can never change or delete it.
+      match /submissions/{id} {
+        allow get: if isTeacher(course) || (signedIn() && id.split('__')[0] == request.auth.uid);
+        allow list: if isTeacher(course);
+        allow create: if isEnrolled(course)
+          && request.resource.data.keys().hasOnly(['uid', 'email', 'quiz', 'attempt', 'answers', 't', 'graded'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.email == request.auth.token.email
+          && request.resource.data.quiz is string
+          && request.resource.data.attempt is int
+          && request.resource.data.attempt >= 1
+          && request.resource.data.attempt <= 5
+          && request.resource.data.answers is map
+          && request.resource.data.graded == false
+          && id == request.auth.uid + '__' + request.resource.data.quiz + '__' + string(request.resource.data.attempt);
+        allow update, delete: if false;
+      }
+
+      // The official grades, written only by the grading job. A student can read their own.
+      match /grades/{uid} {
+        allow read: if isTeacher(course) || (isEnrolled(course) && request.auth.uid == uid);
+        allow write: if false;
+      }
+
+      // Build activities: one document per student per activity, named <account ID>__<activity>.
+      // A student can hand in and hand in again. Only that student and the course's teachers can read it.
+      match /handins/{id} {
+        allow get: if isTeacher(course) || (signedIn() && id.split('__')[0] == request.auth.uid);
+        allow list: if isTeacher(course);
+        allow create, update: if isEnrolled(course)
+          && request.resource.data.keys().hasOnly(['uid', 'email', 'activity', 'fields', 'auto', 't'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.email == request.auth.token.email
+          && request.resource.data.activity is string
+          && request.resource.data.fields is map
+          && request.resource.data.auto is map
+          && request.resource.data.t is int
+          && id == request.auth.uid + '__' + request.resource.data.activity;
+        allow delete: if false;
+      }
+
+      // The teacher's score for a hand-in, with the same name as the hand-in.
+      // A student can read their own scores. Only the course's teachers can write them.
+      match /scores/{id} {
+        allow read: if isTeacher(course) || (signedIn() && resource.data.uid == request.auth.uid);
+        allow write: if isTeacher(course);
+      }
+    }
+  }
+}

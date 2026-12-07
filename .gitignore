@@ -1,0 +1,7 @@
+.DS_Store
+.idea/
+
+# Firebase deploy cache
+.firebase/
+tools/publish.local.json
+*-debug.log

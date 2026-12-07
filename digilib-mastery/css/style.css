@@ -343,6 +343,11 @@ main.lesson { max-width: 1500px; margin: 0 auto; padding: 16px 20px; }
 .classlist, .denied { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; display: grid; gap: 10px; }
 .classlist label { font-weight: 600; display: block; margin-bottom: 4px; }
 .classlist textarea { width: 100%; max-width: 480px; font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+.assign details { border-top: 1px solid var(--border); padding: 8px 0; }
+.assign summary { cursor: pointer; display: flex; gap: 10px; align-items: baseline; }
+.assign details .actions { margin: 8px 0; }
+.assign li label { font-weight: 400; margin: 0; display: flex; gap: 8px; align-items: center; }
+.classlist.assign ul { columns: 2 320px; }
 .classlist ul { list-style: none; margin: 0; padding: 0; columns: 2 320px; column-gap: 24px; }
 .classlist li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--border); break-inside: avoid; overflow-wrap: anywhere; }
 .denied { max-width: 640px; margin: 40px auto; }
