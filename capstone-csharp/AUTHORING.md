@@ -71,6 +71,24 @@ Two more kinds work in readings only (a knowledge check cannot use them):
 - Matching: `<> left :: right`. The student picks the right-hand side for each left-hand item from
   a menu. At least three pairs, and every right-hand side different.
 
+## Step through code
+
+In a reading, a `trace` block lets the student run code one line at a time and watch the
+variables change. Write the language after the word `trace` (`py`, `gd`, `cs`), or leave it off
+for pseudocode.
+
+    ```trace py
+    score = 50 :: score = 50
+    bonus = 25 :: score = 50; bonus = 25
+    score = score + bonus :: score = 75; bonus = 25 :: The right side is worked out first.
+    ```
+
+- Each line is `code :: variables :: note`. The note is optional.
+- The variables are everything in memory after that line has run, written `name = value` with
+  `;` between them. Write `-` when there are none yet.
+- The site marks each value that is new or has changed since the line before.
+- You write the values yourself. The site does not run the code, so check them by hand.
+
 ## Knowledge checks: `name.quiz.md`
 
 ```

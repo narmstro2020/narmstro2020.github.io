@@ -458,3 +458,20 @@ input.rowscore { width: 5em; font: inherit; text-align: right; padding: 4px 6px;
   min-height: 150px; padding: 18px; border: 2px dashed var(--border); border-radius: 8px; background: var(--accent-soft); color: var(--text);
 }
 .shot-todo span { max-width: 60ch; font-size: 0.9rem; }
+
+/* Step through code */
+.trace { margin: 16px 0; border: 2px solid var(--border); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.trace-main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0; }
+.trace-code { margin: 0; border-radius: 0; border: 0; min-height: 100%; }
+.trace-line { display: block; padding: 1px 8px; margin: 0 -8px; border-left: 4px solid transparent; opacity: .55; }
+.trace-line.ran { opacity: 1; }
+.trace-line.now { opacity: 1; border-left-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+.trace-side { padding: 12px 14px; border-left: 2px solid var(--border); }
+.trace-side p { margin: 0 0 8px; }
+.trace-vars { margin: 0 0 8px; width: 100%; }
+.trace-vars tr.changed td { background: var(--good-soft); }
+.trace-flag { font-size: .75em; font-weight: 700; color: var(--good); text-transform: uppercase; letter-spacing: .04em; margin-left: 6px; }
+.trace-note { font-size: .95em; }
+.trace-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-top: 2px solid var(--border); }
+.trace-count { color: var(--muted); font-size: .9em; }
+@media (max-width: 640px) { .trace-main { grid-template-columns: 1fr; } .trace-side { border-left: 0; border-top: 2px solid var(--border); } }

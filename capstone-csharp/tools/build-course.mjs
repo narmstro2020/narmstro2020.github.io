@@ -313,13 +313,34 @@ function parseBody(body, offset, rel) {
 
   for (let i = 0; i < body.length; i++) {
     const line = body[i];
-    const fence = line.match(/^```(\w*)\s*$/);
+    const fence = line.match(/^```(\w*)(?: (\w+))?\s*$/);
     if (fence) {
       flush();
       const code = [];
+      const first = i;
       i++;
       while (i < body.length && !/^```\s*$/.test(body[i])) code.push(body[i++]);
       if (i >= body.length) fail(i - 1, 'A ``` code block is never closed.');
+      if (fence[1] === 'trace') {
+        // Step through code: each line is `code :: name = value; name = value :: note`.
+        const steps = code.filter((l) => l.trim() !== '').map((l, n) => {
+          const parts = l.split(' :: ');
+          if (parts.length < 2 || parts.length > 3) fail(first + 1 + n, 'A trace line is `code :: name = value; name = value`, with an optional ` :: note` after it.');
+          const vars = parts[1].trim() === '' || parts[1].trim() === '-' ? [] : parts[1].split(';').map((v) => {
+            const eq = v.indexOf('=');
+            if (eq < 1) fail(first + 1 + n, 'Each variable in a trace line is written `name = value`, with `;` between them. Use `-` when there are none.');
+            return [v.slice(0, eq).trim(), v.slice(eq + 1).trim()];
+          });
+          const step = { code: parts[0].replace(/\s+$/, ''), vars };
+          if (parts[2]) step.note = parts[2].trim();
+          return step;
+        });
+        if (steps.length < 2) fail(first, 'A trace block needs at least two lines.');
+        const trace = { t: 'trace', steps };
+        if (/^(cs|java|py|gd)$/.test(fence[2] || '')) trace.lang = fence[2];
+        target().push(trace);
+        continue;
+      }
       const sample = { t: 'code', code: code.join('\n'), plain: fence[1] === 'text' || fence[1] === 'output' };
       // The language picks the highlighter. Without one the course's own language is used.
       if (/^(cs|java|py|gd)$/.test(fence[1])) sample.lang = fence[1];

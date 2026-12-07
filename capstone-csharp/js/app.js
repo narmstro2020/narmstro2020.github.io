@@ -172,6 +172,57 @@
     return TOOLS[lesson.lang] || TOOLS.cs;
   }
 
+  // Step through code one line at a time and watch the variables change. Every state is drawn
+  // up front and one click handler for the whole page shows the right one.
+  function traceHtml(block) {
+    var steps = block.steps;
+    var lines = steps.map(function (step, i) {
+      return '<span class="trace-line" data-line="' + i + '">' +
+        (block.lang ? checkerFor(block.lang).highlight(step.code) : esc(step.code)) + '</span>';
+    }).join('');
+    var states = steps.map(function (step, i) {
+      var before = {};
+      (i ? steps[i - 1].vars : []).forEach(function (pair) { before[pair[0]] = pair[1]; });
+      var rows = step.vars.map(function (pair) {
+        var changed = before[pair[0]] !== pair[1];
+        return '<tr' + (changed ? ' class="changed"' : '') + '><th scope="row"><code>' + esc(pair[0]) + '</code></th><td><code>' +
+          esc(pair[1]) + '</code>' + (changed ? ' <span class="trace-flag">' + (pair[0] in before ? 'changed' : 'new') + '</span>' : '') + '</td></tr>';
+      }).join('');
+      return '<div class="trace-state" data-state="' + i + '" hidden>' +
+        (rows ? '<table class="doc trace-vars"><thead><tr><th scope="col">Name</th><th scope="col">Value</th></tr></thead><tbody>' + rows + '</tbody></table>'
+          : '<p class="muted">No variables yet.</p>') +
+        (step.note ? '<p class="trace-note">' + rich(step.note) + '</p>' : '') + '</div>';
+    }).join('');
+    return '<div class="trace" data-at="-1" data-steps="' + steps.length + '">' +
+      '<div class="trace-main"><pre class="code sample trace-code">' + lines + '</pre>' +
+      '<div class="trace-side" aria-live="polite"><div class="trace-state" data-state="-1"><p class="muted">Nothing has run yet, so memory is empty. Press <strong>Run the next line</strong>.</p></div>' + states + '</div></div>' +
+      '<div class="trace-bar"><button type="button" class="btn small ghost" data-trace="back" disabled>Back</button>' +
+      '<span class="trace-count">Line 0 of ' + steps.length + '</span>' +
+      '<button type="button" class="btn small" data-trace="next">Run the next line</button></div></div>';
+  }
+
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest && event.target.closest('[data-trace]');
+    if (!button) return;
+    var trace = button.closest('.trace');
+    var total = Number(trace.getAttribute('data-steps'));
+    var at = Number(trace.getAttribute('data-at'));
+    var kind = button.getAttribute('data-trace');
+    at = kind === 'back' ? Math.max(-1, at - 1) : at >= total - 1 ? -1 : at + 1;
+    trace.setAttribute('data-at', at);
+    Array.prototype.forEach.call(trace.querySelectorAll('.trace-line'), function (line) {
+      var i = Number(line.getAttribute('data-line'));
+      line.classList.toggle('now', i === at);
+      line.classList.toggle('ran', i < at);
+    });
+    Array.prototype.forEach.call(trace.querySelectorAll('.trace-state'), function (state) {
+      state.hidden = Number(state.getAttribute('data-state')) !== at;
+    });
+    trace.querySelector('.trace-count').textContent = 'Line ' + (at + 1) + ' of ' + total;
+    trace.querySelector('[data-trace="back"]').disabled = at < 0;
+    trace.querySelector('[data-trace="next"]').textContent = at >= total - 1 ? 'Start again' : 'Run the next line';
+  });
+
   // Readings and questions are stored as a list of blocks, never as HTML.
   function blocksHtml(blocks) {
     return (blocks || []).map(function (block) {
@@ -180,6 +231,7 @@
       if (block.t === 'h') return '<h3>' + rich(block.text) + '</h3>';
       if (block.t === 'note') return '<div class="note">' + rich(block.text) + '</div>';
       if (block.t === 'code') return '<pre class="code sample">' + (block.plain ? esc(block.code) : checkerFor(block.lang).highlight(block.code)) + '</pre>';
+      if (block.t === 'trace') return traceHtml(block);
       if (block.t === 'ul' || block.t === 'ol') {
         return '<' + block.t + '>' + block.items.map(function (item) { return '<li>' + rich(item) + '</li>'; }).join('') + '</' + block.t + '>';
       }
