@@ -3,5 +3,6 @@
 window.SITE_CONFIG = {
   name: 'Principles of Computing',
   storageKey: 'principles-computing-v1',
-  audience: 'Principles of Computing'
+  audience: 'Principles of Computing',
+  tool: 'your code editor'
 };

@@ -432,3 +432,13 @@ ul.checks li.miss span[aria-hidden] { color: var(--bad); font-weight: 700; }
 pre.handin { max-height: 45vh; overflow: auto; margin: 6px 0 0; }
 pre.handin.prose { white-space: pre-wrap; font: inherit; background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; }
 input.rowscore { width: 5em; font: inherit; text-align: right; padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); }
+
+/* Pictures, and the placeholder shown until a picture's file has been added to the img folder. */
+.shot { margin: 0 0 16px; }
+.shot img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; }
+.shot figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+.shot-todo {
+  display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: center; text-align: center;
+  min-height: 150px; padding: 18px; border: 2px dashed var(--border); border-radius: 8px; background: var(--accent-soft); color: var(--text);
+}
+.shot-todo span { max-width: 60ch; font-size: 0.9rem; }

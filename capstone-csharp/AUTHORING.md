@@ -72,7 +72,7 @@ Optional introduction.
 
 The grade is `points` times the share of questions right on the best attempt.
 
-## Coding labs: `name.lab.cs`
+## C# labs: `name.lab.cs`
 
 A lab is a real C# file with `//:` lines added. Students type each step in Visual Studio. After
 the last step that adds code, the site asks them to paste the whole file and checks it against
@@ -108,6 +108,63 @@ using System;
 - A second `//:part` line splits a long file into two labs. Points go on the last part.
 - `points=` is what finishing the lab is worth. The category is Applied Learning Activities
   unless `category=Some_Name` says otherwise (underscores for spaces).
+
+## Python and GDScript labs: `name.lab.py` and `name.lab.gd`
+
+These are typed on the site, not in the editor. The student types each step in a box, the site
+checks it while they type, and the finished steps build up the file in the panel on the right.
+A `#:check` step then tells them to copy the file into PyCharm or Godot and run it.
+
+The format is the same as a C# lab, with `#:` in place of `//:`:
+
+```
+#:file id=m2-lives-lab project=TowerDefense path=main.py points=5
+#:part Lives
+#:intro Shown before the first step.
+#: Store the number of lives.
+lives = 3
+#: Check the lives. The second line is inside the `if`, so it is indented.
+#:hint Press Tab to indent.
+if lives > 0:
+    print("alive")
+#:check Copy the file into `main.py` in PyCharm and press Run. You should see `alive`.
+```
+
+- Spaces inside a line and comments never count as mistakes. New lines and indentation do.
+- Indent with four spaces in a `.py` file and with tabs in a `.gd` file, the way each editor does.
+  The student may use either; the site only checks how deep each line is.
+- A step is checked from its first line, so it cannot end further left than it starts. End the
+  step where the indentation moves back out, and start a new one. The build stops if it does not.
+- `#:recall` hides the code behind "Write this one yourself". Showing it counts as a missed step.
+- `#:given`, `#:check`, `#:task`, `#:need` and `#:expect` work as they do in C# labs.
+- There is no paste-in check at the end, and no starter project step. Put any setup in the first
+  `#:check`, or in a reading before the lab.
+- Stars: three when nine typed steps in ten are right the first time, two for seven in ten.
+- A course that uses these labs loads `checker-indent.js` in its `index.html` in place of
+  `checker.js`. One course cannot mix C# labs with Python or GDScript labs.
+
+## Pictures
+
+In a reading, a knowledge check or a build activity, on a line of its own:
+
+```
+![What the picture shows](godot-new-project.png "What to capture")
+```
+
+In a lab, under a step's explanation or straight after a `#:check` line:
+
+```
+#:img lives-run.png :: What the picture shows :: What to capture
+```
+
+- The file goes in the course's `img` folder in the site repo, next to its `js` folder. Pictures
+  are public, so never put an answer in one.
+- "What the picture shows" is read out to students who cannot see it, and is the caption.
+- "What to capture" is the instruction for whoever takes the screenshot: which window, what is
+  open in it, and what to circle. It is required until the file exists.
+- Until the file is in the `img` folder, the site shows a dashed box with the file name and that
+  instruction. The build lists every picture still to add. Adding the file needs no rebuild.
+- File names: letters, numbers and dashes, ending in `.png`, `.jpg`, `.svg`, `.gif` or `.webp`.
 
 ## Build it activities: `name.build.md`
 

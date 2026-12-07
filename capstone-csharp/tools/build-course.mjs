@@ -3,12 +3,15 @@
 //
 //   node tools/build-course.mjs
 //       Build from the content/ folder inside this site folder.
-//   node tools/build-course.mjs --content="/path/to/content" [--out="/path/to/js/course.js"]
-//       Build from a content folder kept somewhere else.
+//   node tools/build-course.mjs --content="/path/to/content" [--out="/path/to/js/course.js"] [--images="/path/to/img"]
+//       Build from a content folder kept somewhere else. Pictures are looked for in the img folder
+//       next to the js folder being written, unless --images says otherwise.
 //
-// Three kinds of content file, described in AUTHORING.md:
+// The kinds of content file, described in AUTHORING.md:
 //   *.read.md   a reading, split into pages, with practice questions
-//   *.lab.cs    a C# file typed one step at a time
+//   *.lab.cs    a C# file typed in Visual Studio one step at a time, then pasted in to be checked
+//   *.lab.py    a Python file typed on the site one step at a time, then run in PyCharm
+//   *.lab.gd    a GDScript file typed on the site one step at a time, then run in Godot
 //   *.quiz.md   a graded knowledge check
 //   *.build.md  a program or design the student makes on their own and hands in for scoring
 // course.json lists the modules and the order of the activities in each.
@@ -20,13 +23,19 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const { tokenize } = require(path.join(root, 'js/checker.js'));
+const tokenizers = {
+  cs: require(path.join(root, 'js/checker.js')).tokenize,
+  indent: require(path.join(root, 'js/checker-indent.js')).tokenize
+};
 
 let contentDir = path.join(root, 'content');
 let outFile = path.join(root, 'js/course.js');   // --out= writes another course's file instead
+let imagesDir = null;
 for (const arg of process.argv.slice(2)) {
   const m = arg.match(/^--content=(.*)$/);
   const o = arg.match(/^--out=(.*)$/);
+  const g = arg.match(/^--images=(.*)$/);
+  if (g) imagesDir = path.resolve(g[1]);
   if (m) contentDir = path.resolve(m[1]);
   else if (o) outFile = path.resolve(o[1]);
   else {
@@ -42,13 +51,33 @@ if (!fs.existsSync(path.join(contentDir, 'course.json'))) {
 const errors = [];
 const warnings = [];
 const relTo = (file) => path.relative(contentDir, file);
+if (!imagesDir) imagesDir = path.join(path.dirname(outFile), '..', 'img');
+
+// Pictures are files in the site's public img folder. A picture that is not there yet becomes a
+// placeholder on the site, showing what to capture, and is listed at the end of the build.
+const picturesToAdd = [];
+function picture(file, alt, todo, where) {
+  const name = file.trim();
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*\.(png|jpg|jpeg|gif|svg|webp)$/.test(name)) {
+    errors.push(`${where}: "${name}" is not a picture file name. Use letters, numbers and dashes, ending in .png, .jpg, .svg, .gif or .webp.`);
+  }
+  const block = { t: 'img', src: 'img/' + name, alt: alt.trim() };
+  if (!block.alt) errors.push(`${where}: the picture "${name}" needs a description of what it shows.`);
+  if (!fs.existsSync(path.join(imagesDir, name))) {
+    // The site tries the picture every time, so adding the file later needs no rebuild.
+    block.todo = (todo || '').trim();
+    if (!block.todo) errors.push(`${where}: "${name}" is not in the pictures folder yet, so say what to capture.`);
+    picturesToAdd.push({ name, todo: block.todo, where });
+  }
+  return block;
+}
 
 function findFiles(dir) {
   const found = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) found.push(...findFiles(full));
-    else if (/\.(lab\.cs|read\.md|quiz\.md|build\.md)$/.test(entry.name)) found.push(full);
+    else if (/\.(lab\.(cs|py|gd)|read\.md|quiz\.md|build\.md)$/.test(entry.name)) found.push(full);
   }
   return found.sort();
 }
@@ -57,12 +86,19 @@ function readLines(file) {
   return fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').replace(/\n$/, '').split('\n');
 }
 
-// ---------- Labs: annotated C# ----------
+// ---------- Labs: annotated C#, Python or GDScript ----------
 
 function parseLab(file) {
   const rel = relTo(file);
   const fail = (lineNo, message) => errors.push(`${rel}:${lineNo}: ${message}`);
   const lines = readLines(file);
+  // C# labs mark their directive lines with //: and are typed in Visual Studio. Python and GDScript
+  // labs use #: and are typed on the site.
+  const lang = file.endsWith('.py') ? 'py' : file.endsWith('.gd') ? 'gd' : 'cs';
+  const typed = lang !== 'cs';
+  const D = typed ? '#:' : '//:';
+  const tokenize = typed ? tokenizers.indent : tokenizers.cs;
+  const directiveLine = typed ? /^\s*#:(\w*)\s?(.*)$/ : /^\s*\/\/:(\w*)\s?(.*)$/;
 
   let meta = null;
   const source = [];
@@ -73,7 +109,7 @@ function parseLab(file) {
 
   lines.forEach((line, index) => {
     const lineNo = index + 1;
-    const directive = line.match(/^\s*\/\/:(\w*)\s?(.*)$/);
+    const directive = line.match(directiveLine);
     if (directive) {
       const [, name, text] = directive;
       if (name === 'file') {
@@ -90,7 +126,7 @@ function parseLab(file) {
         pending = null;
         return;
       }
-      if (!part) return fail(lineNo, 'Put a //:part line before the first step.');
+      if (!part) return fail(lineNo, `Put a ${D}part line before the first step.`);
       if (name === 'intro') {
         part.intro = (part.intro + ' ' + text.trim()).trim();
         return;
@@ -110,14 +146,24 @@ function parseLab(file) {
       }
       if (name === 'need' || name === 'expect') {
         const task = part.steps[part.steps.length - 1];
-        if (!task || task.kind !== 'task') return fail(lineNo, `Put //:${name} straight after a //:task line.`);
+        if (!task || task.kind !== 'task') return fail(lineNo, `Put ${D}${name} straight after a ${D}task line.`);
         const cut = text.indexOf(' :: ');
-        if (cut === -1) return fail(lineNo, `Write //:${name} as "what the student sees :: what the site looks for".`);
+        if (cut === -1) return fail(lineNo, `Write ${D}${name} as "what the student sees :: what the site looks for".`);
         const label = text.slice(0, cut).trim();
         const value = text.slice(cut + 4).trim();
-        if (!label || !value) return fail(lineNo, `//:${name} needs text on both sides of the "::".`);
+        if (!label || !value) return fail(lineNo, `${D}${name} needs text on both sides of the "::".`);
         if (name === 'need') task.needs.push({ label, code: value });
         else task.expects.push({ label, text: value });
+        return;
+      }
+      if (name === 'img') {
+        // A picture for a step: "file.png :: what it shows :: what to capture, until the file exists".
+        const bits = text.split(' :: ');
+        const made = picture(bits[0] || '', bits[1] || '', bits[2] || '', `${rel}:${lineNo}`);
+        const last = part.steps[part.steps.length - 1];
+        if (pending) pending.img = made;
+        else if (last && (last.kind === 'check' || last.kind === 'task')) last.img = made;
+        else fail(lineNo, `Put ${D}img under the step's explanation, or straight after a ${D}check line.`);
         return;
       }
       if (!pending) pending = { explain: [], hint: [], given: false, faded: false, lineNo };
@@ -125,12 +171,12 @@ function parseLab(file) {
       else if (name === 'hint') pending.hint.push(text.trim());
       else if (name === 'given') pending.given = true;
       else if (name === 'recall') pending.faded = true;
-      else fail(lineNo, `Unknown directive //:${name}`);
+      else fail(lineNo, `Unknown directive ${D}${name}`);
       return;
     }
 
     if (pending) {
-      if (pending.explain.length === 0) fail(pending.lineNo, 'A step needs a "//: explanation" line.');
+      if (pending.explain.length === 0) fail(pending.lineNo, `A step needs a "${D} explanation" line.`);
       step = {
         kind: pending.given ? 'given' : 'type',
         explain: pending.explain.join(' '),
@@ -138,29 +184,30 @@ function parseLab(file) {
         from: source.length,
         to: source.length
       };
-      if (pending.faded && pending.given) fail(pending.lineNo, 'A step cannot be both //:given and //:recall.');
+      if (pending.faded && pending.given) fail(pending.lineNo, `A step cannot be both ${D}given and ${D}recall.`);
       // A recall step hides its code: the student writes it from the explanation.
       if (pending.faded && !pending.given) step.faded = true;
-      if (part.steps.some((earlier) => earlier.kind === 'task')) fail(pending.lineNo, 'Code cannot come after a //:task. Put tasks at the end of the lab.');
+      if (pending.img) step.img = pending.img;
+      if (part.steps.some((earlier) => earlier.kind === 'task')) fail(pending.lineNo, `Code cannot come after a ${D}task. Put tasks at the end of the lab.`);
       part.steps.push(step);
       pending = null;
     }
     source.push(line);
     if (step) step.to = source.length;
-    else if (line.trim() !== '') fail(lineNo, 'Code with no step. Add a "//: explanation" line above it.');
+    else if (line.trim() !== '') fail(lineNo, `Code with no step. Add a "${D} explanation" line above it.`);
   });
 
   if (!meta || !meta.id || !meta.project || !meta.path) {
-    fail(1, 'The first line must be //:file id=... project=... path=...');
+    fail(1, `The first line must be ${D}file id=... project=... path=...`);
     return [];
   }
   if (pending) fail(pending.lineNo, 'The last step has no code after it.');
-  if (parts.length === 0) fail(1, 'No //:part line found.');
+  if (parts.length === 0) fail(1, `No ${D}part line found.`);
 
   for (const p of parts) {
     for (const s of p.steps) {
       if (s.kind === 'check' || s.kind === 'task') {
-        if (s.kind === 'task' && !s.needs.length && !s.expects.length) fail(1, `The task "${s.explain.slice(0, 40)}" needs at least one //:need or //:expect line.`);
+        if (s.kind === 'task' && !s.needs.length && !s.expects.length) fail(1, `The task "${s.explain.slice(0, 40)}" needs at least one ${D}need or ${D}expect line.`);
         continue;
       }
       const codeLines = source.slice(s.from, s.to);
@@ -170,6 +217,13 @@ function parseLab(file) {
         warnings.push(`${rel}: a typed step is ${typedLines} lines long (starts "${codeLines.find((l) => l.trim()).trim().slice(0, 50)}"). Consider splitting it.`);
       }
       if (!s.hint) delete s.hint;
+      // A typed step is checked from its first line, so no later line can sit further left than that.
+      if (typed && s.kind === 'type') {
+        const widths = codeLines.filter((l) => l.trim() !== '' && !l.trim().startsWith('#')).map((l) => l.match(/^\s*/)[0].replace(/\t/g, '    ').length);
+        if (widths.some((w) => w < widths[0])) {
+          fail(1, `The step starting "${codeLines.find((l) => l.trim()).trim().slice(0, 50)}" ends further left than it starts. Split it where the indentation moves back out.`);
+        }
+      }
     }
     if (p.steps.length === 0) fail(1, `Part "${p.title}" has no steps.`);
   }
@@ -182,8 +236,9 @@ function parseLab(file) {
   }
 
   files[meta.id] = { project: meta.project, path: meta.path, lines: source };
+  const extra = typed ? { lang, typed: true } : {};
   const points = meta.points ? Number(meta.points) : 0;
-  return parts.map((p, i) => ({
+  return parts.map((p, i) => Object.assign({
     id: parts.length === 1 ? meta.id : `${meta.id}-p${i + 1}`,
     type: 'lab', fileId: meta.id, title: p.title, intro: p.intro,
     project: meta.project, path: meta.path, part: i + 1, parts: parts.length,
@@ -193,7 +248,7 @@ function parseLab(file) {
     // The Canvas assignment this grade is sent to (the number in the assignment's web address).
     canvas: i === parts.length - 1 ? (meta.canvas || '') : '',
     steps: p.steps
-  }));
+  }, extra));
 }
 
 // ---------- Readings and knowledge checks: a small Markdown subset ----------
@@ -281,6 +336,10 @@ function parseBody(body, offset, rel) {
     } else if (question && (m = line.match(/^! (.*)$/))) {
       flush();
       question.explain.push(m[1].trim());
+    } else if ((m = line.match(/^!\[([^\]]*)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)\s*$/))) {
+      // ![What the picture shows](file.png "What to capture, until the file exists")
+      flush();
+      target().push(picture(m[2], m[1], m[3] || '', `${rel}:${i + offset + 1}`));
     } else if ((m = line.match(/^### (.*)$/))) {
       flush();
       target().push({ t: 'h', text: m[1].trim() });
@@ -407,7 +466,7 @@ const lessons = {};
 const groups = {};   // the id used in course.json -> the activity ids it expands to
 
 for (const file of findFiles(contentDir)) {
-  const made = file.endsWith('.lab.cs') ? parseLab(file) : file.endsWith('.read.md') ? parseReading(file)
+  const made = /\.lab\.(cs|py|gd)$/.test(file) ? parseLab(file) : file.endsWith('.read.md') ? parseReading(file)
     : file.endsWith('.build.md') ? parseBuild(file) : parseQuiz(file);
   if (made.length === 0) continue;
   const groupId = made[0].fileId || made[0].id;
@@ -455,3 +514,7 @@ const count = (type) => all.filter((l) => l.type === type).length;
 const points = all.reduce((sum, l) => sum + (l.points || 0), 0);
 console.log(`Built ${count('read')} readings, ${count('lab')} labs, ${count('quiz')} knowledge checks and ${count('build')} build activities ` +
   `(${all.reduce((sum, l) => sum + l.steps.length, 0)} steps, ${points} points graded on the site).`);
+if (picturesToAdd.length) {
+  console.log(`\n${picturesToAdd.length} picture(s) still to add to ${imagesDir}. Until then the site shows a placeholder.`);
+  for (const p of picturesToAdd) console.log(`  ${p.name}  (${p.where})\n      ${p.todo}`);
+}

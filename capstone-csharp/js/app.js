@@ -144,9 +144,25 @@
       .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
   }
 
+  // A picture from the site's img folder. If the file is not there yet, the page shows a placeholder
+  // that says what to capture (see the 'error' listener near the end of this file).
+  function pictureHtml(block) {
+    if (!block) return '';
+    return '<figure class="shot"><img src="' + escAttr(block.src) + '" alt="' + escAttr(block.alt) + '" loading="lazy"' +
+      ' data-todo="' + escAttr(block.todo || '') + '">' +
+      '<figcaption>' + rich(block.alt) + '</figcaption></figure>';
+  }
+
+  // Which program a lab's code is run in.
+  var TOOLS = { cs: 'Visual Studio', py: 'PyCharm', gd: 'Godot' };
+  function toolOf(lesson) {
+    return TOOLS[lesson.lang] || TOOLS.cs;
+  }
+
   // Readings and questions are stored as a list of blocks, never as HTML.
   function blocksHtml(blocks) {
     return (blocks || []).map(function (block) {
+      if (block.t === 'img') return pictureHtml(block);
       if (block.t === 'p') return '<p>' + rich(block.text) + '</p>';
       if (block.t === 'h') return '<h3>' + rich(block.text) + '</h3>';
       if (block.t === 'note') return '<div class="note">' + rich(block.text) + '</div>';
@@ -315,7 +331,9 @@
 
     html += '<section class="howto"><h2>How it works</h2><ol>' +
       '<li><strong>Readings</strong> teach each chapter. Read a page, answer the practice questions, move on. They are not graded.</li>' +
-      (labs.length ? '<li><strong>Coding labs</strong> build a real C# program one step at a time. Set up the starter project in Visual Studio, type each step there, then paste your finished file here to be checked. Finishing a lab earns its points. Stars are for practice: three when your file matches on the first check.</li>' : '') +
+      (!labs.length ? '' : labs.some(function (lab) { return lab.typed; })
+        ? '<li><strong>Coding labs</strong> build a real program one step at a time. You type each step here and the site checks it as you type. Then you copy the file into ' + toolOf(labs.filter(function (lab) { return lab.typed; })[0]) + ' and run it. Finishing a lab earns its points. Stars are for practice: three when nine steps in ten are right the first time.</li>'
+        : '<li><strong>Coding labs</strong> build a real C# program one step at a time. Set up the starter project in Visual Studio, type each step there, then paste your finished file here to be checked. Finishing a lab earns its points. Stars are for practice: three when your file matches on the first check.</li>') +
       '<li><strong>Build it</strong> activities give you a goal and no code. You plan it, write it, and hand it in for your teacher to score.</li>' +
       '<li><strong>Knowledge checks</strong> are graded. You get two attempts and the better score counts.</li>' +
       '<li>Work through each module in order. <strong>Next up</strong> marks where you are.</li>' +
@@ -430,6 +448,8 @@
   }
 
   function needsFileCheck(lesson, p) {
+    // A lab typed on the site has every step checked as it is typed, so there is no file to paste.
+    if (lesson.typed) return false;
     var last = lastCodeStep(lesson);
     return last >= 0 && !p.checked && p.step > last;
   }
@@ -476,7 +496,7 @@
     // A recall step's code stays out of the panel until the file has been checked, unless the
     // student asked to see it. Otherwise pressing Next would give the answer away.
     var hide = {};
-    if (!p.checked) {
+    if (!p.checked && !lesson.typed) {
       lesson.steps.forEach(function (step, index) {
         if (!step.faded || index >= p.step || (p.shown && p.shown[index])) return;
         var first = -1;
@@ -509,11 +529,22 @@
       }).join('') + '</pre>';
     }
 
+    var tool = toolOf(lesson);
     panel.innerHTML =
       '<header><div class="filepath"><span class="chip chip-lab">' + esc(lesson.project) + '</span>' +
-        '<span class="path" title="' + escAttr(lesson.path) + '">' + esc(lesson.path) + '</span></div></header>' + body +
-      '<p class="panel-note">This is what your file in Visual Studio should look like so far. New lines are highlighted.' +
+        '<span class="path" title="' + escAttr(lesson.path) + '">' + esc(lesson.path) + '</span></div>' +
+        (lesson.typed && lines.join('').trim() !== '' ? '<button type="button" class="btn small" id="copy-file">Copy the file so far</button>' : '') +
+      '</header>' + body +
+      '<p class="panel-note">' + (lesson.typed
+        ? 'Every step you finish is added here. Copy it into <code>' + esc(lesson.path.split('/').pop()) + '</code> in ' + tool + ' when a step tells you to run it.'
+        : 'This is what your file in Visual Studio should look like so far. New lines are highlighted.') +
       (Object.keys(hide).length ? ' Steps you wrote yourself are shown as a comment until your file has been checked.' : '') + '</p>';
+    var copyFile = document.getElementById('copy-file');
+    if (copyFile) {
+      copyFile.addEventListener('click', function () {
+        copyText(lines.join('\n').replace(/\n+$/, '') + '\n', 'Copied. In ' + tool + ', select everything in the file and paste over it.');
+      });
+    }
 
     var code = document.getElementById('filecode');
     if (code) {
@@ -527,6 +558,9 @@
     var where = lesson.part > 1
       ? '<p>Keep going in <code>' + esc(lesson.path.split('/').pop()) + '</code>, right where part ' + (lesson.part - 1) + ' stopped.</p>'
       : lesson.steps[0].setup ? ''
+      : lesson.typed
+      ? '<p>You type each step here and the site checks it. When a step says to run it, you copy the file into <code>' +
+        esc(lesson.path) + '</code> in your <strong>' + esc(lesson.project) + '</strong> project in ' + toolOf(lesson) + '.</p>'
       : '<p>In Visual Studio, open the <strong>' + esc(lesson.project) + '</strong> project and open <code>' + esc(lesson.path) + '</code>.</p>';
     return orderNote(lesson) + '<div class="intro">' + (lesson.intro ? '<p>' + rich(lesson.intro) + '</p>' : '') + where + '</div>';
   }
@@ -556,11 +590,12 @@
       return;
     }
 
-    html += '<p class="explain">' + rich(step.explain) + '</p>';
+    html += '<p class="explain">' + rich(step.explain) + '</p>' + pictureHtml(step.img);
+    var tool = toolOf(lesson);
 
     if (step.kind === 'check') {
       html += '<div class="actions"><button type="button" class="btn primary" id="next">Done, keep going</button></div>';
-      card.innerHTML = '<div class="kind kind-check">Checkpoint</div>' + html;
+      card.innerHTML = '<div class="kind kind-check">' + (lesson.typed ? 'Do this in ' + tool : 'Checkpoint') + '</div>' + html;
       bindNext(lesson, step);
       return;
     }
@@ -578,9 +613,14 @@
       card.innerHTML = '<div class="kind kind-given">Copy this in</div>' + html;
       document.getElementById('copy-given').addEventListener('click', function () {
         var file = COURSE.files[lesson.fileId];
-        copyText(file.lines.slice(step.from, step.to).join('\n') + '\n', 'Copied. Paste it into Visual Studio.');
+        copyText(file.lines.slice(step.from, step.to).join('\n') + '\n', 'Copied. Paste it into ' + tool + '.');
       });
       bindNext(lesson, step);
+      return;
+    }
+
+    if (lesson.typed) {
+      renderTypedStep(lesson, p, step, code, html);
       return;
     }
 
@@ -624,15 +664,176 @@
     button.focus();
   }
 
-  function finishStep(lesson, step) {
+  // A step of a lab typed on the site (Python and GDScript). The student types the code in the box,
+  // it is checked as they type, and Enter moves on once it matches.
+  function renderTypedStep(lesson, p, step, code, html) {
+    var card = document.getElementById('stepcard');
+    var hidden = step.faded && !(p.shown && p.shown[p.step]);
+    html +=
+      '<div class="targetwrap' + (hidden ? ' hidden' : '') + '" id="targetwrap"><pre class="code target" id="target">' + C.highlight(code) + '</pre>' +
+        '<div class="veil"><span>Write this one yourself, from the description.</span>' +
+        '<button type="button" class="btn small" id="peek">Show me the code</button></div></div>' +
+      '<label class="visually-hidden" for="input">Type the code for this step</label>' +
+      '<div class="editor" id="editor"><pre class="code mirror" id="mirror" aria-hidden="true"></pre>' +
+        '<textarea id="input" rows="1" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" ' +
+        'placeholder="Type the code here"></textarea></div>' +
+      '<p class="feedback" id="feedback" role="status"></p>' +
+      (step.hint ? '<p class="hint" id="hint" hidden>' + rich(step.hint) + '</p>' : '') +
+      '<div class="actions">' +
+        '<button type="button" class="btn primary" id="check">Check <kbd>Enter</kbd></button>' +
+        (step.hint ? '<button type="button" class="btn" id="show-hint">Hint</button>' : '') +
+        '<button type="button" class="btn ghost" id="fill">Stuck? Fill it in</button>' +
+      '</div>' +
+      '<p class="tip muted">Spaces inside a line do not matter. New lines and indentation do: press <kbd>Tab</kbd> to indent a line.</p>';
+    card.innerHTML = '<div class="kind kind-type">' + (step.faded ? 'Write this' : 'Type this') + '</div>' + html;
+
+    var expected = C.tokenize(code);
+    var expectedLines = code.split('\n').length;
+    var unit = lesson.lang === 'gd' ? '\t' : '    ';
+    var input = document.getElementById('input');
+    var mirror = document.getElementById('mirror');
+    var feedback = document.getElementById('feedback');
+    var wrap = document.getElementById('targetwrap');
+    var editor = document.getElementById('editor');
+
+    function setFeedback(kind, text) {
+      feedback.className = 'feedback ' + kind;
+      feedback.innerHTML = text ? rich(text) : '';
+    }
+
+    function refresh() {
+      var result = C.check(expected, input.value);
+      // The zero-width space keeps a trailing empty line tall enough to hold the cursor.
+      mirror.innerHTML = C.highlight(input.value, result.errorAt) + '\u200b';
+      editor.classList.toggle('bad', result.status === 'error');
+      editor.classList.toggle('good', result.status === 'complete');
+      if (input.value === '') setFeedback('', '');
+      else if (result.status === 'error') setFeedback('bad', result.message);
+      else if (result.status === 'complete') setFeedback('good', 'That matches. Press Enter.');
+      else setFeedback('ok', 'Right so far.');
+      return result;
+    }
+
+    function miss() {
+      run.missedThisStep = true;
+      editor.classList.remove('shake');
+      void editor.offsetWidth;   // restart the animation
+      editor.classList.add('shake');
+    }
+
+    function submit() {
+      var result = refresh();
+      if (result.status === 'complete') {
+        finishStep(lesson, step, { typed: true, clean: !run.missedThisStep, code: code });
+      } else if (result.status === 'error') {
+        miss();
+      } else if (input.value.trim() === '') {
+        setFeedback('ok', 'Type the code for this step first.');
+      } else {
+        miss();
+        setFeedback('bad', C.describeUnfinished(expected, result.matched));
+      }
+    }
+
+    function replaceRange(start, end, text) {
+      input.value = input.value.slice(0, start) + text + input.value.slice(end);
+      input.selectionStart = input.selectionEnd = start + text.length;
+      refresh();
+    }
+
+    input.addEventListener('input', refresh);
+    input.addEventListener('paste', function (event) {
+      event.preventDefault();
+      setFeedback('ok', 'Pasting is switched off in this box. Typing the line is the practice.');
+    });
+    input.addEventListener('drop', function (event) { event.preventDefault(); });
+    input.addEventListener('keydown', function (event) {
+      var start = input.selectionStart;
+      var end = input.selectionEnd;
+      var lineStart = input.value.lastIndexOf('\n', start - 1) + 1;
+      var before = input.value.slice(lineStart, start);
+      if (event.key === 'Tab' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        if (!event.shiftKey) replaceRange(start, end, unit);
+        else if (before.slice(-unit.length) === unit && before.trim() === '') replaceRange(start - unit.length, end, '');
+        return;
+      }
+      // Backspace in the indentation removes one whole level, the way a code editor does.
+      if (event.key === 'Backspace' && start === end && unit.length > 1 && before !== '' && before.trim() === '' && before.slice(-unit.length) === unit) {
+        event.preventDefault();
+        replaceRange(start - unit.length, end, '');
+        return;
+      }
+      if (event.key !== 'Enter' || event.isComposing) return;
+      event.preventDefault();
+      var result = C.check(expected, input.value);
+      var typedLines = input.value.split('\n').length;
+      var canContinue = result.status === 'partial' && result.matched > 0 && typedLines < expectedLines;
+      if (event.shiftKey || canContinue) {
+        // A step of several lines: Enter starts the next line. It keeps the indentation, and goes
+        // one level deeper after a line that ends with a colon.
+        var line = input.value.slice(lineStart, start);
+        var indent = line.match(/^[ \t]*/)[0];
+        if (/:\s*(#.*)?$/.test(line)) indent += unit;
+        replaceRange(start, end, '\n' + indent);
+        return;
+      }
+      submit();
+    });
+
+    document.getElementById('check').addEventListener('click', function () { submit(); input.focus(); });
+    document.getElementById('fill').addEventListener('click', function () {
+      finishStep(lesson, step, { typed: true, clean: false, filled: true, code: code });
+    });
+    document.getElementById('peek').addEventListener('click', function () {
+      if (!p.shown) p.shown = {};
+      p.shown[p.step] = true;
+      run.missedThisStep = true;
+      save();
+      wrap.classList.remove('hidden');
+      input.focus();
+    });
+    var hintButton = document.getElementById('show-hint');
+    if (hintButton) {
+      hintButton.addEventListener('click', function () {
+        document.getElementById('hint').hidden = false;
+        hintButton.disabled = true;
+        input.focus();
+      });
+    }
+
+    refresh();
+    input.focus();
+  }
+
+  // outcome is given only for a step typed on the site: { typed, clean, filled, code }.
+  function finishStep(lesson, step, outcome) {
     var p = progress(lesson.id);
     var index = p.step;
+    var typed = outcome && outcome.typed;
 
-    // A little XP for each step, paid once. The typing is paid for when the file checks out.
+    // A little XP for each step, paid once. In a pasted lab the typing is paid for when the file
+    // checks out. In a lab typed on the site it is paid for here, line by line.
     var xp = 0;
-    if (index >= p.earned.guided) {
+    var first = index >= p.earned.guided;
+    if (first) {
       p.earned.guided = index + 1;
       xp = step.kind === 'task' ? 30 : step.kind === 'check' ? 5 : 3;
+    }
+    if (typed) {
+      var lines = typedLineCount(outcome.code);
+      if (!outcome.clean && p.missed.indexOf(index) === -1) p.missed.push(index);
+      if (first && !outcome.filled) {
+        xp = 10 * Math.min(lines, 4);
+        if (outcome.clean) xp = Math.round(xp * 1.5);
+        state.lines += lines;
+        awardBadge('first-line');
+        if (state.lines >= 100) awardBadge('lines-100');
+        if (state.lines >= 500) awardBadge('lines-500');
+        if (state.lines >= 1000) awardBadge('lines-1000');
+      }
+      if (xp > 0) toast('+' + xp + ' XP');
+      run.missedThisStep = false;
     }
     addXp(xp);
     run.runXp += xp;
@@ -760,7 +961,13 @@
 
   // Three stars for a file that matched on the first check with no code looked up.
   // Two for up to two misses and two looks. One after that.
-  function labStars(p) {
+  function labStars(p, lesson) {
+    if (lesson && lesson.typed) {
+      // Typed on the site: three stars when at least nine steps in ten were right the first time.
+      var typedSteps = lesson.steps.filter(function (step) { return step.kind === 'type'; }).length;
+      var clean = typedSteps ? 1 - (p.missed || []).length / typedSteps : 1;
+      return clean >= 0.9 ? 3 : clean >= 0.7 ? 2 : 1;
+    }
     var fails = p.fails || 0;
     var looks = p.shown ? Object.keys(p.shown).length : 0;
     return fails === 0 && looks === 0 ? 3 : fails <= 2 && looks <= 2 ? 2 : 1;
@@ -792,12 +999,12 @@
     var card = document.getElementById('stepcard');
     var fileName = lesson.path.split('/').pop();
     var html = introHtmlText + '<p class="explain">' + rich(step.explain) + '</p>' +
-      '<p>No code is given for this one. Plan the change, write it in Visual Studio, and run it.</p>';
+      '<p>No code is given for this one. Plan the change, write it in ' + toolOf(lesson) + ', and run it.</p>';
     if (step.needs.length) {
       html += '<h3>Your program needs</h3><ul>' + step.needs.map(function (need) { return '<li>' + rich(need.label) + '</li>'; }).join('') + '</ul>';
     }
     html += '<h3>Show your work</h3>' +
-      '<label for="task-file">Copy all of <code>' + esc(fileName) + '</code> from Visual Studio and paste it here.</label>' +
+      '<label for="task-file">Copy all of <code>' + esc(fileName) + '</code> from ' + toolOf(lesson) + ' and paste it here.</label>' +
       '<textarea id="task-file" class="pastebox" rows="8" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>';
     step.expects.forEach(function (expect, index) {
       html += '<label for="task-out-' + index + '">' + rich(expect.label) + ' Copy what the console window shows and paste it here.</label>' +
@@ -805,7 +1012,7 @@
     });
     html += '<div class="feedback" id="feedback" role="status"></div>' +
       '<div class="actions"><button type="button" class="btn primary" id="check-task">Check my work</button></div>' +
-      '<p class="tip muted">To copy from the console window, drag across the text with the mouse and press Enter.</p>';
+      (lesson.typed ? '' : '<p class="tip muted">To copy from the console window, drag across the text with the mouse and press Enter.</p>');
     card.innerHTML = '<div class="kind kind-task">Your turn</div>' + html;
 
     document.getElementById('check-task').addEventListener('click', function () {
@@ -831,7 +1038,7 @@
   }
 
   function completeLesson(lesson, p) {
-    var stars = labStars(p);
+    var stars = labStars(p, lesson);
     run.finishedStars = stars;
     p.done = true;
     p.stars = Math.max(p.stars, stars);
@@ -846,18 +1053,25 @@
     var card = document.getElementById('stepcard');
     var stars = run.finishedStars || p.stars;
     var nextId = ORDER[ORDER.indexOf(lesson.id) + 1];
-    var advice = p.stars < 3 ? 'The points are yours either way. For three stars, do the lab again and get your file to match on the first check.' : '';
+    var advice = p.stars === 3 ? '' : lesson.typed
+      ? 'The points are yours either way. For three stars, do the lab again and get nine steps in ten right the first time.'
+      : 'The points are yours either way. For three stars, do the lab again and get your file to match on the first check.';
+    var typedSteps = lesson.steps.filter(function (step) { return step.kind === 'type'; }).length;
 
     card.innerHTML =
       '<div class="kind kind-done">Lab complete' + (lesson.points ? ' · ' + lesson.points + ' / ' + lesson.points + ' points' : '') + '</div>' +
       '<div class="finish">' + starsHtml(stars) +
       '<h2>' + esc(lesson.title) + '</h2>' +
       '<dl class="stats">' +
-        '<div><dt>File checks</dt><dd>' + ((p.fails || 0) + 1) + '</dd></div>' +
+        (lesson.typed
+          ? '<div><dt>Right the first time</dt><dd>' + (typedSteps - (p.missed || []).length) + ' / ' + typedSteps + '</dd></div>'
+          : '<div><dt>File checks</dt><dd>' + ((p.fails || 0) + 1) + '</dd></div>') +
         '<div><dt>XP this run</dt><dd>' + (run.runXp || 0) + '</dd></div>' +
         '<div><dt>Best</dt><dd>' + starsHtml(p.stars) + '</dd></div>' +
       '</dl>' +
-      '<p>Your file matched the finished code. The program in Visual Studio is yours to keep and change.</p>' +
+      (lesson.typed
+        ? '<p>Every step is typed and checked. The program in ' + toolOf(lesson) + ' is yours to keep and change.</p>'
+        : '<p>Your file matched the finished code. The program in Visual Studio is yours to keep and change.</p>') +
       (advice ? '<p class="muted">' + advice + '</p>' : '') +
       '<div class="actions">' +
         (nextId ? '<a class="btn primary" id="next-lesson" href="#/lesson/' + nextId + '">Next: ' + esc(COURSE.lessons[nextId].title) + '</a>' : '<a class="btn primary" href="#/">Back to the map</a>') +
@@ -1332,7 +1546,7 @@
 
     html += '<h3>Hand in your work</h3>';
     lesson.fields.forEach(function (field) {
-      var hint = field.kind === 'code' ? 'Copy the whole file from Visual Studio and paste it here.'
+      var hint = field.kind === 'code' ? 'Copy the whole file from ' + (CONFIG.tool || 'Visual Studio') + ' and paste it here.'
         : field.kind === 'output' ? 'Copy what the console window shows and paste it here.' : '';
       html += '<label for="field-' + field.id + '">' + rich(field.label) + (hint ? ' <span class="muted">' + hint + '</span>' : '') + '</label>' +
         '<textarea id="field-' + field.id + '" data-field="' + field.id + '" class="' + (field.kind === 'text' ? 'answerbox' : 'pastebox' + (field.kind === 'output' ? ' short' : '')) + '" ' +
@@ -2106,6 +2320,18 @@
     }
     if (!match) window.scrollTo(0, 0);
   }
+
+  // A picture that is not in the img folder yet becomes a placeholder saying what to capture.
+  // Image errors do not bubble, so this listens on the way down.
+  document.addEventListener('error', function (event) {
+    var img = event.target;
+    if (!img || img.tagName !== 'IMG' || !img.parentNode || !img.parentNode.classList.contains('shot')) return;
+    var box = document.createElement('div');
+    box.className = 'shot-todo';
+    box.innerHTML = '<strong>Picture to add: ' + esc(img.getAttribute('src').split('/').pop()) + '</strong>' +
+      (img.dataset.todo ? '<span>' + rich(img.dataset.todo) + '</span>' : '');
+    img.parentNode.replaceChild(box, img);
+  }, true);
 
   window.addEventListener('hashchange', route);
   renderPlayer();
