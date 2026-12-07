@@ -1,0 +1,13 @@
+{
+  "name": "walker-cs-grader",
+  "private": true,
+  "type": "module",
+  "description": "Scores knowledge checks for every course on the shared project and sends site grades to Canvas.",
+  "scripts": {
+    "grade": "node grade.mjs",
+    "test": "node test-lib.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.7.0"
+  }
+}

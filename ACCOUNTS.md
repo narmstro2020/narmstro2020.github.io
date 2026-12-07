@@ -51,6 +51,11 @@ Mastery included. Publishing again keeps what was already assigned.
 Course ids are in `js/courses.js`. Where each course's content is on this computer is in
 `tools/publish.local.json`, which is not committed. It signs in with `firebase login`.
 
+## Grading
+
+Knowledge checks are scored by the grading job in `tools/grader`, never by the student's
+browser. Its README covers running it by hand, the timer on GitHub, and sending grades to Canvas.
+
 ## Adding a course
 
 1. Add it to `js/courses.js` with a new id.

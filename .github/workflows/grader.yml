@@ -1,0 +1,59 @@
+name: Grader
+
+# Scores the knowledge checks handed in on every course of the site and sends site grades to Canvas.
+# The job is in tools/grader; its README explains the settings it needs.
+# Until the FIREBASE_SERVICE_ACCOUNT secret exists, each run does nothing and still passes.
+#
+# Times are UTC. Indianapolis is UTC-5 in winter and UTC-4 from March.
+
+on:
+  schedule:
+    # School day, roughly 7am to 6pm: every 15 minutes, Monday to Friday.
+    - cron: "*/15 11-22 * * 1-5"
+    # Weekday evenings until about 11pm: every 30 minutes.
+    - cron: "*/30 23 * * 1-5"
+    - cron: "*/30 0-3 * * 2-6"
+    # Weekends: every 2 hours during the day.
+    - cron: "0 13-23/2 * * 0,6"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: grader
+  cancel-in-progress: false
+
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      CANVAS_TOKEN: ${{ secrets.CANVAS_TOKEN }}
+      CANVAS_BASE_URL: ${{ vars.CANVAS_BASE_URL }}
+      CANVAS_COURSES: ${{ vars.CANVAS_COURSES }}
+    defaults:
+      run:
+        working-directory: tools/grader
+    steps:
+      - name: Not set up yet
+        if: ${{ env.FIREBASE_SERVICE_ACCOUNT == '' }}
+        working-directory: .
+        run: echo "FIREBASE_SERVICE_ACCOUNT is not set, so there is nothing to do."
+      - uses: actions/checkout@v4
+        if: ${{ env.FIREBASE_SERVICE_ACCOUNT != '' }}
+        with:
+          sparse-checkout: |
+            tools/grader
+            .firebaserc
+      - uses: actions/setup-node@v4
+        if: ${{ env.FIREBASE_SERVICE_ACCOUNT != '' }}
+        with:
+          node-version: 22
+      - name: Install
+        if: ${{ env.FIREBASE_SERVICE_ACCOUNT != '' }}
+        run: npm ci --omit=dev --no-audit --no-fund
+      - name: Grade and send to Canvas
+        if: ${{ env.FIREBASE_SERVICE_ACCOUNT != '' }}
+        run: node grade.mjs

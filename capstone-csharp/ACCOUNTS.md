@@ -69,7 +69,7 @@ their email or login in Canvas, because grades are matched to Canvas by email.
   as needing a new score.
 - **The final project and the Unity project** are handed in and graded in Canvas.
 
-The grading job is in the private planning repo, at `4_Capstone/03_Semester 2/grader`. Its README
+The grading job is now in this repo, at `tools/grader`, and grades every course. Its README
 covers the Canvas settings.
 
 ### Giving the grading job access
