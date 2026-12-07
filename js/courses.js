@@ -17,6 +17,8 @@ window.COURSES = [
   { id: 'software-cloud-fall', term: 'fall', code: '7488', name: 'Software and Cloud Foundations', path: 'software-cloud/?term=fall', shared: true },
   { id: 'principles-spring', term: 'spring', code: '7183', name: 'Principles of Computing', path: 'principles-computing/?term=spring', shared: true },
   { id: 'software-cloud-spring', term: 'spring', code: '7488', name: 'Software and Cloud Foundations', path: 'software-cloud/?term=spring', shared: true },
+  { id: 'software-development-spring', term: 'spring', code: '7184', name: 'Software Development', path: 'software-development/?term=spring', shared: true },
+  { id: 'web-database-spring', term: 'spring', code: '7185', name: 'Website and Database Development', path: 'web-database/?term=spring', shared: true },
   { id: 'capstone-spring', term: 'spring', code: '7253', name: 'Software Development Capstone: C#', path: 'capstone-csharp/', shared: true },
   { id: 'digilib-mastery', term: 'year', code: 'FRC 829', name: 'DigiLib Mastery', path: 'digilib-mastery/', shared: true }
 ];

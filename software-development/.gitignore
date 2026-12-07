@@ -1,0 +1,4 @@
+# Private: the course content holds the answer keys. It is kept outside this public repo and
+# reaches students through the account service, never through GitHub Pages.
+content/
+js/course.js
