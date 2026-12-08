@@ -489,10 +489,14 @@
     }
 
     var memory = p.mode === 'memory';
+    // A recall or apply step never shows its code unless the student asks. It is something they
+    // have typed before (recall) or an idea they have met, used in a new place (apply).
+    var own = step.recall || '';
     html +=
-      '<div class="targetwrap" id="targetwrap"><pre class="code target" id="target">' + C.highlight(code) + '</pre>' +
-        '<div class="veil"><span>Hidden. Type it from memory.</span>' +
-        '<button type="button" class="btn small" id="peek">Peek</button></div></div>' +
+      '<div class="targetwrap' + (own && !run.peeked ? ' hidden' : '') + '" id="targetwrap"><pre class="code target" id="target">' + C.highlight(code) + '</pre>' +
+        '<div class="veil"><span>' + (own === 'recall' ? 'You have written this before. Write it from the description.'
+          : own === 'apply' ? 'You know the idea. Work out the code from the description.' : 'Hidden. Type it from memory.') + '</span>' +
+        '<button type="button" class="btn small" id="peek">' + (own ? 'Show the code' : 'Peek') + '</button></div></div>' +
       '<label class="visually-hidden" for="input">Type the code for this step</label>' +
       '<div class="editor" id="editor"><pre class="code mirror" id="mirror" aria-hidden="true"></pre>' +
         '<textarea id="input" rows="1" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" ' +
@@ -505,8 +509,9 @@
         '<button type="button" class="btn ghost" id="fill">Stuck? Fill it in</button>' +
       '</div>' +
       (memory ? '' : '<p class="tip muted">Spacing and line breaks do not matter here. IntelliJ can tidy them (Reformat Code).</p>');
-    card.innerHTML = '<div class="kind kind-type">Type this' + (memory ? ' · Memory mode' : '') + '</div>' + html;
-    bindTyping(lesson, step, code, memory);
+    card.innerHTML = '<div class="kind kind-type">' + (own === 'recall' ? 'Write this yourself' : own === 'apply' ? 'Use what you know' : 'Type this') +
+      (memory && !own ? ' · Memory mode' : '') + '</div>' + html;
+    bindTyping(lesson, step, code, memory, !!own);
   }
 
   function bindNext(lesson, step) {
@@ -515,7 +520,7 @@
     button.focus();
   }
 
-  function bindTyping(lesson, step, code, memory) {
+  function bindTyping(lesson, step, code, memory, own) {
     var expected = C.tokenize(code);
     var expectedLines = code.split('\n').length;
     var input = document.getElementById('input');
@@ -535,7 +540,8 @@
       mirror.innerHTML = C.highlight(input.value, result.errorAt) + '​';
       editor.classList.toggle('bad', result.status === 'error');
       editor.classList.toggle('good', result.status === 'complete');
-      if (memory && !run.peeked) wrap.classList.toggle('hidden', input.value !== '');
+      if (own) wrap.classList.toggle('hidden', !run.peeked);
+      else if (memory && !run.peeked) wrap.classList.toggle('hidden', input.value !== '');
       if (input.value === '') setFeedback('', '');
       else if (result.status === 'error') setFeedback('bad', result.message);
       else if (result.status === 'complete') setFeedback('good', 'That matches. Press Enter.');

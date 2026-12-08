@@ -126,6 +126,7 @@ function parseLessonFile(file) {
       if (name === '') pending.explain.push(text.trim());
       else if (name === 'hint') pending.hint.push(text.trim());
       else if (name === 'given') pending.given = true;
+      else if (name === 'recall' || name === 'apply') pending.recall = name;
       else fail(lineNo, `Unknown directive //:${name}`);
       return;
     }
@@ -136,6 +137,7 @@ function parseLessonFile(file) {
         kind: pending.given ? 'given' : 'type',
         explain: pending.explain.join(' '),
         hint: pending.hint.join(' '),
+        recall: pending.given ? '' : pending.recall || '',
         from: source.length,
         to: source.length
       };
@@ -165,6 +167,7 @@ function parseLessonFile(file) {
         warnings.push(`${rel}: a typed step is ${typedLines} lines long (starts "${codeLines.find((l) => l.trim()).trim().slice(0, 50)}"). Consider splitting it.`);
       }
       if (!s.hint) delete s.hint;
+      if (!s.recall || s.kind !== 'type') delete s.recall;
     }
     if (p.steps.length === 0) fail(1, `Part "${p.title}" has no steps.`);
   }
