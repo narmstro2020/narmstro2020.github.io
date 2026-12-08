@@ -145,6 +145,113 @@
       .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   }
 
+  // A picture from the img folder. If the file is not there yet, the page shows a placeholder that
+  // says what to capture (see the 'error' listener near the end of this file). A plain <img> is
+  // used so that animated GIF and SVG files play.
+  function pictureHtml(block) {
+    return '<figure class="shot"><img src="' + escAttr(block.src) + '" alt="' + escAttr(block.alt) + '"' +
+      ' data-todo="' + escAttr(block.todo || '') + '">' +
+      '<figcaption>' + rich(block.alt) + '</figcaption></figure>';
+  }
+
+  function picturesHtml(list) {
+    return (list || []).map(pictureHtml).join('');
+  }
+
+  // Step through code one line at a time and watch the variables change. Every state is drawn
+  // up front and one click handler for the whole page shows the right one.
+  function traceHtml(block) {
+    var steps = block.steps;
+    var lines = steps.map(function (step, i) {
+      return '<span class="trace-line" data-line="' + i + '">' + C.highlight(step.code) + '</span>';
+    }).join('');
+    var states = steps.map(function (step, i) {
+      var before = {};
+      (i ? steps[i - 1].vars : []).forEach(function (pair) { before[pair[0]] = pair[1]; });
+      var rows = step.vars.map(function (pair) {
+        var changed = before[pair[0]] !== pair[1];
+        return '<tr' + (changed ? ' class="changed"' : '') + '><th scope="row"><code>' + esc(pair[0]) + '</code></th><td><code>' +
+          esc(pair[1]) + '</code>' + (changed ? ' <span class="trace-flag">' + (pair[0] in before ? 'changed' : 'new') + '</span>' : '') + '</td></tr>';
+      }).join('');
+      return '<div class="trace-state" data-state="' + i + '" hidden>' +
+        (rows ? '<table class="trace-vars"><thead><tr><th scope="col">Name</th><th scope="col">Value</th></tr></thead><tbody>' + rows + '</tbody></table>'
+          : '<p class="muted">No variables yet.</p>') +
+        (step.note ? '<p class="trace-note">' + rich(step.note) + '</p>' : '') + '</div>';
+    }).join('');
+    return '<div class="trace" data-at="-1" data-steps="' + steps.length + '">' +
+      '<div class="trace-main"><pre class="code trace-code">' + lines + '</pre>' +
+      '<div class="trace-side" aria-live="polite"><div class="trace-state" data-state="-1"><p class="muted">Nothing has run yet, so memory is empty. Press <strong>Run the next line</strong>, or <strong>Play</strong> to watch.</p></div>' + states + '</div></div>' +
+      '<div class="trace-bar"><button type="button" class="btn small ghost" data-trace="back" disabled>Back</button>' +
+      '<button type="button" class="btn small ghost" data-trace="play">Play</button>' +
+      '<span class="trace-count">Line 0 of ' + steps.length + '</span>' +
+      '<button type="button" class="btn small" data-trace="next">Run the next line</button></div></div>';
+  }
+
+  var TRACE_PLAY_MS = 1500;
+
+  function traceShow(trace, at) {
+    var total = Number(trace.getAttribute('data-steps'));
+    trace.setAttribute('data-at', at);
+    Array.prototype.forEach.call(trace.querySelectorAll('.trace-line'), function (line) {
+      var i = Number(line.getAttribute('data-line'));
+      line.classList.toggle('now', i === at);
+      line.classList.toggle('ran', i < at);
+    });
+    Array.prototype.forEach.call(trace.querySelectorAll('.trace-state'), function (shown) {
+      shown.hidden = Number(shown.getAttribute('data-state')) !== at;
+    });
+    trace.querySelector('.trace-count').textContent = 'Line ' + (at + 1) + ' of ' + total;
+    trace.querySelector('[data-trace="back"]').disabled = at < 0;
+    trace.querySelector('[data-trace="next"]').textContent = at >= total - 1 ? 'Start again' : 'Run the next line';
+  }
+
+  function traceStop(trace) {
+    if (trace.playTimer) clearInterval(trace.playTimer);
+    trace.playTimer = null;
+    trace.classList.remove('playing');
+    trace.querySelector('[data-trace="play"]').textContent = 'Play';
+  }
+
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest && event.target.closest('[data-trace]');
+    if (!button) return;
+    var trace = button.closest('.trace');
+    var total = Number(trace.getAttribute('data-steps'));
+    var at = Number(trace.getAttribute('data-at'));
+    var kind = button.getAttribute('data-trace');
+    var playing = !!trace.playTimer;
+    traceStop(trace);
+    if (kind === 'back') { traceShow(trace, Math.max(-1, at - 1)); return; }
+    if (kind === 'next') { traceShow(trace, at >= total - 1 ? -1 : at + 1); return; }
+    if (playing) return;   // the button said Pause
+    // Play: run a line now, then one more every second and a half, and stop on the last line.
+    // From the last line it starts again from the top.
+    traceShow(trace, at >= total - 1 ? 0 : at + 1);
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still || Number(trace.getAttribute('data-at')) >= total - 1) return;
+    button.textContent = 'Pause';
+    trace.classList.add('playing');
+    trace.playTimer = setInterval(function () {
+      if (!document.contains(trace)) { clearInterval(trace.playTimer); trace.playTimer = null; return; }
+      var now = Number(trace.getAttribute('data-at')) + 1;
+      traceShow(trace, now);
+      if (now >= total - 1) traceStop(trace);
+    }, TRACE_PLAY_MS);
+  });
+
+  // A shuffled copy that is never in the original order (unless there is only one way to arrange it).
+  function shuffled(list) {
+    var out = list.slice();
+    for (var attempt = 0; attempt < 20; attempt++) {
+      for (var i = out.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var keep = out[i]; out[i] = out[j]; out[j] = keep;
+      }
+      if (out.some(function (item, at) { return item !== list[at]; })) break;
+    }
+    return out;
+  }
+
   function starsHtml(count) {
     var out = '<span class="stars" role="img" aria-label="' + count + ' of 3 stars">';
     for (var i = 1; i <= 3; i++) out += '<span class="' + (i <= count ? 'on' : 'off') + '">★</span>';
@@ -465,6 +572,7 @@
     var step = lesson.steps[p.step];
     var card = document.getElementById('stepcard');
     var html = p.step === 0 ? introHtml(lesson) : '';
+    if (step.kind === 'concept') { renderConcept(lesson, step, html); return; }
     html += '<p class="explain">' + rich(step.explain) + '</p>';
 
     if (step.kind === 'check') {
@@ -474,6 +582,7 @@
       return;
     }
 
+    html += picturesHtml(step.imgs);
     var code = stepCode(lesson, step);
     if (step.kind === 'given') {
       html += '<pre class="code target">' + C.highlight(code) + '</pre>' +
@@ -512,6 +621,221 @@
     card.innerHTML = '<div class="kind kind-type">' + (own === 'recall' ? 'Write this yourself' : own === 'apply' ? 'Use what you know' : 'Type this') +
       (memory && !own ? ' · Memory mode' : '') + '</div>' + html;
     bindTyping(lesson, step, code, memory, !!own);
+  }
+
+  // ---------- Concept steps: an idea taught with text, pictures, samples and questions ----------
+
+  var ASK_TRIES = 2;   // wrong tries on a question before its answer is shown
+
+  function normalizeAnswer(text) {
+    return String(text).replace(/\s+/g, '');
+  }
+
+  function typedRight(block, value) {
+    var typed = normalizeAnswer(value);
+    return block.accept.some(function (answer) {
+      var want = normalizeAnswer(answer.text);
+      return answer.ci ? want.toLowerCase() === typed.toLowerCase() : want === typed;
+    });
+  }
+
+  function askHtml(block, n) {
+    var label = 'ask-' + n + '-q';
+    var html = '<section class="ask" data-ask="' + n + '"><div class="ask-kind">' +
+      (block.options ? 'Question' : block.accept ? 'Type the answer' : block.order ? 'Put in order' : 'Match them up') + '</div>' +
+      '<p class="ask-q" id="' + label + '">' + rich(block.q) + '</p>';
+    if (block.options) {
+      html += '<div class="ask-options" role="group" aria-labelledby="' + label + '">' + block.options.map(function (option, at) {
+        return '<button type="button" class="ask-option" data-option="' + at + '"><span class="ask-mark" aria-hidden="true"></span>' +
+          '<span>' + rich(option) + '</span></button>';
+      }).join('') + '</div>';
+    } else if (block.accept) {
+      html += '<div class="ask-typed"><input type="text" class="ask-input" aria-labelledby="' + label + '" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">' +
+        '<button type="button" class="btn" data-ask-check>Check</button></div>';
+    } else {
+      html += '<div class="ask-body" role="group" aria-labelledby="' + label + '"></div>' +
+        '<div class="actions"><button type="button" class="btn" data-ask-check>Check</button></div>';
+    }
+    return html + '<p class="feedback" role="status"></p></section>';
+  }
+
+  function blocksHtml(blocks) {
+    var asks = 0;
+    return blocks.map(function (block) {
+      if (block.t === 'p') return '<p>' + rich(block.text) + '</p>';
+      if (block.t === 'img') return pictureHtml(block);
+      if (block.t === 'code') return '<pre class="code sample">' + C.highlight(block.code) + '</pre>';
+      if (block.t === 'trace') return traceHtml(block);
+      if (block.t === 'ask') return askHtml(block, asks++);
+      return '';
+    }).join('');
+  }
+
+  // Makes one question work. settled() is called once, when it is answered right or its answer
+  // has been shown after too many wrong tries.
+  function bindAsk(section, block, settled) {
+    var feedback = section.querySelector('.feedback');
+    var tries = 0;
+    var done = false;
+
+    function say(kind, lead, more) {
+      feedback.className = 'feedback ' + kind;
+      feedback.innerHTML = '<strong>' + lead + '</strong>' + (more ? ' <span class="ask-why">' + more + '</span>' : '');
+    }
+
+    function finish(right, shownAnswer) {
+      done = true;
+      section.classList.add(right ? 'right' : 'revealed');
+      Array.prototype.forEach.call(section.querySelectorAll('button, input, select'), function (control) { control.disabled = true; });
+      var why = block.explain ? rich(block.explain) : '';
+      if (right) say('good', tries ? 'That is it.' : 'Correct.', why);
+      else say('shown', shownAnswer, why);
+      settled();
+    }
+
+    // A wrong try. After the last one, reveal() shows the answer and returns the words for it.
+    function wrong(message, reveal) {
+      tries++;
+      if (tries >= ASK_TRIES) finish(false, reveal());
+      else say('bad', message);
+    }
+
+    if (block.options) {
+      var buttons = section.querySelectorAll('.ask-option');
+      Array.prototype.forEach.call(buttons, function (button) {
+        button.addEventListener('click', function () {
+          if (done || button.getAttribute('aria-disabled') === 'true') return;
+          var at = Number(button.getAttribute('data-option'));
+          if (at === block.answer) {
+            button.classList.add('right');
+            finish(true);
+            return;
+          }
+          button.classList.add('wrong');
+          button.setAttribute('aria-disabled', 'true');
+          wrong('Not that one. Try again.', function () {
+            buttons[block.answer].classList.add('right');
+            return 'Not that one. The answer is marked.';
+          });
+        });
+      });
+      return;
+    }
+
+    if (block.accept) {
+      var input = section.querySelector('.ask-input');
+      var checkTyped = function () {
+        if (done) return;
+        if (input.value.trim() === '') { say('ok', 'Type an answer first.'); return; }
+        if (typedRight(block, input.value)) { input.classList.add('right'); finish(true); return; }
+        input.classList.add('wrong');
+        wrong('Not quite. Check the spelling and punctuation, then try again.', function () {
+          return 'The answer is <code>' + esc(block.accept[0].text) + '</code>.';
+        });
+      };
+      input.addEventListener('input', function () { input.classList.remove('wrong'); });
+      input.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); checkTyped(); }
+      });
+      section.querySelector('[data-ask-check]').addEventListener('click', checkTyped);
+      return;
+    }
+
+    // Put in order, or match. Both work with the keyboard and on a touch screen: buttons and
+    // menus, no dragging.
+    var body = section.querySelector('.ask-body');
+    var ordering = !!block.order;
+    var items = ordering ? shuffled(block.order) : null;
+    var choices = ordering ? null : shuffled(block.pairs.map(function (pair) { return pair[1]; }));
+    var picked = ordering ? null : block.pairs.map(function () { return ''; });
+    var marks = null;   // after a check: which rows are right
+    var n = section.getAttribute('data-ask');
+
+    function draw() {
+      if (ordering) {
+        body.innerHTML = '<ol class="arrange">' + items.map(function (item, at) {
+          return '<li class="' + (marks ? (marks[at] ? 'right' : 'wrong') : '') + '"><span class="arrange-text">' + rich(item) + '</span>' +
+            '<span class="arrange-move">' +
+            '<button type="button" class="btn small" data-up="' + at + '"' + (at === 0 || done ? ' disabled' : '') + ' aria-label="Move up: ' + escAttr(item) + '">▲</button>' +
+            '<button type="button" class="btn small" data-down="' + at + '"' + (at === items.length - 1 || done ? ' disabled' : '') + ' aria-label="Move down: ' + escAttr(item) + '">▼</button>' +
+            '</span></li>';
+        }).join('') + '</ol>';
+      } else {
+        body.innerHTML = '<ul class="arrange match">' + block.pairs.map(function (pair, at) {
+          var id = 'match-' + n + '-' + at;
+          return '<li class="' + (marks ? (marks[at] ? 'right' : 'wrong') : '') + '"><label for="' + id + '" class="arrange-text">' + rich(pair[0]) + '</label>' +
+            '<select id="' + id + '" data-match="' + at + '"' + (done ? ' disabled' : '') + '><option value="">Choose…</option>' +
+            choices.map(function (choice) {
+              return '<option' + (picked[at] === choice ? ' selected' : '') + '>' + esc(choice) + '</option>';
+            }).join('') + '</select></li>';
+        }).join('') + '</ul>';
+      }
+      Array.prototype.forEach.call(body.querySelectorAll('[data-up], [data-down]'), function (button) {
+        button.addEventListener('click', function () {
+          var up = button.hasAttribute('data-up');
+          var at = Number(button.getAttribute(up ? 'data-up' : 'data-down'));
+          var to = up ? at - 1 : at + 1;
+          var keep = items[at]; items[at] = items[to]; items[to] = keep;
+          marks = null;
+          draw();
+          var again = body.querySelector('[data-' + (up ? 'up' : 'down') + '="' + to + '"]');
+          if (again && !again.disabled) again.focus();
+          else body.querySelector('[data-' + (up ? 'down' : 'up') + '="' + to + '"]').focus();
+        });
+      });
+      Array.prototype.forEach.call(body.querySelectorAll('[data-match]'), function (select) {
+        select.addEventListener('change', function () { picked[Number(select.getAttribute('data-match'))] = select.value; });
+      });
+    }
+
+    section.querySelector('[data-ask-check]').addEventListener('click', function () {
+      if (done) return;
+      if (!ordering && picked.some(function (choice) { return choice === ''; })) {
+        say('ok', 'Choose a match for every row first.');
+        return;
+      }
+      marks = ordering
+        ? items.map(function (item, at) { return item === block.order[at]; })
+        : block.pairs.map(function (pair, at) { return picked[at] === pair[1]; });
+      var right = marks.filter(Boolean).length;
+      if (right === marks.length) { done = true; draw(); finish(true); return; }
+      draw();
+      wrong(right + ' of ' + marks.length + ' ' + (ordering ? 'are in the right place' : 'are matched correctly') + '. Fix the ones marked and check again.', function () {
+        if (ordering) items = block.order.slice();
+        else picked = block.pairs.map(function (pair) { return pair[1]; });
+        marks = null;
+        done = true;
+        draw();
+        return ordering ? 'Not quite. This is the right order.' : 'Not quite. These are the right matches.';
+      });
+    });
+    draw();
+  }
+
+  function renderConcept(lesson, step, introPart) {
+    var card = document.getElementById('stepcard');
+    var asks = step.blocks.filter(function (block) { return block.t === 'ask'; });
+    card.innerHTML = '<div class="kind kind-concept">New idea</div>' + introPart +
+      '<article class="concept"><h2>' + rich(step.title) + '</h2>' + blocksHtml(step.blocks) + '</article>' +
+      '<div class="actions"><button type="button" class="btn primary" id="next"' + (asks.length ? ' disabled' : '') + '>Continue</button></div>' +
+      (asks.length ? '<p class="tip muted" id="concept-wait">' + (asks.length === 1 ? 'Answer the question to continue.' : 'Answer all ' + asks.length + ' questions to continue.') + '</p>' : '');
+
+    var next = document.getElementById('next');
+    var left = asks.length;
+    next.addEventListener('click', function () { finishStep(lesson, step, { typed: false }); });
+    Array.prototype.forEach.call(card.querySelectorAll('.ask'), function (section, at) {
+      bindAsk(section, asks[at], function () {
+        left--;
+        if (left > 0) return;
+        next.disabled = false;
+        document.getElementById('concept-wait').hidden = true;
+        // The controls of the question just answered are switched off, so move the keyboard on.
+        next.focus({ preventScroll: true });
+      });
+    });
+    // A new concept starts at its top, even when the last step was left by a button far down the page.
+    if (card.getBoundingClientRect().top < 0) window.scrollTo(0, 0);
+    if (!asks.length) next.focus({ preventScroll: true });
   }
 
   function bindNext(lesson, step) {
@@ -1328,6 +1652,20 @@
     }
     if (!match) window.scrollTo(0, 0);
   }
+
+  // A picture that is not in the img folder yet becomes a placeholder saying what to capture.
+  // Image errors do not bubble, so this listens on the way down.
+  document.addEventListener('error', function (event) {
+    var img = event.target;
+    if (!img || img.tagName !== 'IMG' || !img.parentNode || !img.parentNode.classList || !img.parentNode.classList.contains('shot')) return;
+    var box = document.createElement('div');
+    box.className = 'shot-todo';
+    box.setAttribute('role', 'img');
+    box.setAttribute('aria-label', 'Picture not added yet: ' + img.getAttribute('alt'));
+    box.innerHTML = '<strong>Picture to add: ' + esc(img.getAttribute('src').split('/').pop()) + '</strong>' +
+      (img.dataset.todo ? '<span>' + rich(img.dataset.todo) + '</span>' : '');
+    img.parentNode.replaceChild(box, img);
+  }, true);
 
   window.addEventListener('hashchange', route);
   renderPlayer();

@@ -5,6 +5,7 @@
 //       Build js/lessons.js from the private lessons repo, which is kept outside this public repo.
 //       Without --content the lessons are read from a lessons/ folder inside this site folder.
 //       --out="/path/to/lessons.js" writes somewhere else.
+//       --images="/path/to/img" says where the pictures are. Without it, the site's img/ folder.
 //   node tools/build-lessons.mjs --content=... --DigiLib=/path/to/DigiLib --Robot=/path/to/robot
 //       Build, and also check every lesson still matches the real source file.
 //   node tools/build-lessons.mjs --content=... --new DigiLib src/main/java/org/frc829/digilib/Foo.java dl-foo --DigiLib=/path/to/DigiLib
@@ -23,6 +24,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { tokenize } = require(path.join(root, 'js/checker.js'));
 let lessonsDir = path.join(root, 'lessons');
 let outFile = path.join(root, 'js/lessons.js');
+let imagesDir = path.join(root, 'img');
 
 const args = process.argv.slice(2);
 const repoPaths = {};
@@ -31,6 +33,7 @@ for (const arg of args) {
   const m = arg.match(/^--([A-Za-z0-9_-]+)=(.*)$/);
   if (m && m[1] === 'content') lessonsDir = path.resolve(m[2]);
   else if (m && m[1] === 'out') outFile = path.resolve(m[2]);
+  else if (m && m[1] === 'images') imagesDir = path.resolve(m[2]);
   else if (m) repoPaths[m[1]] = path.resolve(m[2]);
   else positional.push(arg);
 }
@@ -70,6 +73,30 @@ if (positional[0] === '--new') {
   process.exit(0);
 }
 
+// Pictures are files in the site's public img folder. A picture that is not there yet becomes a
+// placeholder on the site, showing what to capture, and is listed at the end of the build.
+// The names are compared exactly, capitals included, because the web server does the same.
+const imageNames = new Set(fs.existsSync(imagesDir) ? fs.readdirSync(imagesDir) : []);
+const picturesToAdd = [];
+function picture(text, where) {
+  const bits = text.split(/\s+::\s+|\s+::$/).map((bit) => bit.trim());
+  const name = bits[0] || '';
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*\.(png|jpg|svg|gif|webp)$/.test(name)) {
+    errors.push(`${where}: "${name}" is not a picture file name. Use letters, numbers and dashes, ending in .png, .jpg, .svg, .gif or .webp.`);
+    return null;
+  }
+  if (bits.length > 3) errors.push(`${where}: a picture line is "file :: what it shows :: what to capture". This one has too many " :: " parts.`);
+  const block = { t: 'img', src: 'img/' + name, alt: bits[1] || '' };
+  if (!block.alt) errors.push(`${where}: the picture "${name}" needs a description of what it shows: //:img ${name} :: What it shows`);
+  if (!imageNames.has(name)) {
+    // The site tries the picture every time, so adding the file later needs no rebuild.
+    block.todo = bits[2] || '';
+    if (!block.todo) errors.push(`${where}: "${name}" is not in the pictures folder yet, so say what to capture: //:img ${name} :: What it shows :: What to capture or draw`);
+    picturesToAdd.push({ name, todo: block.todo, where });
+  }
+  return block;
+}
+
 function findLessonFiles(dir) {
   const found = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -91,6 +118,143 @@ function parseLessonFile(file) {
   let part = null;
   let step = null;
   let pending = null;
+  let concept = null;   // the concept step being read, if any
+  let open = null;      // the code sample, trace or question inside it that is still being read
+
+  // Finishes the code sample, trace or question that is open, checks it and adds it to the concept.
+  function closeBlock() {
+    const b = open;
+    open = null;
+    if (!b) return;
+    if (b.t === 'code') {
+      if (b.lines.length === 0) fail(b.lineNo, 'A //:code sample needs at least one "//:| code" line under it.');
+      concept.blocks.push({ t: 'code', code: b.lines.join('\n') });
+    } else if (b.t === 'trace') {
+      if (b.steps.length < 2 && !b.broken) fail(b.lineNo, 'A //:trace needs at least two "//:| code :: name = value" lines under it.');
+      concept.blocks.push({ t: 'trace', steps: b.steps });
+    } else {
+      const block = { t: 'ask', q: b.q };
+      const kinds = [b.options.length, b.accept.length, b.order.length, b.pairs.length].filter((n) => n > 0).length;
+      if (!b.q) fail(b.lineNo, 'A //:ask line needs the question after it.');
+      if (kinds === 0) fail(b.lineNo, 'A question needs answers under it: ( ) and (x) options, = answers, >> lines to put in order, or <> pairs to match.');
+      else if (kinds > 1) fail(b.lineNo, 'A question has one kind of answer: ( ) and (x) options, = answers, >> lines to put in order, or <> pairs to match. This one mixes them.');
+      else if (b.options.length) {
+        const right = b.options.filter((option) => option.right).length;
+        if (right === 0) fail(b.lineNo, 'No option is marked right. Mark one with (x).');
+        else if (right > 1) fail(b.lineNo, 'More than one option is marked (x). A question has one right option.');
+        else if (b.options.length < 2) fail(b.lineNo, 'A multiple-choice question needs at least two options.');
+        block.options = b.options.map((option) => option.text);
+        block.answer = b.options.findIndex((option) => option.right);
+      } else if (b.accept.length) {
+        block.accept = b.accept;
+      } else if (b.order.length) {
+        if (b.order.length < 3) fail(b.lineNo, 'A put-in-order question needs at least three >> lines.');
+        else if (new Set(b.order).size !== b.order.length) fail(b.lineNo, 'Two >> lines are the same, so their order cannot be checked.');
+        block.order = b.order;
+      } else {
+        if (b.pairs.length < 3) fail(b.lineNo, 'A matching question needs at least three <> pairs.');
+        else if (new Set(b.pairs.map((pair) => pair[1])).size !== b.pairs.length) fail(b.lineNo, 'Two <> pairs have the same right-hand side.');
+        block.pairs = b.pairs;
+      }
+      if (b.explain.length) block.explain = b.explain.join(' ');
+      concept.blocks.push(block);
+    }
+  }
+
+  function closeConcept() {
+    if (!concept) return;
+    closeBlock();
+    if (concept.blocks.length === 0 && !concept.broken) fail(concept.lineNo, 'This //:concept has nothing in it. Add //:p, //:img, //:code, //:trace or //:ask lines under it.');
+    delete concept.lineNo;
+    delete concept.broken;
+    concept = null;
+  }
+
+  // One line of a trace: "code :: name = value; name = value :: note".
+  function traceLine(text, lineNo) {
+    const bits = text.split(' :: ');
+    if (bits.length < 2 || bits.length > 3 || bits[0].trim() === '') {
+      fail(lineNo, 'A trace line is "//:| code :: name = value; name = value", with an optional " :: note" after it. Use - when there are no variables.');
+      return null;
+    }
+    const vars = bits[1].trim() === '-' || bits[1].trim() === '' ? [] : bits[1].split(';').map((pair) => {
+      const eq = pair.indexOf('=');
+      if (eq < 1 || pair.slice(0, eq).trim() === '' || pair.slice(eq + 1).trim() === '') {
+        fail(lineNo, 'Each variable in a trace line is written "name = value", with ; between them. Use - when there are none.');
+        return ['', ''];
+      }
+      return [pair.slice(0, eq).trim(), pair.slice(eq + 1).trim()];
+    });
+    const made = { code: bits[0].replace(/\s+$/, ''), vars };
+    if (bits[2] && bits[2].trim()) made.note = bits[2].trim();
+    return made;
+  }
+
+  // The lines that only mean something inside a concept. Returns false if this is not one of them.
+  function conceptLine(body, lineNo) {
+    let kind = null;
+    let m;
+    if (body[0] === '|') kind = 'line';
+    else if (body[0] === '(') kind = 'option';
+    else if (body[0] === '=') kind = 'accept';
+    else if (body.startsWith('>>')) kind = 'order';
+    else if (body.startsWith('<>')) kind = 'pair';
+    else if (body[0] === '!') kind = 'why';
+    else if ((m = body.match(/^(p|code|trace|ask)(\s.*)?$/))) kind = m[1];
+    if (!kind) return false;
+
+    if (kind === 'line') {
+      if (!concept || !open || open.t === 'ask') { fail(lineNo, 'A "//:|" line belongs under a //:code or //:trace line, inside a //:concept step.'); return true; }
+      if (!(m = body.match(/^\|(?: (.*))?$/))) { fail(lineNo, 'Put one space after "//:|", then the code.'); return true; }
+      const text = (m[1] || '').replace(/\s+$/, '');
+      if (open.t === 'code') open.lines.push(text);
+      else {
+        const made = traceLine(text, lineNo);
+        if (made) open.steps.push(made);
+        else open.broken = true;
+      }
+      return true;
+    }
+    if (!concept) {
+      fail(lineNo, kind === 'p' || kind === 'code' || kind === 'trace' || kind === 'ask'
+        ? `//:${kind} belongs inside a concept step. Put a "//:concept Title" line above it.`
+        : 'An answer line belongs under a //:ask line, inside a //:concept step.');
+      return true;
+    }
+    if (kind === 'p' || kind === 'code' || kind === 'trace' || kind === 'ask') {
+      closeBlock();
+      const text = (m[2] || '').trim();
+      if (kind === 'p') {
+        if (!text) fail(lineNo, 'A //:p line needs its text after it.');
+        concept.blocks.push({ t: 'p', text });
+      } else if (kind === 'ask') {
+        open = { t: 'ask', q: text, options: [], accept: [], order: [], pairs: [], explain: [], lineNo };
+      } else {
+        if (text) fail(lineNo, `Nothing goes after //:${kind} on its own line. Put the code on "//:| " lines under it.`);
+        open = kind === 'code' ? { t: 'code', lines: [], lineNo } : { t: 'trace', steps: [], lineNo };
+      }
+      return true;
+    }
+    if (!open || open.t !== 'ask') { fail(lineNo, 'An answer line belongs under a //:ask line.'); return true; }
+    if (kind === 'option') {
+      if ((m = body.match(/^\(( ?|x|X)\) (.*\S)\s*$/))) open.options.push({ text: m[2], right: /x/i.test(m[1]) });
+      else fail(lineNo, 'An option is written "//:( ) wrong option" or "//:(x) right option".');
+    } else if (kind === 'accept') {
+      if ((m = body.match(/^=(i?) (.*\S)\s*$/))) open.accept.push(m[1] ? { text: m[2].trim(), ci: true } : { text: m[2].trim() });
+      else fail(lineNo, 'An accepted answer is written "//:= answer", or "//:=i answer" to ignore capitals.');
+    } else if (kind === 'order') {
+      if ((m = body.match(/^>> (.*\S)\s*$/))) open.order.push(m[1].trim());
+      else fail(lineNo, 'A line to put in order is written "//:>> the line".');
+    } else if (kind === 'pair') {
+      if ((m = body.match(/^<> (.*\S) :: (.*\S)\s*$/))) open.pairs.push([m[1].trim(), m[2].trim()]);
+      else { fail(lineNo, 'A pair to match is written "//:<> left :: right".'); open.pairs.push(['', 'line ' + lineNo]); }
+    } else if ((m = body.match(/^! (.*\S)\s*$/))) {
+      open.explain.push(m[1].trim());
+    } else {
+      fail(lineNo, 'An explanation is written "//:! why the answer is right".');
+    }
+    return true;
+  }
 
   lines.forEach((line, index) => {
     const lineNo = index + 1;
@@ -105,6 +269,7 @@ function parseLessonFile(file) {
         return;
       }
       if (name === 'part') {
+        closeConcept();
         part = { title: text.trim(), intro: '', steps: [], first: source.length };
         parts.push(part);
         step = null;
@@ -117,20 +282,49 @@ function parseLessonFile(file) {
         return;
       }
       if (name === 'check') {
+        closeConcept();
         part.steps.push({ kind: 'check', explain: text.trim(), from: source.length, to: source.length });
         step = null;
         pending = null;
         return;
       }
-      if (!pending) pending = { explain: [], hint: [], given: false, lineNo };
+      if (name === 'concept') {
+        closeConcept();
+        if (pending) fail(pending.lineNo, 'This step has no code after it. Put its code before the //:concept line.');
+        if (!text.trim()) fail(lineNo, 'A concept needs a title: //:concept Title');
+        concept = { kind: 'concept', title: text.trim(), blocks: [], from: source.length, to: source.length, lineNo };
+        part.steps.push(concept);
+        step = null;
+        pending = null;
+        return;
+      }
+      if (conceptLine(line.replace(/^\s*\/\/:/, ''), lineNo)) return;
+      if (name === 'img') {
+        const made = picture(text, `${rel}:${lineNo}`);
+        if (concept) {
+          closeBlock();
+          if (made) concept.blocks.push(made);
+          else concept.broken = true;
+        } else {
+          if (!pending) pending = { explain: [], hint: [], imgs: [], given: false, lineNo };
+          if (made) pending.imgs.push(made);
+        }
+        return;
+      }
+      if (name !== '' && name !== 'hint' && name !== 'given' && name !== 'recall' && name !== 'apply') {
+        return fail(lineNo, `Unknown directive //:${name}`);
+      }
+      closeConcept();
+      if (!pending) pending = { explain: [], hint: [], imgs: [], given: false, lineNo };
       if (name === '') pending.explain.push(text.trim());
       else if (name === 'hint') pending.hint.push(text.trim());
       else if (name === 'given') pending.given = true;
-      else if (name === 'recall' || name === 'apply') pending.recall = name;
-      else fail(lineNo, `Unknown directive //:${name}`);
+      else pending.recall = name;
       return;
     }
 
+    // A blank line does not end a concept. Code does.
+    if (concept && line.trim() !== '') closeConcept();
     if (pending) {
       if (pending.explain.length === 0) fail(pending.lineNo, 'A step needs a "//: explanation" line.');
       step = {
@@ -141,6 +335,7 @@ function parseLessonFile(file) {
         from: source.length,
         to: source.length
       };
+      if (pending.imgs.length) step.imgs = pending.imgs;
       part.steps.push(step);
       pending = null;
     }
@@ -148,6 +343,7 @@ function parseLessonFile(file) {
     if (step) step.to = source.length;
     else if (line.trim() !== '') fail(lineNo, 'Code with no step. Add a "//: explanation" line above it.');
   });
+  closeConcept();
 
   if (!meta || !meta.id || !meta.repo || !meta.path) {
     fail(1, 'The first line must be //:file id=... repo=... path=...');
@@ -158,7 +354,7 @@ function parseLessonFile(file) {
 
   for (const p of parts) {
     for (const s of p.steps) {
-      if (s.kind === 'check') continue;
+      if (s.kind === 'check' || s.kind === 'concept') continue;
       const codeLines = source.slice(s.from, s.to);
       const tokenCount = tokenize(codeLines.join('\n')).length;
       if (tokenCount === 0) s.kind = 'given';
@@ -248,9 +444,15 @@ for (const fileId of Object.keys(files)) {
 }
 
 for (const w of warnings) console.warn('warning: ' + w);
+function listPictures() {
+  if (!picturesToAdd.length) return;
+  console.log(`\n${picturesToAdd.length} picture(s) still to add to ${imagesDir}. Until then the site shows a placeholder.`);
+  for (const p of picturesToAdd) console.log(`  ${p.name}  (${p.where})\n      ${p.todo || '(no instruction given)'}`);
+}
 if (errors.length) {
   for (const e of errors) console.error('error: ' + e);
   console.error(`\n${errors.length} error(s). js/lessons.js was not written.`);
+  listPictures();
   process.exit(1);
 }
 
@@ -271,3 +473,4 @@ fs.writeFileSync(outFile,
 const stepCount = Object.values(lessons).reduce((sum, l) => sum + l.steps.length, 0);
 const verified = Object.keys(repoPaths).length ? `, checked against ${Object.keys(repoPaths).join(' and ')}` : '';
 console.log(`Built ${Object.keys(lessons).length} lessons, ${stepCount} steps${verified}.`);
+listPictures();
