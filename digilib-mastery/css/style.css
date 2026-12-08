@@ -447,4 +447,9 @@ ol.arrange li::before { counter-increment: arrange; content: counter(arrange); f
 .pieces th, .pieces td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--border); }
 .pieces thead th { font-size: 0.75em; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .pieces tbody th { font-weight: 600; white-space: nowrap; width: 1%; }
-@media (max-width: 560px) { .pieces tbody th { white-space: normal; } }
+@media (max-width: 560px) {
+  .pieces thead { display: none; }
+  .pieces tr, .pieces tbody th, .pieces td { display: block; width: auto; }
+  .pieces tbody th { white-space: normal; border-bottom: 0; padding: 8px 0 0; overflow-wrap: anywhere; }
+  .pieces td { padding: 2px 0 8px; }
+}
