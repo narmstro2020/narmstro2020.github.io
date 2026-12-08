@@ -311,6 +311,14 @@ function parseLessonFile(file) {
         }
         return;
       }
+      if (name === 'row') {
+        closeConcept();
+        if (!pending) pending = { explain: [], hint: [], imgs: [], given: false, lineNo };
+        const cut = text.indexOf(' :: ');
+        if (cut < 1 || !text.slice(cut + 4).trim()) return fail(lineNo, 'A //:row line is written "//:row piece :: what it means".');
+        (pending.rows = pending.rows || []).push([text.slice(0, cut).trim(), text.slice(cut + 4).trim()]);
+        return;
+      }
       if (name !== '' && name !== 'hint' && name !== 'given' && name !== 'recall' && name !== 'apply') {
         return fail(lineNo, `Unknown directive //:${name}`);
       }
@@ -336,6 +344,7 @@ function parseLessonFile(file) {
         to: source.length
       };
       if (pending.imgs.length) step.imgs = pending.imgs;
+      if (pending.rows) step.rows = pending.rows;
       part.steps.push(step);
       pending = null;
     }

@@ -582,6 +582,11 @@
       return;
     }
 
+    if (step.rows && step.rows.length) {
+      html += '<table class="pieces"><thead><tr><th scope="col">Piece</th><th scope="col">What it means</th></tr></thead><tbody>' +
+        step.rows.map(function (row) { return '<tr><th scope="row">' + rich(row[0]) + '</th><td>' + rich(row[1]) + '</td></tr>'; }).join('') +
+        '</tbody></table>';
+    }
     html += picturesHtml(step.imgs);
     var code = stepCode(lesson, step);
     if (step.kind === 'given') {
@@ -602,9 +607,9 @@
     // have typed before (recall) or an idea they have met, used in a new place (apply).
     var own = step.recall || '';
     html +=
-      '<div class="targetwrap' + (own && !run.peeked ? ' hidden' : '') + '" id="targetwrap"><pre class="code target" id="target">' + C.highlight(code) + '</pre>' +
+      '<div class="targetwrap' + (!run.peeked ? ' hidden' : '') + '" id="targetwrap"><pre class="code target" id="target">' + C.highlight(code) + '</pre>' +
         '<div class="veil"><span>' + (own === 'recall' ? 'You have written this before. Write it from the description.'
-          : own === 'apply' ? 'You know the idea. Work out the code from the description.' : 'Hidden. Type it from memory.') + '</span>' +
+          : own === 'apply' ? 'You know the idea. Work out the code from the description.' : memory ? 'Hidden. Type it from memory.' : 'Work it out from the description, then type it.') + '</span>' +
         '<button type="button" class="btn small" id="peek">' + (own ? 'Show the code' : 'Peek') + '</button></div></div>' +
       '<label class="visually-hidden" for="input">Type the code for this step</label>' +
       '<div class="editor" id="editor"><pre class="code mirror" id="mirror" aria-hidden="true"></pre>' +
@@ -864,8 +869,7 @@
       mirror.innerHTML = C.highlight(input.value, result.errorAt) + '​';
       editor.classList.toggle('bad', result.status === 'error');
       editor.classList.toggle('good', result.status === 'complete');
-      if (own) wrap.classList.toggle('hidden', !run.peeked);
-      else if (memory && !run.peeked) wrap.classList.toggle('hidden', input.value !== '');
+      wrap.classList.toggle('hidden', !run.peeked);
       if (input.value === '') setFeedback('', '');
       else if (result.status === 'error') setFeedback('bad', result.message);
       else if (result.status === 'complete') setFeedback('good', 'That matches. Press Enter.');
@@ -934,7 +938,8 @@
     });
     document.getElementById('peek').addEventListener('click', function () {
       run.peeked = true;
-      run.missedThisStep = true;
+      // Peeking is free on an ordinary step. It counts against a recall, apply or memory step.
+      if (own || memory) run.missedThisStep = true;
       wrap.classList.remove('hidden');
       input.focus();
     });

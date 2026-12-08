@@ -441,3 +441,10 @@ ol.arrange li::before { counter-increment: arrange; content: counter(arrange); f
 .denied { max-width: 640px; margin: 40px auto; }
 .viewbar { background: var(--gold); color: #1a1300; font-weight: 600; text-align: center; padding: 6px 16px; font-size: 0.9rem; }
 .viewbar[hidden] { display: none; }
+
+/* The table that says what each piece of a line means. */
+.pieces { width: 100%; border-collapse: collapse; margin: 4px 0 14px; font-size: 0.95em; }
+.pieces th, .pieces td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--border); }
+.pieces thead th { font-size: 0.75em; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.pieces tbody th { font-weight: 600; white-space: nowrap; width: 1%; }
+@media (max-width: 560px) { .pieces tbody th { white-space: normal; } }
