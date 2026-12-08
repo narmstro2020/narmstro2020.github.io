@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" font-family="system-ui, sans-serif" font-size="15" fill="#111827">
+  <defs>
+    <marker id="a" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" markerWidth="13" markerHeight="13" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker>
+  </defs>
+  <rect width="640" height="300" fill="#ffffff"/>
+
+  <rect x="24" y="24" width="330" height="222" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <rect x="24" y="24" width="330" height="40" rx="10" fill="#1d4ed8"/>
+  <rect x="24" y="50" width="330" height="14" fill="#1d4ed8"/>
+  <text x="42" y="50" fill="#ffffff" font-weight="700">A Wheel record</text>
+  <text x="338" y="50" fill="#ffffff" text-anchor="end" font-size="13">three slots</text>
+
+  <g font-family="ui-monospace, Menlo, monospace" font-size="14">
+    <text x="42" y="100">name</text>
+    <rect x="150" y="80" width="186" height="32" rx="5" fill="#ffffff" stroke="#1d4ed8"/>
+    <text x="243" y="101" text-anchor="middle" font-weight="700">"left"</text>
+
+    <text x="42" y="152">diameter</text>
+    <rect x="150" y="132" width="186" height="32" rx="5" fill="#ffffff" stroke="#1d4ed8"/>
+    <text x="243" y="153" text-anchor="middle" font-weight="700">4.0</text>
+
+    <text x="42" y="204">motorId</text>
+    <rect x="150" y="184" width="186" height="32" rx="5" fill="#ffffff" stroke="#1d4ed8"/>
+    <text x="243" y="205" text-anchor="middle" font-weight="700">3</text>
+  </g>
+  <text x="189" y="234" text-anchor="middle" font-size="13" fill="#374151">filled in once, when the card is made</text>
+
+  <path d="M340,96 H420" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M340,148 H420" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M340,200 H420" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#a)"/>
+
+  <text x="430" y="72" font-size="13" fill="#6b7280">read a slot by its name:</text>
+  <g font-family="ui-monospace, Menlo, monospace" font-size="14">
+    <text x="430" y="101">wheel.name()</text>
+    <text x="430" y="153">wheel.diameter()</text>
+    <text x="430" y="205">wheel.motorId()</text>
+  </g>
+
+  <text x="320" y="278" text-anchor="middle" fill="#374151">No slot can be changed afterwards. For a different value, make a new card.</text>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 256" role="img" aria-label="Four cards: String holds text in double quotes, int holds whole numbers, double holds numbers with a decimal point, boolean holds true or false.">
+<title>Four cards: String holds text in double quotes, int holds whole numbers, double holds numbers with a decimal point, boolean holds true or false.</title>
+<style>
+text { font-family: system-ui, sans-serif; font-size: 14px; fill: #0f172a; }
+.s { font-size: 13px; fill: #334155; }
+.h { font-size: 16px; font-weight: 700; }
+.b { font-weight: 700; }
+.m { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; }
+.blue { fill: #1d4ed8; }
+.amber { fill: #92400e; }
+.mid { text-anchor: middle; }
+.box { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.5; }
+.hi { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; }
+.warn { fill: #fef3c7; stroke: #b45309; stroke-width: 2; }
+.white { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; }
+.ln { stroke: #64748b; stroke-width: 2; fill: none; }
+.lnb { stroke: #1d4ed8; stroke-width: 2.5; fill: none; }
+.lna { stroke: #b45309; stroke-width: 2.5; fill: none; }
+.thin { stroke: #64748b; stroke-width: 1.2; fill: none; }
+.ty { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 18px; font-weight: 700; fill: #1d4ed8; } .v { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; }</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d4ed8"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b45309"/></marker>
+</defs>
+<rect width="640" height="256" fill="#ffffff"/>
+<text x="320" y="28" class="h mid">Four kinds of value</text><rect class="box" x="14" y="44" width="147" height="196" rx="10"/><text x="87" y="76" class="ty mid">String</text><text x="87" y="102" class="s mid">text, written in</text><text x="87" y="120" class="s mid">double quotes</text><rect class="hi" x="30" y="142" width="115" height="34" rx="6"/><text x="87" y="164" class="v mid">"Rex"</text><rect class="hi" x="30" y="188" width="115" height="34" rx="6"/><text x="87" y="210" class="v mid">"Go 829!"</text><rect class="box" x="169" y="44" width="147" height="196" rx="10"/><text x="242" y="76" class="ty mid">int</text><text x="242" y="102" class="s mid">a whole number</text><rect class="hi" x="185" y="142" width="115" height="34" rx="6"/><text x="242" y="164" class="v mid">4</text><rect class="hi" x="185" y="188" width="115" height="34" rx="6"/><text x="242" y="210" class="v mid">-12</text><rect class="box" x="324" y="44" width="147" height="196" rx="10"/><text x="397" y="76" class="ty mid">double</text><text x="397" y="102" class="s mid">a number with a</text><text x="397" y="120" class="s mid">decimal point</text><rect class="hi" x="340" y="142" width="115" height="34" rx="6"/><text x="397" y="164" class="v mid">12.5</text><rect class="hi" x="340" y="188" width="115" height="34" rx="6"/><text x="397" y="210" class="v mid">0.25</text><rect class="box" x="479" y="44" width="147" height="196" rx="10"/><text x="552" y="76" class="ty mid">boolean</text><text x="552" y="102" class="s mid">only ever one of</text><text x="552" y="120" class="s mid">these two</text><rect class="hi" x="495" y="142" width="115" height="34" rx="6"/><text x="552" y="164" class="v mid">true</text><rect class="hi" x="495" y="188" width="115" height="34" rx="6"/><text x="552" y="210" class="v mid">false</text>
+</svg>

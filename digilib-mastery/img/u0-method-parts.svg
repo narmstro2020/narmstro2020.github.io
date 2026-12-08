@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 232" role="img" aria-label="The line public static double half(double x) { with a label under each piece: modifiers, return type, name, parameter, start of the body.">
+<title>The line public static double half(double x) { with a label under each piece: modifiers, return type, name, parameter, start of the body.</title>
+<style>
+text { font-family: system-ui, sans-serif; font-size: 14px; fill: #0f172a; }
+.s { font-size: 13px; fill: #334155; }
+.h { font-size: 16px; font-weight: 700; }
+.b { font-weight: 700; }
+.m { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; }
+.blue { fill: #1d4ed8; }
+.amber { fill: #92400e; }
+.mid { text-anchor: middle; }
+.box { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.5; }
+.hi { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; }
+.warn { fill: #fef3c7; stroke: #b45309; stroke-width: 2; }
+.white { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; }
+.ln { stroke: #64748b; stroke-width: 2; fill: none; }
+.lnb { stroke: #1d4ed8; stroke-width: 2.5; fill: none; }
+.lna { stroke: #b45309; stroke-width: 2.5; fill: none; }
+.thin { stroke: #64748b; stroke-width: 1.2; fill: none; }
+.tok { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 20px; font-weight: 700; text-anchor: middle; }</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d4ed8"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b45309"/></marker>
+</defs>
+<rect width="640" height="232" fill="#ffffff"/>
+<text x="320" y="28" class="h mid">Reading the first line of a method</text><text x="98" y="84" class="tok">public static</text><path class="thin" d="M18 98 v8 h160 v-8"/><path class="thin" d="M98 106 v12"/><text x="98" y="138" class="s mid">modifiers</text><text x="232" y="84" class="tok blue">double</text><path class="thin" d="M194 98 v8 h76 v-8"/><path class="thin" d="M232 106 v12"/><text x="232" y="138" class="s mid">return type:</text><text x="232" y="156" class="s mid">the kind of value</text><text x="232" y="174" class="s mid">that comes back</text><text x="318" y="84" class="tok blue">half</text><path class="thin" d="M292 98 v8 h52 v-8"/><path class="thin" d="M318 106 v12"/><text x="318" y="138" class="s mid">the name</text><text x="432" y="84" class="tok blue">(double x)</text><path class="thin" d="M370 98 v8 h124 v-8"/><path class="thin" d="M432 106 v12"/><text x="432" y="138" class="s mid">a parameter:</text><text x="432" y="156" class="s mid">its type, then</text><text x="432" y="174" class="s mid">its name</text><text x="536" y="84" class="tok">{</text><path class="thin" d="M526 98 v8 h20 v-8"/><path class="thin" d="M536 106 v12"/><text x="536" y="138" class="s mid">the body</text><text x="536" y="156" class="s mid">starts here</text><text x="320" y="214" class="s mid">Read it as: a method named half that takes one double, called x, and gives back a double.</text>
+</svg>

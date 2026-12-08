@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" role="img" aria-label="The three parts of a lambda: inputs in parentheses, an arrow, and the code to run later">
+<style>text{font-family:system-ui,sans-serif;fill:#111827;font-size:14px}.s{font-size:13px;fill:#374151}.b{font-weight:700}.m{font-family:ui-monospace,Menlo,Consolas,monospace}
+.big{font-size:28px;font-family:ui-monospace,Menlo,Consolas,monospace}
+</style>
+<rect width="640" height="220" fill="#fff"/>
+<rect x="150" y="76" width="52" height="46" rx="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+<rect x="216" y="76" width="52" height="46" rx="6" fill="#fed7aa" stroke="#c2410c" stroke-width="2"/>
+<rect x="282" y="76" width="244" height="46" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="176" y="109" text-anchor="middle" class="big">()</text>
+<text x="242" y="109" text-anchor="middle" class="big">-&gt;</text>
+<text x="404" y="109" text-anchor="middle" class="big">arm.getAngle()</text>
+<path d="M176 76V52" stroke="#6b7280" stroke-width="2"/>
+<text x="176" y="26" text-anchor="middle" class="b">inputs</text><text x="176" y="44" text-anchor="middle" class="s">empty: it takes none</text>
+<path d="M242 122V150" stroke="#c2410c" stroke-width="2"/>
+<text x="242" y="168" text-anchor="middle" class="b">arrow</text><text x="242" y="186" text-anchor="middle" class="s">a minus sign, then &gt;</text>
+<path d="M404 76V52" stroke="#1d4ed8" stroke-width="2"/>
+<text x="404" y="26" text-anchor="middle" class="b">body</text><text x="404" y="44" text-anchor="middle" class="s">the code to run later, each time it is asked</text>
+</svg>

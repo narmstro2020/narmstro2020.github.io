@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="#1b2330" viewBox="0 0 640 262" role="img" aria-label="A number line from the sensor: one pretend distance well inside the threshold and one well beyond it">
+<style>text{font-family:system-ui,sans-serif}</style>
+<rect width="640" height="262" fill="#fff"/>
+<text x="20" y="28" font-size="17" font-weight="700">Pretend distances for the simulation</text>
+<rect x="20" y="92" width="60" height="50" rx="6" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+<text x="50" y="122" text-anchor="middle" font-size="13" font-weight="700">sensor</text>
+<rect x="80" y="100" width="110" height="34" fill="#dbeafe"/>
+<line x1="80" y1="134" x2="620" y2="134" stroke="#5f6b7a" stroke-width="2"/>
+<line x1="190" y1="70" x2="190" y2="150" stroke="#1d4ed8" stroke-width="3" stroke-dasharray="8 5"/>
+<text x="190" y="62" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">threshold</text>
+<!-- inside -->
+<circle cx="135" cy="134" r="9" fill="#1d4ed8"/>
+<line x1="135" y1="146" x2="135" y2="172" stroke="#1d4ed8" stroke-width="2"/>
+<text x="20" y="190" font-size="14" font-weight="700">pretend "an object is there"</text>
+<text x="20" y="210" font-size="13">a distance well inside the threshold</text>
+<!-- beyond -->
+<circle cx="560" cy="134" r="9" fill="#5f6b7a"/>
+<line x1="560" y1="146" x2="560" y2="172" stroke="#5f6b7a" stroke-width="2"/>
+<text x="620" y="190" text-anchor="end" font-size="14" font-weight="700">pretend "nothing is there"</text>
+<text x="620" y="210" text-anchor="end" font-size="13">a distance well beyond the threshold</text>
+<text x="320" y="244" text-anchor="middle" font-size="13" fill="#5f6b7a">One is well inside the line. The other is well beyond it.</text>
+</svg>

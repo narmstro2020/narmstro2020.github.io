@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" font-family="system-ui, sans-serif" font-size="15" fill="#111827">
+  <defs>
+    <marker id="ab" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" markerWidth="13" markerHeight="13" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker>
+    <marker id="ag" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" markerWidth="13" markerHeight="13" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker>
+  </defs>
+  <rect width="640" height="330" fill="#ffffff"/>
+
+  <rect x="170" y="14" width="220" height="36" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="280" y="37" text-anchor="middle">the line before</text>
+  <path d="M280,50 V72" stroke="#6b7280" stroke-width="2" fill="none" marker-end="url(#ag)"/>
+
+  <path d="M280,76 L390,116 L280,156 L170,116 z" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+  <text x="280" y="112" text-anchor="middle" font-weight="700">if: is the test</text>
+  <text x="280" y="131" text-anchor="middle" font-weight="700">true?</text>
+
+  <path d="M280,156 V190" stroke="#1d4ed8" stroke-width="2.5" fill="none" marker-end="url(#ab)"/>
+  <text x="292" y="178" fill="#1d4ed8" font-weight="700">true</text>
+  <rect x="170" y="194" width="220" height="52" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="280" y="216" text-anchor="middle">the lines inside the</text>
+  <text x="280" y="236" text-anchor="middle">braces { } run</text>
+  <path d="M280,246 V276" stroke="#1d4ed8" stroke-width="2.5" fill="none" marker-end="url(#ab)"/>
+
+  <path d="M390,116 H510 V297 H396" stroke="#6b7280" stroke-width="2.5" fill="none" stroke-dasharray="7 6" marker-end="url(#ag)"/>
+  <text x="450" y="106" text-anchor="middle" fill="#4b5563" font-weight="700">false</text>
+  <text x="522" y="200" font-size="13" fill="#4b5563">the braces</text>
+  <text x="522" y="218" font-size="13" fill="#4b5563">are skipped</text>
+
+  <rect x="170" y="280" width="220" height="36" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="280" y="303" text-anchor="middle">the line after: always runs</text>
+</svg>

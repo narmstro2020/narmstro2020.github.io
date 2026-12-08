@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 294" role="img" aria-label="A blueprint named class Wheel on the left. Two arrows marked new Wheel(4) and new Wheel(6) lead to two real wheels, one of size 4 and one of size 6.">
+<title>A blueprint named class Wheel on the left. Two arrows marked new Wheel(4) and new Wheel(6) lead to two real wheels, one of size 4 and one of size 6.</title>
+<style>
+text { font-family: system-ui, sans-serif; font-size: 14px; fill: #0f172a; }
+.s { font-size: 13px; fill: #334155; }
+.h { font-size: 16px; font-weight: 700; }
+.b { font-weight: 700; }
+.m { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; }
+.blue { fill: #1d4ed8; }
+.amber { fill: #92400e; }
+.mid { text-anchor: middle; }
+.box { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.5; }
+.hi { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; }
+.warn { fill: #fef3c7; stroke: #b45309; stroke-width: 2; }
+.white { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; }
+.ln { stroke: #64748b; stroke-width: 2; fill: none; }
+.lnb { stroke: #1d4ed8; stroke-width: 2.5; fill: none; }
+.lna { stroke: #b45309; stroke-width: 2.5; fill: none; }
+.thin { stroke: #64748b; stroke-width: 1.2; fill: none; }
+
+.code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; }
+.o1 { animation: o1 8s infinite; } .o2 { animation: o2 8s infinite; }
+@keyframes o1 { 0%, 12% { opacity: 0; } 22%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes o2 { 0%, 45% { opacity: 0; } 55%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .o1, .o2 { animation: none; } }
+</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d4ed8"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b45309"/></marker>
+</defs>
+<rect width="640" height="294" fill="#ffffff"/>
+<rect x="20" y="44" width="220" height="190" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="7 5"/><text x="130" y="30" class="s b mid">the class: a blueprint</text><text x="36" y="74" class="code b blue">class Wheel</text><circle cx="130" cy="140" r="42" fill="none" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="130" cy="140" r="9" fill="none" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="4 4"/><text x="130" y="212" class="code mid">size = ?</text><text x="470" y="30" class="s b mid">objects: real things built from it</text><g class="o1"><path class="lnb" d="M246 112 L404 92" marker-end="url(#ab)"/><text x="322" y="84" class="code mid">new Wheel(4)</text><circle cx="446" cy="92" r="34" fill="#f1f5f9" stroke="#0f172a" stroke-width="6"/><circle cx="446" cy="92" r="7" fill="#0f172a"/><text x="500" y="97" class="code b">size = 4</text></g><g class="o2"><path class="lnb" d="M246 172 L390 196" marker-end="url(#ab)"/><text x="316" y="212" class="code mid">new Wheel(6)</text><circle cx="446" cy="198" r="48" fill="#f1f5f9" stroke="#0f172a" stroke-width="6"/><circle cx="446" cy="198" r="8" fill="#0f172a"/><text x="512" y="203" class="code b">size = 6</text></g><text x="320" y="278" class="s mid">One class, as many objects as you like. Each object keeps its own values.</text>
+</svg>

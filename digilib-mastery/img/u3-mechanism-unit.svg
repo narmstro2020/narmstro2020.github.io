@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" role="img" aria-label="Left: an elevator carriage sliding up and down beside a ruler marked in meters. Right: an arm swinging beside a scale marked in rotations. Each mechanism is measured in its own unit.">
+<style>
+text{font-family:system-ui,sans-serif;font-size:14px;fill:#1f2933}
+.h{font-size:16px;font-weight:700}.s{font-size:13px;fill:#52606d}.w{font-weight:700}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.c{text-anchor:middle}.e{text-anchor:end}
+.b{fill:#dbeafe;stroke:#2563eb;stroke-width:2}.bt{fill:#1d4ed8}.bl{stroke:#2563eb;stroke-width:3;fill:none}
+.o{fill:#ffedd5;stroke:#c2410c;stroke-width:2}.ot{fill:#c2410c}.ol{stroke:#c2410c;stroke-width:3;fill:none}
+.g{fill:#f1f3f5;stroke:#8793a0;stroke-width:2}.gl{stroke:#8793a0;stroke-width:2;fill:none}
+.d{stroke-dasharray:6 5}
+.car{animation:cu 6s ease-in-out infinite alternate}.arm{transform-origin:470px 220px;animation:au 6s ease-in-out infinite alternate}
+@keyframes cu{0%,10%{transform:translate(0,0)}90%,100%{transform:translate(0,-120px)}}
+@keyframes au{0%,10%{transform:rotate(0)}90%,100%{transform:rotate(-90deg)}}
+@media (prefers-reduced-motion: reduce){.car{animation:none;transform:translate(0,-60px)}.arm{animation:none;transform:rotate(-45deg)}}</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8793a0"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+</defs>
+<rect width="640" height="330" fill="#fff"/>
+
+<text x="320" y="26" class="h c">The mechanism unit: what one "1" means</text>
+<text x="150" y="56" class="c w bt">Elevator: meters</text>
+<line x1="150" y1="80" x2="150" y2="258" class="gl"/><line x1="150" y1="250" x2="162" y2="250" class="gl"/><text x="168" y="254" class="s">0 m</text><line x1="150" y1="210" x2="162" y2="210" class="gl"/><text x="168" y="214" class="s">0.5 m</text><line x1="150" y1="170" x2="162" y2="170" class="gl"/><text x="168" y="174" class="s">1 m</text><line x1="150" y1="130" x2="162" y2="130" class="gl"/><text x="168" y="134" class="s">1.5 m</text><line x1="150" y1="90" x2="162" y2="90" class="gl"/><text x="168" y="94" class="s">2 m</text>
+<line x1="78" y1="76" x2="78" y2="262" class="gl"/><line x1="134" y1="76" x2="134" y2="262" class="gl"/>
+<rect class="car" x="82" y="226" width="48" height="26" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="150" y="290" class="c s">position 1 = one meter up</text>
+<line x1="320" y1="50" x2="320" y2="300" class="gl d"/>
+<text x="490" y="56" class="c w ot">Arm: rotations</text>
+<path d="M590 220 A120 120 0 0 0 470 100" class="gl"/>
+<line x1="590" y1="220" x2="602" y2="220" class="gl"/><line x1="470" y1="100" x2="470" y2="88" class="gl"/><line x1="554.9" y1="135.1" x2="563.3" y2="126.7" class="gl"/>
+<text x="608" y="224" class="s">0</text><text x="470" y="82" class="c s">0.25</text><text x="567" y="122" class="s">0.125</text>
+<line class="arm" x1="470" y1="220" x2="574" y2="220" stroke="#c2410c" stroke-width="12" stroke-linecap="round"/>
+<circle cx="470" cy="220" r="12" class="g"/><circle cx="470" cy="220" r="4" fill="#1f2933"/>
+<text x="490" y="290" class="c s">position 1 = one full turn of the arm</text>
+<text x="320" y="318" class="c s">One setting says how many times the motor turns for one unit of travel.</text>
+
+</svg>

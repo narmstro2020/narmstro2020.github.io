@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" font-family="system-ui, sans-serif" font-size="15" fill="#111827">
+  <style>
+    .lamp-blink { opacity: 1; }
+    .lamp-breathe { opacity: 1; }
+    .cursor { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .cursor { opacity: 1; animation: sweep 6s linear infinite; }
+      .lamp-blink { animation: blink 3s steps(1, end) infinite; }
+      .lamp-breathe { animation: breathe 3s ease-in-out infinite; }
+    }
+    @keyframes sweep { from { transform: translateX(0px); } to { transform: translateX(380px); } }
+    @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.08; } 100% { opacity: 1; } }
+    @keyframes breathe { 0% { opacity: 0.08; } 50% { opacity: 1; } 100% { opacity: 0.08; } }
+  </style>
+  <rect width="640" height="340" fill="#ffffff"/>
+
+  <!-- one period bracket -->
+  <path d="M130,34 V24 H320 V34" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="225" y="18" text-anchor="middle" fill="#1d4ed8" font-weight="700">one period</text>
+  <path d="M320,34 V24 H510 V34" fill="none" stroke="#9ca3af" stroke-width="2"/>
+  <text x="415" y="18" text-anchor="middle" fill="#6b7280">the next period</text>
+  <line x1="320" y1="40" x2="320" y2="300" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5 5"/>
+
+  <text x="566" y="18" text-anchor="middle" fill="#6b7280" font-size="14">the light</text>
+
+  <!-- Steady -->
+  <text x="20" y="80" font-weight="700">Steady</text>
+  <text x="20" y="99" font-size="13" fill="#6b7280">always on</text>
+  <rect x="130" y="50" width="380" height="60" fill="#f9fafb" stroke="#e5e7eb"/>
+  <path d="M130,58 H510" fill="none" stroke="#1d4ed8" stroke-width="3.5"/>
+  <circle cx="566" cy="80" r="23" fill="#ffffff" stroke="#9ca3af" stroke-width="2"/>
+  <circle cx="566" cy="80" r="19" fill="#f59e0b"/>
+
+  <!-- Blink -->
+  <text x="20" y="165" font-weight="700">Blink</text>
+  <text x="20" y="184" font-size="13" fill="#6b7280">on half, off half</text>
+  <rect x="130" y="135" width="380" height="60" fill="#f9fafb" stroke="#e5e7eb"/>
+  <path d="M130,143 H225 V187 H320 V143 H415 V187 H510" fill="none" stroke="#1d4ed8" stroke-width="3.5" stroke-linejoin="round"/>
+  <circle cx="566" cy="165" r="23" fill="#ffffff" stroke="#9ca3af" stroke-width="2"/>
+  <circle class="lamp-blink" cx="566" cy="165" r="19" fill="#f59e0b"/>
+
+  <!-- Breathe -->
+  <text x="20" y="250" font-weight="700">Breathe</text>
+  <text x="20" y="269" font-size="13" fill="#6b7280">fades up, down</text>
+  <rect x="130" y="220" width="380" height="60" fill="#f9fafb" stroke="#e5e7eb"/>
+  <path d="M130,272 C177.5,272 177.5,228 225,228 C272.5,228 272.5,272 320,272 C367.5,272 367.5,228 415,228 C462.5,228 462.5,272 510,272" fill="none" stroke="#1d4ed8" stroke-width="3.5"/>
+  <circle cx="566" cy="250" r="23" fill="#ffffff" stroke="#9ca3af" stroke-width="2"/>
+  <circle class="lamp-breathe" cx="566" cy="250" r="19" fill="#f59e0b"/>
+
+  <!-- moving time cursor -->
+  <line class="cursor" x1="130" y1="44" x2="130" y2="286" stroke="#111827" stroke-width="2"/>
+
+  <!-- axes -->
+  <text x="124" y="62" text-anchor="end" font-size="13" fill="#6b7280">bright</text>
+  <text x="124" y="108" text-anchor="end" font-size="13" fill="#6b7280">dark</text>
+  <path d="M130,312 H500 M492,306 L502,312 L492,318" fill="none" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="320" y="332" text-anchor="middle" font-size="13" fill="#6b7280">time</text>
+</svg>

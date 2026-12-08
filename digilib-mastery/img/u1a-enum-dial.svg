@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 310" font-family="system-ui, sans-serif" font-size="15" fill="#111827">
+  <style>
+    .pointer { transform-origin: 180px 190px; transform: rotate(0deg); }
+    .v1, .v3 { opacity: 0; }
+    .v2 { opacity: 1; }
+    @media (prefers-reduced-motion: no-preference) {
+      .pointer { animation: turn 6s ease-in-out infinite; }
+      .v1 { animation: show1 6s linear infinite; }
+      .v2 { animation: show2 6s linear infinite; }
+      .v3 { animation: show3 6s linear infinite; }
+    }
+    @keyframes turn {
+      0%, 27% { transform: rotate(-58deg); }
+      33%, 60% { transform: rotate(0deg); }
+      66%, 93% { transform: rotate(58deg); }
+      100% { transform: rotate(-58deg); }
+    }
+    @keyframes show1 { 0%, 29% { opacity: 1; } 31%, 97% { opacity: 0; } 100% { opacity: 1; } }
+    @keyframes show2 { 0%, 31% { opacity: 0; } 33%, 62% { opacity: 1; } 64%, 100% { opacity: 0; } }
+    @keyframes show3 { 0%, 64% { opacity: 0; } 66%, 97% { opacity: 1; } 100% { opacity: 0; } }
+  </style>
+  <rect width="640" height="310" fill="#ffffff"/>
+
+  <text x="180" y="28" text-anchor="middle" font-weight="700">A dial with three positions</text>
+
+  <g font-family="ui-monospace, Menlo, monospace" font-size="15" font-weight="700">
+    <text x="62" y="118" text-anchor="middle">OFF</text>
+    <text x="180" y="64" text-anchor="middle">AUTO</text>
+    <text x="300" y="118" text-anchor="middle">TELEOP</text>
+  </g>
+  <circle cx="180" cy="190" r="92" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+  <!-- click marks at -58, 0, 58 degrees -->
+  <line x1="180" y1="98" x2="180" y2="116" stroke="#111827" stroke-width="3"/>
+  <line x1="180" y1="98" x2="180" y2="116" stroke="#111827" stroke-width="3" transform="rotate(-58 180 190)"/>
+  <line x1="180" y1="98" x2="180" y2="116" stroke="#111827" stroke-width="3" transform="rotate(58 180 190)"/>
+  <g class="pointer">
+    <path d="M180,122 L192,190 L168,190 z" fill="#1d4ed8"/>
+  </g>
+  <circle cx="180" cy="190" r="16" fill="#1d4ed8"/>
+  <text x="180" y="304" text-anchor="middle" font-size="13" fill="#6b7280">It clicks into one position. There is nothing in between.</text>
+
+  <text x="500" y="70" text-anchor="middle" font-weight="700">The variable holds</text>
+  <rect x="400" y="86" width="200" height="86" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <rect x="400" y="86" width="74" height="26" rx="8" fill="#1d4ed8"/>
+  <text x="437" y="104" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, monospace" font-size="14">mode</text>
+  <g font-family="ui-monospace, Menlo, monospace" font-size="17" font-weight="700" text-anchor="middle">
+    <text class="v1" x="500" y="148">Mode.OFF</text>
+    <text class="v2" x="500" y="148">Mode.AUTO</text>
+    <text class="v3" x="500" y="148">Mode.TELEOP</text>
+  </g>
+
+  <rect x="400" y="204" width="200" height="60" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="500" y="230" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="15" fill="#6b7280" text-decoration="line-through">Mode.TURBO</text>
+  <text x="500" y="252" text-anchor="middle" font-size="13" fill="#6b7280">not on the dial: Java refuses it</text>
+</svg>

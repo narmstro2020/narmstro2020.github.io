@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 290" role="img" aria-label="A class drawn as a box with a public item and a private item. Code in another file can reach the public item and is blocked from the private one.">
+<title>A class drawn as a box with a public item and a private item. Code in another file can reach the public item and is blocked from the private one.</title>
+<style>
+text { font-family: system-ui, sans-serif; font-size: 14px; fill: #0f172a; }
+.s { font-size: 13px; fill: #334155; }
+.h { font-size: 16px; font-weight: 700; }
+.b { font-weight: 700; }
+.m { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; }
+.blue { fill: #1d4ed8; }
+.amber { fill: #92400e; }
+.mid { text-anchor: middle; }
+.box { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.5; }
+.hi { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; }
+.warn { fill: #fef3c7; stroke: #b45309; stroke-width: 2; }
+.white { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; }
+.ln { stroke: #64748b; stroke-width: 2; fill: none; }
+.lnb { stroke: #1d4ed8; stroke-width: 2.5; fill: none; }
+.lna { stroke: #b45309; stroke-width: 2.5; fill: none; }
+.thin { stroke: #64748b; stroke-width: 1.2; fill: none; }
+.code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 16px; }</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d4ed8"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b45309"/></marker>
+</defs>
+<rect width="640" height="290" fill="#ffffff"/>
+<rect class="box" x="290" y="30" width="330" height="216" rx="10"/><text x="306" y="58" class="code">class Toolbox</text><rect class="hi" x="330" y="76" width="270" height="54" rx="8"/><text x="346" y="109" class="code"><tspan class="b blue">public</tspan> size</text><rect class="warn" x="330" y="168" width="270" height="54" rx="8"/><text x="346" y="201" class="code"><tspan class="b amber">private</tspan> secretCode</text><rect class="white" x="20" y="96" width="150" height="84" rx="10"/><text x="95" y="132" class="mid b">Code in</text><text x="95" y="152" class="mid b">another file</text><path class="lnb" d="M174 122 L324 104" marker-end="url(#ab)"/><text x="232" y="96" class="s b blue mid">allowed</text><path class="lna" d="M174 156 L276 188" marker-end="url(#aa)"/><path class="lna" d="M278 178 l20 22 M298 178 l-20 22" stroke-width="4"/><text x="222" y="204" class="s b amber mid">blocked</text><text x="320" y="274" class="s mid">public: any code may use it.   private: only code inside this class may use it.</text>
+</svg>

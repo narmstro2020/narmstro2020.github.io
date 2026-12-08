@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 284" role="img" aria-label="Your Java files go into the compiler. With no mistakes the result is BUILD SUCCESSFUL and a program. With a mistake the result is BUILD FAILED and a list of errors.">
+<title>Your Java files go into the compiler. With no mistakes the result is BUILD SUCCESSFUL and a program. With a mistake the result is BUILD FAILED and a list of errors.</title>
+<style>
+text { font-family: system-ui, sans-serif; font-size: 14px; fill: #0f172a; }
+.s { font-size: 13px; fill: #334155; }
+.h { font-size: 16px; font-weight: 700; }
+.b { font-weight: 700; }
+.m { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; }
+.blue { fill: #1d4ed8; }
+.amber { fill: #92400e; }
+.mid { text-anchor: middle; }
+.box { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.5; }
+.hi { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; }
+.warn { fill: #fef3c7; stroke: #b45309; stroke-width: 2; }
+.white { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; }
+.ln { stroke: #64748b; stroke-width: 2; fill: none; }
+.lnb { stroke: #1d4ed8; stroke-width: 2.5; fill: none; }
+.lna { stroke: #b45309; stroke-width: 2.5; fill: none; }
+.thin { stroke: #64748b; stroke-width: 1.2; fill: none; }
+
+.doc { animation: go 7s infinite ease-in-out; }
+@keyframes go { 0%, 10% { transform: translate(0, 0); opacity: 1; } 40% { transform: translate(220px, 0); opacity: 1; } 50%, 100% { transform: translate(220px, 44px); opacity: 0; } }
+.ok { opacity: 0; animation: ok 7s infinite; }
+@keyframes ok { 0%, 55% { opacity: 0; } 62%, 88% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .doc, .ok { animation: none; opacity: 0; } }
+</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d4ed8"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b45309"/></marker>
+</defs>
+<rect width="640" height="284" fill="#ffffff"/>
+<rect class="box" x="20" y="92" width="160" height="88" rx="10"/><text x="100" y="126" class="b mid">Your .java files</text><text x="100" y="150" class="s mid">the text you typed</text><rect class="hi" x="240" y="92" width="160" height="88" rx="10"/><text x="320" y="126" class="b mid blue">The compiler</text><text x="320" y="150" class="s mid">reads every line</text><rect class="hi" x="460" y="24" width="164" height="92" rx="10"/><text x="542" y="54" class="b mid blue">BUILD SUCCESSFUL</text><text x="542" y="78" class="s mid">a program the</text><text x="542" y="96" class="s mid">computer can run</text><rect class="warn" x="460" y="156" width="164" height="92" rx="10"/><text x="542" y="186" class="b mid amber">BUILD FAILED</text><text x="542" y="210" class="s mid">a list of errors:</text><text x="542" y="228" class="s mid">file, line, what is wrong</text><path class="ln" d="M184 136 H234" marker-end="url(#ag)"/><path class="lnb" d="M404 122 L454 84" marker-end="url(#ab)"/><path class="lna" d="M404 150 L454 188" marker-end="url(#aa)"/><text x="424" y="78" class="s blue" text-anchor="end">no mistakes</text><text x="424" y="206" class="s amber" text-anchor="end">a mistake</text><g class="doc"><path d="M88 52 h14 l8 8 v20 h-22 z" fill="#fff" stroke="#1d4ed8" stroke-width="2"/><path d="M93 66 h12 M93 72 h12" stroke="#1d4ed8" stroke-width="1.5"/></g><rect class="ok" x="454" y="18" width="176" height="104" rx="14" fill="none" stroke="#1d4ed8" stroke-width="4"/><text x="320" y="268" class="s mid">Compiling turns text that people read into a program that the computer runs.</text>
+</svg>

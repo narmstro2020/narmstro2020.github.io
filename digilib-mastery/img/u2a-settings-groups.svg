@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="#1b2330" viewBox="0 0 640 300" role="img" aria-label="A settings object with groups inside it and one setting inside a group; each dot in the name steps one level in">
+<style>text{font-family:system-ui,sans-serif}.m{font-family:ui-monospace,Menlo,Consolas,monospace}</style>
+<rect width="640" height="300" fill="#fff"/>
+<text x="20" y="28" font-size="17" font-weight="700">Settings inside groups (a made-up example)</text>
+<rect x="16" y="44" width="608" height="160" rx="10" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+<text x="32" y="68" class="m" font-size="16" font-weight="700">settings</text>
+<text x="122" y="68" font-size="13">the whole set, one object</text>
+<rect x="32" y="82" width="280" height="108" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="46" y="106" class="m" font-size="16" font-weight="700" fill="#1d4ed8">Display</text>
+<text x="126" y="106" font-size="13">a group</text>
+<rect x="46" y="118" width="252" height="28" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="56" y="137" class="m" font-size="14" font-weight="700">Brightness</text><text x="288" y="137" text-anchor="end" class="m" font-size="14">0.8</text>
+<rect x="46" y="152" width="252" height="28" rx="5" fill="#fff" stroke="#5f6b7a" stroke-width="1.5"/>
+<text x="56" y="171" class="m" font-size="14">TextSize</text><text x="288" y="171" text-anchor="end" class="m" font-size="14">14</text>
+<rect x="328" y="82" width="280" height="108" rx="8" fill="#fff" stroke="#5f6b7a" stroke-width="2"/>
+<text x="342" y="106" class="m" font-size="16" font-weight="700">Sound</text>
+<text x="402" y="106" font-size="13">another group</text>
+<rect x="342" y="118" width="252" height="28" rx="5" fill="#fff" stroke="#5f6b7a" stroke-width="1.5"/>
+<text x="352" y="137" class="m" font-size="14">Volume</text><text x="584" y="137" text-anchor="end" class="m" font-size="14">0.5</text>
+<!-- path -->
+<rect x="60" y="226" width="520" height="56" rx="8" fill="#f6f7f9" stroke="#c7d0db" stroke-width="1.5"/>
+<text x="320" y="252" text-anchor="middle" class="m" font-size="17">settings<tspan fill="#1d4ed8" font-weight="700">.</tspan>Display<tspan fill="#1d4ed8" font-weight="700">.</tspan>Brightness = 0.8;</text>
+<text x="320" y="272" text-anchor="middle" font-size="13" fill="#1d4ed8">each dot steps one level in: the object, its group, the setting</text>
+</svg>

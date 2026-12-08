@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 214" role="img" aria-label="The words Field.LENGTH with labels: Field is the class that owns the value, the dot means look inside, LENGTH is the name of the value.">
+<title>The words Field.LENGTH with labels: Field is the class that owns the value, the dot means look inside, LENGTH is the name of the value.</title>
+<style>
+text { font-family: system-ui, sans-serif; font-size: 14px; fill: #0f172a; }
+.s { font-size: 13px; fill: #334155; }
+.h { font-size: 16px; font-weight: 700; }
+.b { font-weight: 700; }
+.m { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; }
+.blue { fill: #1d4ed8; }
+.amber { fill: #92400e; }
+.mid { text-anchor: middle; }
+.box { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.5; }
+.hi { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; }
+.warn { fill: #fef3c7; stroke: #b45309; stroke-width: 2; }
+.white { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; }
+.ln { stroke: #64748b; stroke-width: 2; fill: none; }
+.lnb { stroke: #1d4ed8; stroke-width: 2.5; fill: none; }
+.lna { stroke: #b45309; stroke-width: 2.5; fill: none; }
+.thin { stroke: #64748b; stroke-width: 1.2; fill: none; }
+.tok { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 30px; font-weight: 700; }</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d4ed8"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b45309"/></marker>
+</defs>
+<rect width="640" height="214" fill="#ffffff"/>
+<text x="320" y="28" class="h mid">Reading a static value from another class</text><text x="214" y="112" class="tok"><tspan class="blue">Field</tspan>.<tspan class="blue">LENGTH</tspan></text><path class="thin" d="M258 122 v26 h-46"/><text x="204" y="153" class="s" text-anchor="end">the class that owns it</text><path class="thin" d="M313 84 v-24"/><text x="313" y="54" class="s mid">the dot means "look inside"</text><path class="thin" d="M380 122 v26 h46"/><text x="434" y="153" class="s">the name of the value</text><text x="320" y="196" class="s mid">static: the value belongs to the class itself, so you ask the class for it by name.</text>
+</svg>

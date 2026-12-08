@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="#1b2330" viewBox="0 0 640 330" role="img" aria-label="Compressed air flows through a solenoid valve into a cylinder; the robot code switches the valve through a pneumatics module">
+<style>text{font-family:system-ui,sans-serif}</style>
+<defs>
+<marker id="ab" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto"><path d="M0,0 L18,9 L0,18 z" fill="#1d4ed8"/></marker>
+<marker id="ag" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto"><path d="M0,0 L14,7 L0,14 z" fill="#5f6b7a"/></marker>
+</defs>
+<rect width="640" height="330" fill="#fff"/>
+<!-- air row -->
+<rect x="20" y="50" width="130" height="80" rx="30" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="85" y="86" text-anchor="middle" font-size="15" font-weight="700">Compressed</text>
+<text x="85" y="106" text-anchor="middle" font-size="15" font-weight="700">air</text>
+<line x1="150" y1="90" x2="226" y2="90" stroke="#1d4ed8" stroke-width="6" marker-end="url(#ab)"/>
+<rect x="236" y="50" width="130" height="80" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="301" y="86" text-anchor="middle" font-size="15" font-weight="700">Valve</text>
+<text x="301" y="108" text-anchor="middle" font-size="13">lets air through</text>
+<line x1="366" y1="90" x2="424" y2="90" stroke="#1d4ed8" stroke-width="6" marker-end="url(#ab)"/>
+<rect x="434" y="58" width="120" height="64" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<rect x="500" y="63" width="14" height="54" fill="#1d4ed8"/>
+<rect x="514" y="84" width="90" height="12" fill="#1d4ed8"/>
+<rect x="604" y="70" width="10" height="40" rx="2" fill="#1d4ed8"/>
+<text x="494" y="44" text-anchor="middle" font-size="15" font-weight="700">Cylinder</text>
+<text x="536" y="146" text-anchor="middle" font-size="13">air pushes the rod out</text>
+<!-- solenoid coil under valve -->
+<rect x="266" y="130" width="70" height="36" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+<path d="M274,148 q6,-14 12,0 q6,14 12,0 q6,-14 12,0 q6,14 12,0" fill="none" stroke="#5f6b7a" stroke-width="2"/>
+<text x="256" y="153" text-anchor="end" font-size="13">solenoid: an electromagnet</text>
+<text x="256" y="171" text-anchor="end" font-size="13">that moves the valve</text>
+<!-- electric row -->
+<line x1="301" y1="232" x2="301" y2="176" stroke="#5f6b7a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ag)"/>
+<rect x="216" y="236" width="170" height="70" rx="6" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+<text x="301" y="266" text-anchor="middle" font-size="15" font-weight="700">Pneumatics module</text>
+<text x="301" y="288" text-anchor="middle" font-size="13">switches the power</text>
+<line x1="150" y1="271" x2="206" y2="271" stroke="#5f6b7a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ag)"/>
+<rect x="20" y="236" width="130" height="70" rx="6" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+<text x="85" y="266" text-anchor="middle" font-size="15" font-weight="700">Robot code</text>
+<text x="85" y="288" text-anchor="middle" font-size="13">says on or off</text>
+<!-- legend -->
+<line x1="430" y1="262" x2="470" y2="262" stroke="#1d4ed8" stroke-width="6"/>
+<text x="480" y="267" font-size="13">air</text>
+<line x1="430" y1="288" x2="470" y2="288" stroke="#5f6b7a" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="480" y="293" font-size="13">electrical signal</text>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" role="img" aria-label="One constants class holds the facts about a mechanism and three other pieces of code read them by name">
+<style>text{font-family:system-ui,sans-serif;fill:#111827;font-size:14px}.s{font-size:13px;fill:#374151}.b{font-weight:700}.m{font-family:ui-monospace,Menlo,Consolas,monospace}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d4ed8"/></marker></defs>
+<rect width="640" height="260" fill="#fff"/>
+<rect x="30" y="30" width="270" height="170" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5"/>
+<text x="46" y="58" class="b">ArmConstants</text><text x="156" y="58" class="s">one class of facts</text>
+<path d="M30 70H300" stroke="#1d4ed8" stroke-width="1.5"/>
+<g class="m"><text x="46" y="100">MOTOR_ID</text><text x="46" y="134">SENSOR_PORT</text><text x="46" y="168">MAX_SPEED</text></g>
+<g fill="#fff" stroke="#1d4ed8"><rect x="216" y="82" width="68" height="26" rx="4"/><rect x="216" y="116" width="68" height="26" rx="4"/><rect x="216" y="150" width="68" height="26" rx="4"/></g>
+<g class="m b" text-anchor="middle"><text x="250" y="100">12</text><text x="250" y="134">3</text><text x="250" y="168">2.5</text></g>
+<g fill="#f3f4f6" stroke="#6b7280" stroke-width="2"><rect x="440" y="30" width="170" height="44" rx="8"/><rect x="440" y="93" width="170" height="44" rx="8"/><rect x="440" y="156" width="170" height="44" rx="8"/></g>
+<g text-anchor="middle"><text x="525" y="57">the arm's code</text><text x="525" y="120">a test</text><text x="525" y="183">the dashboard</text></g>
+<g fill="none" stroke="#6b7280" stroke-width="2.5"><path d="M440 52H370V95H306" marker-end="url(#a)"/><path d="M440 115H306" marker-end="url(#a)"/><path d="M440 178H370V135H306" marker-end="url(#a)"/></g>
+<text x="320" y="224" text-anchor="middle">Other code reads each value by its name.</text>
+<text x="320" y="246" text-anchor="middle">The motor moved to a different id? Change one value, in one file.</text>
+</svg>

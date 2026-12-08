@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 310" font-family="system-ui, sans-serif" font-size="15" fill="#111827">
+  <defs>
+    <marker id="ab" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" markerWidth="13" markerHeight="13" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker>
+    <marker id="ag" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" markerWidth="13" markerHeight="13" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker>
+  </defs>
+  <rect width="640" height="310" fill="#ffffff"/>
+
+  <rect x="220" y="62" width="200" height="92" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+  <rect x="220" y="62" width="90" height="28" rx="8" fill="#6b7280"/>
+  <text x="265" y="81" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, monospace" font-size="14">driver</text>
+  <rect x="250" y="100" width="140" height="40" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="320" y="126" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="16">"Sam"</text>
+
+  <g transform="rotate(-5 380 42)">
+    <rect x="322" y="20" width="118" height="44" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/>
+    <text x="381" y="48" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="16" font-weight="700">@NonNull</text>
+  </g>
+  <text x="456" y="34" font-size="14" fill="#4b5563">an annotation:</text>
+  <text x="456" y="52" font-size="14" fill="#4b5563">a note stuck on the code</text>
+
+  <path d="M250,160 L175,198" stroke="#1d4ed8" stroke-width="2.5" fill="none" marker-end="url(#ab)"/>
+  <path d="M390,160 L465,198" stroke="#9ca3af" stroke-width="2.5" fill="none" stroke-dasharray="7 6" marker-end="url(#ag)"/>
+
+  <rect x="24" y="204" width="286" height="88" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="167" y="230" text-anchor="middle" font-weight="700">The editor (IntelliJ)</text>
+  <text x="167" y="254" text-anchor="middle">reads the note and underlines</text>
+  <text x="167" y="274" text-anchor="middle">code that might put null here</text>
+
+  <rect x="330" y="204" width="286" height="88" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+  <text x="473" y="230" text-anchor="middle" font-weight="700">The running robot</text>
+  <text x="473" y="254" text-anchor="middle">never looks at the note.</text>
+  <text x="473" y="274" text-anchor="middle">Nothing is checked.</text>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" font-family="system-ui, sans-serif" font-size="15" fill="#111827">
+  <defs>
+    <marker id="a" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" markerWidth="13" markerHeight="13" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker>
+  </defs>
+  <rect width="640" height="320" fill="#ffffff"/>
+
+  <text x="120" y="30" text-anchor="middle" font-weight="700">One class</text>
+  <text x="120" y="50" text-anchor="middle" font-size="13" fill="#6b7280">the blueprint: written once</text>
+  <rect x="24" y="100" width="192" height="130" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="120" y="128" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-weight="700">Wheel</text>
+  <line x1="40" y1="140" x2="200" y2="140" stroke="#9ca3af"/>
+  <text x="44" y="168" font-family="ui-monospace, Menlo, monospace" font-size="14">name</text>
+  <rect x="120" y="152" width="80" height="24" rx="4" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="4 3"/>
+  <text x="44" y="206" font-family="ui-monospace, Menlo, monospace" font-size="14">motorId</text>
+  <rect x="120" y="190" width="80" height="24" rx="4" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="4 3"/>
+  <text x="120" y="254" text-anchor="middle" font-size="13" fill="#6b7280">says which slots exist,</text>
+  <text x="120" y="272" text-anchor="middle" font-size="13" fill="#6b7280">holds no values itself</text>
+
+  <path d="M222,150 L392,74" fill="none" stroke="#6b7280" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M222,165 L392,165" fill="none" stroke="#6b7280" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M222,180 L392,256" fill="none" stroke="#6b7280" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="282" y="152" width="50" height="26" rx="13" fill="#ffffff" stroke="#6b7280"/>
+  <text x="307" y="170" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="14">new</text>
+
+  <text x="510" y="30" text-anchor="middle" font-weight="700">Many objects</text>
+  <text x="510" y="50" text-anchor="middle" font-size="13" fill="#6b7280">each has its own values</text>
+
+  <g font-family="ui-monospace, Menlo, monospace" font-size="14">
+    <rect x="400" y="62" width="220" height="68" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="416" y="88">name</text><text x="604" y="88" text-anchor="end" font-weight="700">"left"</text>
+    <text x="416" y="114">motorId</text><text x="604" y="114" text-anchor="end" font-weight="700">3</text>
+
+    <rect x="400" y="146" width="220" height="68" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="416" y="172">name</text><text x="604" y="172" text-anchor="end" font-weight="700">"right"</text>
+    <text x="416" y="198">motorId</text><text x="604" y="198" text-anchor="end" font-weight="700">4</text>
+
+    <rect x="400" y="230" width="220" height="68" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="416" y="256">name</text><text x="604" y="256" text-anchor="end" font-weight="700">"back"</text>
+    <text x="416" y="282">motorId</text><text x="604" y="282" text-anchor="end" font-weight="700">7</text>
+  </g>
+</svg>

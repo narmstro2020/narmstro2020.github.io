@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" role="img" aria-label="A quick command ends at once; a waiting command runs until the mechanism has arrived">
+<style>
+text{font-family:system-ui,sans-serif;font-size:14px;fill:#1f2933}
+.s{font-size:13px;fill:#495057}
+.b{font-weight:600}
+.w{fill:#ffffff;font-weight:600}
+.cur{animation:sweep 7s linear infinite}
+@keyframes sweep{0%{transform:translateX(0)}85%,100%{transform:translateX(420px)}}
+@media (prefers-reduced-motion: reduce){.cur{animation:none;display:none}}
+</style>
+<rect width="640" height="340" fill="#ffffff"/>
+<text x="320" y="24" text-anchor="middle" class="b" style="font-size:16px">Two kinds of command for the same move</text>
+<g stroke="#adb5bd" stroke-width="1.5" stroke-dasharray="5 4"><line x1="220" y1="44" x2="220" y2="282"/><line x1="460" y1="44" x2="460" y2="282"/></g>
+<!-- rows: label column to 170, timeline 180..600 -->
+<text x="24" y="82" class="b">The mechanism</text>
+<rect x="180" y="60" width="40" height="36" fill="#e9ecef"/>
+<rect x="220" y="60" width="240" height="36" fill="#1971c2"/><text x="340" y="83" text-anchor="middle" class="w">moving</text>
+<rect x="460" y="60" width="140" height="36" fill="#2f9e44"/><text x="530" y="83" text-anchor="middle" class="w">settled</text>
+<text x="24" y="152" class="b">A quick command</text>
+<text x="24" y="170" class="s">switch, then finish</text>
+<rect x="180" y="130" width="420" height="36" fill="#f8f9fa" stroke="#dee2e6"/>
+<rect x="220" y="130" width="14" height="36" fill="#e8590c"/>
+<text x="244" y="153" class="s">finished at once: the mechanism is still on its way</text>
+<text x="24" y="222" class="b">A waiting command</text>
+<text x="24" y="240" class="s">switch, then wait</text>
+<rect x="180" y="200" width="420" height="36" fill="#f8f9fa" stroke="#dee2e6"/>
+<rect x="220" y="200" width="240" height="36" fill="#e8590c"/><text x="340" y="223" text-anchor="middle" class="w">running: waiting</text>
+<text x="470" y="223" class="s">finished here</text>
+<line x1="180" y1="282" x2="604" y2="282" stroke="#495057" stroke-width="2"/><path d="M604 282 l-9 -5 v10 z" fill="#495057"/>
+<text x="220" y="302" text-anchor="middle" class="s">command starts</text>
+<text x="460" y="302" text-anchor="middle" class="s">mechanism arrives</text>
+<text x="604" y="302" text-anchor="end" class="s">time</text>
+<text x="320" y="328" text-anchor="middle" class="s">Whatever comes after a waiting command can count on the move being over.</text>
+<line class="cur" x1="180" y1="44" x2="180" y2="282" stroke="#343a40" stroke-width="3"/>
+</svg>

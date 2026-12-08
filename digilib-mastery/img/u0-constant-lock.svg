@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-label="A box named TEAM holding 829 with a padlock marked final. A new value, 830, moves towards the box and is turned away.">
+<title>A box named TEAM holding 829 with a padlock marked final. A new value, 830, moves towards the box and is turned away.</title>
+<style>
+text { font-family: system-ui, sans-serif; font-size: 14px; fill: #0f172a; }
+.s { font-size: 13px; fill: #334155; }
+.h { font-size: 16px; font-weight: 700; }
+.b { font-weight: 700; }
+.m { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; }
+.blue { fill: #1d4ed8; }
+.amber { fill: #92400e; }
+.mid { text-anchor: middle; }
+.box { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.5; }
+.hi { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; }
+.warn { fill: #fef3c7; stroke: #b45309; stroke-width: 2; }
+.white { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; }
+.ln { stroke: #64748b; stroke-width: 2; fill: none; }
+.lnb { stroke: #1d4ed8; stroke-width: 2.5; fill: none; }
+.lna { stroke: #b45309; stroke-width: 2.5; fill: none; }
+.thin { stroke: #64748b; stroke-width: 1.2; fill: none; }
+
+.code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 17px; }
+.val { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 40px; font-weight: 700; text-anchor: middle; }
+.chip { animation: bounce 6s infinite ease-in-out; }
+@keyframes bounce { 0%, 15% { transform: translateX(0); } 45% { transform: translateX(118px); } 50% { transform: translateX(122px); } 70%, 100% { transform: translateX(0); } }
+.no { animation: no 6s infinite; }
+@keyframes no { 0%, 44% { opacity: 0; } 48%, 75% { opacity: 1; } 85%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .chip, .no { animation: none; } .no { opacity: 1; } }
+</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d4ed8"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b45309"/></marker>
+</defs>
+<rect width="640" height="240" fill="#ffffff"/>
+<rect class="hi" x="250" y="62" width="170" height="112" rx="10"/><rect x="264" y="44" width="74" height="30" rx="6" fill="#1d4ed8"/><text x="301" y="65" class="code mid" style="fill:#fff">TEAM</text><text x="335" y="136" class="val blue">829</text><path d="M385 50 v-8 a11 11 0 0 1 22 0 v8" fill="none" stroke="#b45309" stroke-width="4"/><rect x="379" y="50" width="34" height="26" rx="5" fill="#b45309"/><circle cx="396" cy="63" r="4" fill="#fff"/><text x="396" y="22" class="s b amber mid">final</text><g class="chip"><rect class="warn" x="40" y="96" width="76" height="44" rx="8"/><text x="78" y="125" class="code mid b">830</text></g><g class="no"><path class="lna" d="M222 104 l24 28 M246 104 l-24 28"/></g><text x="78" y="166" class="s mid">a new value</text><text x="78" y="185" class="s mid">is refused</text><path class="lnb" d="M426 118 H516" marker-end="url(#ab)"/><text x="528" y="114" class="s">reading it</text><text x="528" y="133" class="s">is always fine</text><text x="320" y="222" class="s mid">A constant is a box that is filled once and then locked.</text>
+</svg>

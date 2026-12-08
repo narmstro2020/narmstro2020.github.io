@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="#1b2330" viewBox="0 0 640 290" role="img" aria-label="A cylinder whose rod moves between retracted and extended">
+<style>
+text{font-family:system-ui,sans-serif}
+.rod{animation:mv 6s ease-in-out infinite}
+@keyframes mv{0%,15%{transform:translateX(0)}35%,65%{transform:translateX(150px)}85%,100%{transform:translateX(0)}}
+.c1{animation:l1 6s step-end infinite}
+@keyframes l1{0%{opacity:1}25%{opacity:.22}75%{opacity:1}}
+.c2{animation:l2 6s step-end infinite}
+@keyframes l2{0%{opacity:.22}25%{opacity:1}75%{opacity:.22}}
+@media (prefers-reduced-motion:reduce){.rod{animation:none;transform:translateX(150px)}.c1{animation:none;opacity:.22}.c2{animation:none;opacity:1}}
+</style>
+<rect width="640" height="290" fill="#fff"/>
+<text x="320" y="30" text-anchor="middle" font-size="17" font-weight="700">One actuator, two positions</text>
+<!-- cylinder body -->
+<rect x="130" y="70" width="220" height="64" rx="6" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+<text x="240" y="62" text-anchor="middle" font-size="13" fill="#5f6b7a">cylinder</text>
+<g class="rod">
+  <rect x="140" y="75" width="16" height="54" fill="#1d4ed8"/>
+  <rect x="156" y="96" width="220" height="12" fill="#1d4ed8"/>
+  <rect x="376" y="80" width="12" height="44" rx="2" fill="#1d4ed8"/>
+</g>
+<text x="388" y="158" font-size="13" fill="#1d4ed8">the rod</text>
+<line x1="388" y1="170" x2="538" y2="170" stroke="#5f6b7a" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="463" y="188" text-anchor="middle" font-size="13" fill="#5f6b7a">how far it travels</text>
+<g class="c1">
+  <rect x="50" y="206" width="250" height="66" rx="8" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+  <text x="175" y="232" text-anchor="middle" font-size="16" font-weight="700">retracted (pulled back)</text>
+  <text x="175" y="258" text-anchor="middle" font-size="15">the boolean value false</text>
+</g>
+<g class="c2">
+  <rect x="340" y="206" width="250" height="66" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="465" y="232" text-anchor="middle" font-size="16" font-weight="700">extended (pushed out)</text>
+  <text x="465" y="258" text-anchor="middle" font-size="15">the boolean value true</text>
+</g>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 244" role="img" aria-label="A compiler error message with its parts labelled: the file name, the line number, what the compiler expected, and a caret marking the place on the line.">
+<title>A compiler error message with its parts labelled: the file name, the line number, what the compiler expected, and a caret marking the place on the line.</title>
+<style>
+text { font-family: system-ui, sans-serif; font-size: 14px; fill: #0f172a; }
+.s { font-size: 13px; fill: #334155; }
+.h { font-size: 16px; font-weight: 700; }
+.b { font-weight: 700; }
+.m { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; }
+.blue { fill: #1d4ed8; }
+.amber { fill: #92400e; }
+.mid { text-anchor: middle; }
+.box { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.5; }
+.hi { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; }
+.warn { fill: #fef3c7; stroke: #b45309; stroke-width: 2; }
+.white { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; }
+.ln { stroke: #64748b; stroke-width: 2; fill: none; }
+.lnb { stroke: #1d4ed8; stroke-width: 2.5; fill: none; }
+.lna { stroke: #b45309; stroke-width: 2.5; fill: none; }
+.thin { stroke: #64748b; stroke-width: 1.2; fill: none; }
+.code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 17px; }</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d4ed8"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b45309"/></marker>
+</defs>
+<rect width="640" height="244" fill="#ffffff"/>
+<text x="320" y="26" class="h mid">Reading one error from the build output</text><rect class="box" x="20" y="92" width="600" height="106" rx="8"/><text x="36" y="122" class="code" xml:space="preserve"><tspan class="b blue">Toolbox.java</tspan>:<tspan class="b amber">4</tspan>: error: <tspan class="b">';' expected</tspan></text><text x="36" y="152" class="code" xml:space="preserve">    int speed = 3</text><text x="36" y="180" class="code b amber" xml:space="preserve">                 ^</text><path class="thin" d="M96 100 V72"/><text x="96" y="64" class="s mid">the file</text><path class="thin" d="M174 100 V72"/><text x="180" y="64" class="s mid">the line number</text><path class="thin" d="M340 100 V72"/><text x="360" y="64" class="s mid">what the compiler expected to find</text><text x="240" y="178" class="s">the ^ marks the place on that line</text><text x="320" y="226" class="s mid">Go to that file and that line, read the message, fix it, and build again.</text>
+</svg>

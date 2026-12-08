@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" role="img" aria-label="Two motors face each other with one shaft between them. Looking at each motor from its own back, the leader turns counter-clockwise and the follower turns clockwise, yet both push the shaft the same way.">
+<style>
+text{font-family:system-ui,sans-serif;font-size:14px;fill:#1f2933}
+.h{font-size:16px;font-weight:700}.s{font-size:13px;fill:#52606d}.w{font-weight:700}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.c{text-anchor:middle}.e{text-anchor:end}
+.b{fill:#dbeafe;stroke:#2563eb;stroke-width:2}.bt{fill:#1d4ed8}.bl{stroke:#2563eb;stroke-width:3;fill:none}
+.o{fill:#ffedd5;stroke:#c2410c;stroke-width:2}.ot{fill:#c2410c}.ol{stroke:#c2410c;stroke-width:3;fill:none}
+.g{fill:#f1f3f5;stroke:#8793a0;stroke-width:2}.gl{stroke:#8793a0;stroke-width:2;fill:none}
+.d{stroke-dasharray:6 5}
+.stripe{animation:st 1.2s linear infinite}
+.ccw{transform-origin:0 0;animation:r1 4s linear infinite}.cw{transform-origin:0 0;animation:r2 4s linear infinite}
+@keyframes st{to{transform:translate(40px,0)}}
+@keyframes r1{to{transform:rotate(-360deg)}}@keyframes r2{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.stripe,.ccw,.cw{animation:none}}</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8793a0"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+</defs>
+<rect width="640" height="320" fill="#fff"/>
+
+<text x="320" y="26" class="h c">Two motors facing each other on one shaft</text>
+<rect x="190" y="130" width="260" height="20" class="g" style="fill:#d5dae0"/>
+<g class="stripe"><path d="M160 130 l20 20 M200 130 l20 20 M240 130 l20 20 M280 130 l20 20 M320 130 l20 20 M360 130 l20 20 M400 130 l20 20" stroke="#52606d" stroke-width="3"/></g>
+<rect x="60" y="100" width="130" height="80" rx="14" class="b"/><text x="125" y="136" class="c w bt">Leader</text><text x="125" y="156" class="c s">faces right</text>
+<rect x="450" y="100" width="130" height="80" rx="14" class="g"/><text x="515" y="136" class="c w">Follower</text><text x="515" y="156" class="c s">faces left</text>
+<rect x="290" y="112" width="60" height="56" rx="6" class="o"/><text x="320" y="145" class="c s">load</text><text x="320" y="194" class="c s">the shaft turns one way</text>
+<g transform="translate(125,246)"><circle r="30" class="b"/><path class="ccw" d="M0 -18 A18 18 0 1 0 18 0" fill="none" stroke="#1d4ed8" stroke-width="3" marker-end="url(#ab)"/></g>
+<g transform="translate(515,246)"><circle r="30" class="g"/><path class="cw" d="M0 -18 A18 18 0 1 1 -18 0" fill="none" stroke="#52606d" stroke-width="3" marker-end="url(#ag)"/></g>
+<text x="168" y="240" class="s">seen from behind it:</text><text x="168" y="258" class="w bt">counter-clockwise</text>
+<text x="472" y="240" class="s e">seen from behind it:</text><text x="472" y="258" class="w e">clockwise</text>
+<text x="320" y="304" class="c s">Mounted face to face, the follower must turn the opposite way to help instead of fight.</text>
+
+</svg>

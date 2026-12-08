@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" role="img" aria-label="A rod sliding between two end sensors, with the comparison each sensor makes">
+<style>
+text{font-family:system-ui,sans-serif;font-size:14px;fill:#1f2933}
+.s{font-size:13px;fill:#495057}
+.b{font-weight:600}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:15px;font-weight:600}
+.rod{animation:slide 8s ease-in-out infinite}
+.lampL{animation:onL 8s linear infinite}
+.lampR{animation:onR 8s linear infinite}
+@keyframes slide{0%,15%{transform:translateX(0)}45%,65%{transform:translateX(200px)}95%,100%{transform:translateX(0)}}
+@keyframes onL{0%,15%{opacity:1}17%,93%{opacity:0}95%,100%{opacity:1}}
+@keyframes onR{0%,43%{opacity:0}45%,65%{opacity:1}67%,100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.rod{animation:none;transform:translateX(100px)}.lampL,.lampR{animation:none;opacity:0}}
+</style>
+<rect width="640" height="330" fill="#ffffff"/>
+<text x="320" y="24" text-anchor="middle" class="b" style="font-size:16px">Each end sensor asks one comparison</text>
+<!-- sensors: left at tip x=320, right at tip x=520 -->
+<g text-anchor="middle">
+<text x="320" y="58" class="b">retracted sensor</text>
+<text x="520" y="58" class="b">extended sensor</text>
+</g>
+<circle cx="320" cy="84" r="13" fill="#e9ecef" stroke="#868e96" stroke-width="2"/>
+<circle class="lampL" cx="320" cy="84" r="13" fill="#ffd43b" stroke="#e67700" stroke-width="2"/>
+<circle cx="520" cy="84" r="13" fill="#e9ecef" stroke="#868e96" stroke-width="2"/>
+<circle class="lampR" cx="520" cy="84" r="13" fill="#ffd43b" stroke="#e67700" stroke-width="2"/>
+<g stroke="#adb5bd" stroke-width="1.5" stroke-dasharray="5 4"><line x1="320" y1="100" x2="320" y2="210"/><line x1="520" y1="100" x2="520" y2="210"/></g>
+<!-- cylinder -->
+<g class="rod"><rect x="100" y="143" width="216" height="14" fill="#e8590c"/><rect x="316" y="134" width="8" height="32" rx="2" fill="#e8590c"/></g>
+<rect x="90" y="124" width="212" height="52" rx="6" fill="#ced4da" stroke="#868e96" stroke-width="2"/>
+<text x="196" y="155" text-anchor="middle" class="s">cylinder</text>
+<!-- number line -->
+<line x1="320" y1="210" x2="520" y2="210" stroke="#495057" stroke-width="2"/>
+<g stroke="#495057" stroke-width="2"><line x1="320" y1="204" x2="320" y2="216"/><line x1="420" y1="204" x2="420" y2="216"/><line x1="520" y1="204" x2="520" y2="216"/></g>
+<g text-anchor="middle" class="s"><text x="320" y="234">0.0</text><text x="420" y="234">0.5</text><text x="520" y="234">1.0</text></g>
+<text x="250" y="215" text-anchor="end" class="s">the fraction</text>
+<!-- comparisons -->
+<rect x="196" y="256" width="212" height="52" rx="8" fill="#f1f3f5" stroke="#868e96"/>
+<text x="302" y="278" text-anchor="middle" class="m">fraction &lt;= 0.0</text>
+<text x="302" y="297" text-anchor="middle" class="s">true only at the retracted end</text>
+<rect x="418" y="256" width="204" height="52" rx="8" fill="#f1f3f5" stroke="#868e96"/>
+<text x="520" y="278" text-anchor="middle" class="m">fraction &gt;= 1.0</text>
+<text x="520" y="297" text-anchor="middle" class="s">true only at the extended end</text>
+</svg>

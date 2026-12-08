@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 270" role="img" aria-label="Two sensors feed the motor controller. The absolute encoder on the mechanism gives the true angle. The sensor inside the motor gives fine detail. The controller combines them into one position.">
+<style>
+text{font-family:system-ui,sans-serif;font-size:14px;fill:#1f2933}
+.h{font-size:16px;font-weight:700}.s{font-size:13px;fill:#52606d}.w{font-weight:700}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.c{text-anchor:middle}.e{text-anchor:end}
+.b{fill:#dbeafe;stroke:#2563eb;stroke-width:2}.bt{fill:#1d4ed8}.bl{stroke:#2563eb;stroke-width:3;fill:none}
+.o{fill:#ffedd5;stroke:#c2410c;stroke-width:2}.ot{fill:#c2410c}.ol{stroke:#c2410c;stroke-width:3;fill:none}
+.g{fill:#f1f3f5;stroke:#8793a0;stroke-width:2}.gl{stroke:#8793a0;stroke-width:2;fill:none}
+.d{stroke-dasharray:6 5}
+</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8793a0"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+</defs>
+<rect width="640" height="270" fill="#fff"/>
+
+<text x="320" y="26" class="h c">Fused: two sensors, one position</text>
+<rect x="20" y="56" width="250" height="70" rx="10" class="b"/><text x="145" y="82" class="c w bt">Absolute encoder</text><text x="145" y="102" class="c s">on the mechanism: the true angle</text>
+<rect x="20" y="160" width="250" height="70" rx="10" class="g"/><text x="145" y="186" class="c w">Sensor inside the motor</text><text x="145" y="206" class="c s">on the rotor: the fine detail</text>
+<path d="M270 91 C330 91 330 135 388 138" class="bl" marker-end="url(#ab)"/><path d="M270 195 C330 195 330 151 388 148" class="gl" marker-end="url(#ag)" style="stroke-width:3"/>
+<rect x="392" y="100" width="228" height="86" rx="10" class="o"/><text x="506" y="130" class="c w ot">Motor controller</text><text x="506" y="150" class="c s">combines the two into</text><text x="506" y="168" class="c s">one position reading</text>
+<text x="320" y="256" class="c s">The code hands the controller the settings. The controller does the combining.</text>
+
+</svg>

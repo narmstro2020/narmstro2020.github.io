@@ -389,7 +389,7 @@ ol.arrange li::before { counter-increment: arrange; content: counter(arrange); f
 .arrange-move { display: flex; gap: 4px; }
 .arrange select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); max-width: 55%; }
 .arrange select:disabled { opacity: 1; }
-@media (max-width: 560px) { .arrange.match li { flex-direction: column; align-items: stretch; } .arrange select { max-width: none; } }
+@media (max-width: 560px) { .arrange.match li { flex-direction: column; align-items: stretch; } .arrange select { max-width: 100%; width: 100%; min-width: 0; } .arrange.match li { min-width: 0; } }
 
 /* ---------- Toasts and dialog ---------- */
 

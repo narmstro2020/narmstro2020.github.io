@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 290" role="img" aria-label="A Talon FXS controller with a setting called motor arrangement. A marker steps across four motors, Minion, NEO, NEO 550 and Vortex. Only one can be chosen, and it must match the motor that is really plugged in.">
+<style>
+text{font-family:system-ui,sans-serif;font-size:14px;fill:#1f2933}
+.h{font-size:16px;font-weight:700}.s{font-size:13px;fill:#52606d}.w{font-weight:700}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.c{text-anchor:middle}.e{text-anchor:end}
+.b{fill:#dbeafe;stroke:#2563eb;stroke-width:2}.bt{fill:#1d4ed8}.bl{stroke:#2563eb;stroke-width:3;fill:none}
+.o{fill:#ffedd5;stroke:#c2410c;stroke-width:2}.ot{fill:#c2410c}.ol{stroke:#c2410c;stroke-width:3;fill:none}
+.g{fill:#f1f3f5;stroke:#8793a0;stroke-width:2}.gl{stroke:#8793a0;stroke-width:2;fill:none}
+.d{stroke-dasharray:6 5}
+.pick{animation:pk 8s steps(1) infinite}
+@keyframes pk{0%{transform:translate(0,0)}25%{transform:translate(140px,0)}50%{transform:translate(280px,0)}75%{transform:translate(420px,0)}}
+@media (prefers-reduced-motion: reduce){.pick{animation:none}}</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8793a0"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+</defs>
+<rect width="640" height="290" fill="#fff"/>
+
+<text x="320" y="26" class="h c">The motor arrangement: one setting, four choices</text>
+<rect x="230" y="48" width="180" height="50" rx="8" class="o"/><text x="320" y="70" class="c w ot">Talon FXS</text><text x="320" y="88" class="c s">"which motor am I driving?"</text>
+<path d="M320 98 V122" class="ol"/><path d="M110 122 H530" class="ol"/>
+<path d="M110 122 V146 M250 122 V146 M390 122 V146 M530 122 V146" class="ol"/>
+<rect x="50" y="150" width="120" height="50" rx="8" class="g"/><text x="110" y="180" class="c w">Minion</text><rect x="190" y="150" width="120" height="50" rx="8" class="g"/><text x="250" y="180" class="c w">NEO</text><rect x="330" y="150" width="120" height="50" rx="8" class="g"/><text x="390" y="180" class="c w">NEO 550</text><rect x="470" y="150" width="120" height="50" rx="8" class="g"/><text x="530" y="180" class="c w">Vortex</text>
+<rect class="pick" x="46" y="146" width="128" height="58" rx="10" fill="none" stroke="#2563eb" stroke-width="4"/>
+<text x="320" y="238" class="c s">The code picks one from the list and sends it to the controller as part of its settings.</text>
+<text x="320" y="258" class="c s">It has to match the motor that is really wired in.</text>
+
+</svg>

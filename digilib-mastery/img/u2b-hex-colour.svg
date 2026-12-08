@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" role="img" aria-label="A colour written as six characters">
+<style>
+text{font-family:system-ui,sans-serif;font-size:14px;fill:#1f2933}
+.s{font-size:13px;fill:#495057}
+.b{font-weight:600}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:30px;font-weight:600}
+.c{font-family:ui-monospace,Menlo,monospace;font-size:15px}
+</style>
+<rect width="640" height="330" fill="#ffffff"/>
+<text x="320" y="24" text-anchor="middle" class="b" style="font-size:16px">A colour as text: how much red, green and blue</text>
+<!-- big example: #FF00FF -->
+<g transform="translate(150,48)">
+<rect x="0" y="0" width="44" height="56" rx="6" fill="#f1f3f5" stroke="#adb5bd"/>
+<rect x="56" y="0" width="84" height="56" rx="6" fill="#ffe3e3" stroke="#e03131" stroke-width="2"/>
+<rect x="152" y="0" width="84" height="56" rx="6" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2"/>
+<rect x="248" y="0" width="84" height="56" rx="6" fill="#d0ebff" stroke="#1971c2" stroke-width="2"/>
+<text x="22" y="39" text-anchor="middle" class="m">#</text>
+<text x="98" y="39" text-anchor="middle" class="m">FF</text>
+<text x="194" y="39" text-anchor="middle" class="m">00</text>
+<text x="290" y="39" text-anchor="middle" class="m">FF</text>
+<text x="98" y="76" text-anchor="middle" class="s">red: full</text>
+<text x="194" y="76" text-anchor="middle" class="s">green: none</text>
+<text x="290" y="76" text-anchor="middle" class="s">blue: full</text>
+<text x="350" y="34" class="b" style="font-size:20px">=</text>
+<rect x="376" y="4" width="48" height="48" rx="6" fill="#FF00FF" stroke="#495057"/>
+</g>
+<text x="320" y="152" text-anchor="middle" class="s">Each pair runs from 00 (none of that colour) up to FF (as much as there is).</text>
+<line x1="40" y1="166" x2="600" y2="166" stroke="#dee2e6"/>
+<g transform="translate(0,186)">
+<g transform="translate(40,0)"><rect width="40" height="40" rx="5" fill="#FF0000" stroke="#495057"/><text x="50" y="18" class="c">"#FF0000"</text><text x="50" y="36" class="s">red only</text></g>
+<g transform="translate(232,0)"><rect width="40" height="40" rx="5" fill="#0000FF" stroke="#495057"/><text x="50" y="18" class="c">"#0000FF"</text><text x="50" y="36" class="s">blue only</text></g>
+<g transform="translate(424,0)"><rect width="40" height="40" rx="5" fill="#FFFF00" stroke="#495057"/><text x="50" y="18" class="c">"#FFFF00"</text><text x="50" y="36" class="s">red and green: yellow</text></g>
+<g transform="translate(40,64)"><rect width="40" height="40" rx="5" fill="#000000" stroke="#495057"/><text x="50" y="18" class="c">"#000000"</text><text x="50" y="36" class="s">nothing: black</text></g>
+<g transform="translate(232,64)"><rect width="40" height="40" rx="5" fill="#FFFFFF" stroke="#495057"/><text x="50" y="18" class="c">"#FFFFFF"</text><text x="50" y="36" class="s">everything: white</text></g>
+<g transform="translate(424,64)"><rect width="40" height="40" rx="5" fill="#808080" stroke="#495057"/><text x="50" y="18" class="c">"#808080"</text><text x="50" y="36" class="s">half of each: grey</text></g>
+</g>
+</svg>

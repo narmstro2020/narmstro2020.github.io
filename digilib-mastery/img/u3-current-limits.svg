@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-label="A battery, a motor controller and a motor in a row. The current from the battery into the controller is the supply current. The current from the controller through the motor is the stator current.">
+<style>
+text{font-family:system-ui,sans-serif;font-size:14px;fill:#1f2933}
+.h{font-size:16px;font-weight:700}.s{font-size:13px;fill:#52606d}.w{font-weight:700}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.c{text-anchor:middle}.e{text-anchor:end}
+.b{fill:#dbeafe;stroke:#2563eb;stroke-width:2}.bt{fill:#1d4ed8}.bl{stroke:#2563eb;stroke-width:3;fill:none}
+.o{fill:#ffedd5;stroke:#c2410c;stroke-width:2}.ot{fill:#c2410c}.ol{stroke:#c2410c;stroke-width:3;fill:none}
+.g{fill:#f1f3f5;stroke:#8793a0;stroke-width:2}.gl{stroke:#8793a0;stroke-width:2;fill:none}
+.d{stroke-dasharray:6 5}
+</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8793a0"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+</defs>
+<rect width="640" height="240" fill="#fff"/>
+
+<text x="320" y="26" class="h c">Two currents, two limits</text>
+<rect x="30" y="84" width="110" height="70" rx="8" class="g"/><rect x="50" y="74" width="18" height="10" class="g"/><rect x="102" y="74" width="18" height="10" class="g"/><text x="85" y="124" class="c w">Battery</text>
+<rect x="265" y="84" width="110" height="70" rx="8" class="g"/><text x="320" y="116" class="c w">Motor</text><text x="320" y="134" class="c w">controller</text>
+<rect x="500" y="80" width="96" height="78" rx="16" class="g"/><rect x="596" y="108" width="24" height="22" class="g"/><text x="548" y="124" class="c w">Motor</text>
+<path d="M142 119 H260" class="ol" marker-end="url(#ao)"/><path d="M377 119 H496" class="bl" marker-end="url(#ab)"/>
+<text x="201" y="104" class="c w ot">supply current</text><text x="437" y="104" class="c w bt">stator current</text>
+<text x="201" y="186" class="c s">what the controller</text><text x="201" y="203" class="c s">draws from the battery</text>
+<text x="437" y="186" class="c s">what flows through the motor's</text><text x="437" y="203" class="c s">coils: sets how hard it pushes</text>
+<text x="320" y="228" class="c s">Both are measured in amps, and each has its own limit.</text>
+
+</svg>

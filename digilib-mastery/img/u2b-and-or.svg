@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 350" role="img" aria-label="And, or and not shown as switches and a lamp">
+<style>
+text{font-family:system-ui,sans-serif;font-size:14px;fill:#1f2933}
+.s{font-size:13px;fill:#495057}
+.b{font-weight:600}
+.m{font-family:ui-monospace,Menlo,monospace;font-size:20px;font-weight:600;fill:#1864ab}
+.w{stroke:#495057;stroke-width:3;fill:none;stroke-linecap:round}
+.sw{stroke:#1864ab;stroke-width:4;stroke-linecap:round}
+</style>
+<rect width="640" height="350" fill="#ffffff"/>
+<text x="320" y="24" text-anchor="middle" class="b" style="font-size:16px">Joining two yes-or-no answers</text>
+<!-- AND -->
+<text x="30" y="62"><tspan class="m">&amp;&amp;</tspan><tspan dx="10" class="b">and: both must be true</tspan></text>
+<g transform="translate(30,122)">
+<path class="w" d="M0 0 H50 M90 0 H150 M190 0 H236"/>
+<circle cx="50" cy="0" r="4" fill="#495057"/><circle cx="90" cy="0" r="4" fill="#495057"/>
+<circle cx="150" cy="0" r="4" fill="#495057"/><circle cx="190" cy="0" r="4" fill="#495057"/>
+<line class="sw" x1="50" y1="0" x2="90" y2="0"/>
+<line class="sw" x1="150" y1="0" x2="184" y2="-22"/>
+<text x="70" y="26" text-anchor="middle" class="s">true</text><text x="170" y="26" text-anchor="middle" class="s">false</text>
+<circle cx="254" cy="0" r="17" fill="#e9ecef" stroke="#868e96" stroke-width="2"/>
+<text x="254" y="40" text-anchor="middle" class="s">off</text>
+</g>
+<text x="30" y="192" class="s">One open switch stops everything:</text>
+<text x="30" y="210" class="s">true &amp;&amp; false is false.</text>
+<line x1="320" y1="44" x2="320" y2="222" stroke="#dee2e6"/>
+<!-- OR -->
+<text x="344" y="62"><tspan class="m" style="letter-spacing:-3px">||</tspan><tspan dx="10" class="b">or: one true is enough</tspan></text>
+<g transform="translate(344,122)">
+<path class="w" d="M0 0 H30 M30 -24 V24 M30 -24 H80 M120 -24 H170 M30 24 H80 M120 24 H170 M170 -24 V24 M170 0 H226"/>
+<circle cx="80" cy="-24" r="4" fill="#495057"/><circle cx="120" cy="-24" r="4" fill="#495057"/>
+<circle cx="80" cy="24" r="4" fill="#495057"/><circle cx="120" cy="24" r="4" fill="#495057"/>
+<line class="sw" x1="80" y1="-24" x2="120" y2="-24"/>
+<line class="sw" x1="80" y1="24" x2="114" y2="2"/>
+<text x="100" y="-34" text-anchor="middle" class="s">true</text><text x="100" y="46" text-anchor="middle" class="s">false</text>
+<circle cx="244" cy="0" r="17" fill="#ffd43b" stroke="#e67700" stroke-width="2"/>
+<g stroke="#e67700" stroke-width="2" stroke-linecap="round"><line x1="244" y1="-23" x2="244" y2="-30"/><line x1="261" y1="-16" x2="266" y2="-21"/><line x1="261" y1="16" x2="266" y2="21"/></g>
+<text x="244" y="40" text-anchor="middle" class="s">on</text>
+</g>
+<text x="344" y="192" class="s">There are two ways through:</text>
+<text x="344" y="210" class="s">true || false is true.</text>
+<line x1="30" y1="230" x2="610" y2="230" stroke="#dee2e6"/>
+<!-- NOT -->
+<text x="30" y="268"><tspan class="m">!</tspan><tspan dx="10" class="b">not: flips the answer</tspan></text>
+<g transform="translate(300,246)">
+<rect x="0" y="0" width="70" height="34" rx="17" fill="#d3f9d8" stroke="#2f9e44"/><text x="35" y="22" text-anchor="middle">true</text>
+<text x="92" y="23" class="s">becomes</text>
+<rect x="160" y="0" width="70" height="34" rx="17" fill="#ffe3e3" stroke="#c92a2a"/><text x="195" y="22" text-anchor="middle">false</text>
+</g>
+<g transform="translate(300,294)">
+<rect x="0" y="0" width="70" height="34" rx="17" fill="#ffe3e3" stroke="#c92a2a"/><text x="35" y="22" text-anchor="middle">false</text>
+<text x="92" y="23" class="s">becomes</text>
+<rect x="160" y="0" width="70" height="34" rx="17" fill="#d3f9d8" stroke="#2f9e44"/><text x="195" y="22" text-anchor="middle">true</text>
+</g>
+<text x="30" y="304" class="s">Written in front of the thing</text>
+<text x="30" y="322" class="s">it flips, with no space.</text>
+</svg>

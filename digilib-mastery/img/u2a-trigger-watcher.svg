@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="#1b2330" viewBox="0 0 640 320" role="img" aria-label="A timeline of a true or false condition; the Trigger is active while the condition is true">
+<style>
+text{font-family:system-ui,sans-serif}
+.cur{animation:cur 7s linear infinite}
+@keyframes cur{0%{transform:translateX(0)}100%{transform:translateX(520px)}}
+.act{animation:act 7s step-end infinite}
+@keyframes act{0%{opacity:0}32.7%{opacity:1}71.2%{opacity:0}}
+.idle{animation:idle 7s step-end infinite}
+@keyframes idle{0%{opacity:1}32.7%{opacity:0}71.2%{opacity:1}}
+.go{animation:go 7s step-end infinite}
+@keyframes go{0%{opacity:0}32.7%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.cur{animation:none;transform:translateX(280px)}.act,.go{animation:none;opacity:1}.idle{animation:none;opacity:0}}
+</style>
+<rect width="640" height="320" fill="#fff"/>
+<text x="20" y="28" font-size="17" font-weight="700">A Trigger watches one true or false condition</text>
+<!-- lamp -->
+<g class="idle">
+<rect x="400" y="44" width="220" height="44" rx="22" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+<circle cx="424" cy="66" r="10" fill="#fff" stroke="#5f6b7a" stroke-width="2"/>
+<text x="444" y="71" font-size="15">Trigger: not active</text>
+</g>
+<g class="act">
+<rect x="400" y="44" width="220" height="44" rx="22" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+<circle cx="424" cy="66" r="10" fill="#d97706"/>
+<text x="444" y="71" font-size="15" font-weight="700">Trigger: active</text>
+</g>
+<text x="20" y="60" font-size="14">The condition, for example:</text>
+<text x="20" y="80" font-size="14">"is a game piece detected?"</text>
+<!-- axis -->
+<text x="50" y="145" text-anchor="end" font-size="14">true</text>
+<text x="50" y="215" text-anchor="end" font-size="14">false</text>
+<line x1="60" y1="140" x2="600" y2="140" stroke="#e3e7ec" stroke-width="1.5"/>
+<line x1="60" y1="210" x2="600" y2="210" stroke="#e3e7ec" stroke-width="1.5"/>
+<rect x="240" y="126" width="200" height="98" fill="#fef3c7"/>
+<path d="M60,210 H240 V140 H440 V210 H600" fill="none" stroke="#1d4ed8" stroke-width="4" stroke-linejoin="round"/>
+<line x1="60" y1="244" x2="596" y2="244" stroke="#5f6b7a" stroke-width="2"/>
+<path d="M596,238 l10,6 l-10,6 z" fill="#5f6b7a"/>
+<text x="604" y="268" text-anchor="end" font-size="13" fill="#5f6b7a">time</text>
+<!-- start marker -->
+<g class="go">
+<circle cx="240" cy="140" r="7" fill="#d97706"/>
+<line x1="240" y1="250" x2="240" y2="278" stroke="#d97706" stroke-width="2"/>
+<text x="240" y="296" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">it turned true here: a command tied to the Trigger can start</text>
+</g>
+<!-- cursor -->
+<g class="cur">
+<line x1="70" y1="122" x2="70" y2="244" stroke="#1b2330" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="70" y="116" text-anchor="middle" font-size="13">now</text>
+</g>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 212" role="img" aria-label="The line double voltage = 12.5; with a label under each piece: type, name, store, value, end of statement.">
+<title>The line double voltage = 12.5; with a label under each piece: type, name, store, value, end of statement.</title>
+<style>
+text { font-family: system-ui, sans-serif; font-size: 14px; fill: #0f172a; }
+.s { font-size: 13px; fill: #334155; }
+.h { font-size: 16px; font-weight: 700; }
+.b { font-weight: 700; }
+.m { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; }
+.blue { fill: #1d4ed8; }
+.amber { fill: #92400e; }
+.mid { text-anchor: middle; }
+.box { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.5; }
+.hi { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; }
+.warn { fill: #fef3c7; stroke: #b45309; stroke-width: 2; }
+.white { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; }
+.ln { stroke: #64748b; stroke-width: 2; fill: none; }
+.lnb { stroke: #1d4ed8; stroke-width: 2.5; fill: none; }
+.lna { stroke: #b45309; stroke-width: 2.5; fill: none; }
+.thin { stroke: #64748b; stroke-width: 1.2; fill: none; }
+.tok { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 24px; font-weight: 700; text-anchor: middle; }</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d4ed8"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b45309"/></marker>
+</defs>
+<rect width="640" height="212" fill="#ffffff"/>
+<text x="320" y="28" class="h mid">Reading a line that makes a variable</text><text x="95" y="84" class="tok blue">double</text><path class="thin" d="M45 98 v8 h100 v-8"/><path class="thin" d="M95 106 v12"/><text x="95" y="138" class="s mid">the type:</text><text x="95" y="156" class="s mid">what kind of value</text><text x="240" y="84" class="tok blue">voltage</text><path class="thin" d="M184 98 v8 h112 v-8"/><path class="thin" d="M240 106 v12"/><text x="240" y="138" class="s mid">the name</text><text x="240" y="156" class="s mid">of the box</text><text x="350" y="84" class="tok">=</text><path class="thin" d="M336 98 v8 h28 v-8"/><path class="thin" d="M350 106 v12"/><text x="350" y="138" class="s mid">store</text><text x="440" y="84" class="tok blue">12.5</text><path class="thin" d="M406 98 v8 h68 v-8"/><path class="thin" d="M440 106 v12"/><text x="440" y="138" class="s mid">the value</text><text x="440" y="156" class="s mid">to put in</text><text x="540" y="84" class="tok">;</text><path class="thin" d="M528 98 v8 h24 v-8"/><path class="thin" d="M540 106 v12"/><text x="540" y="138" class="s mid">the end of</text><text x="540" y="156" class="s mid">the statement</text><text x="320" y="194" class="s mid">Read it as: make a box for a double, call it voltage, and store 12.5 in it.</text>
+</svg>

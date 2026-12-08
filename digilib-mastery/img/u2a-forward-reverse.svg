@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="#1b2330" viewBox="0 0 640 300" role="img" aria-label="The Value enum sits inside the DoubleSolenoid class; FORWARD powers the first channel and REVERSE the second">
+<style>text{font-family:system-ui,sans-serif}.m{font-family:ui-monospace,Menlo,Consolas,monospace}</style>
+<defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker></defs>
+<rect width="640" height="300" fill="#fff"/>
+<rect x="16" y="16" width="300" height="268" rx="10" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+<text x="32" y="42" font-size="14">a WPILib class named</text>
+<text x="32" y="66" class="m" font-size="18" font-weight="700">DoubleSolenoid</text>
+<rect x="36" y="86" width="260" height="180" rx="8" fill="#fff" stroke="#5f6b7a" stroke-width="2"/>
+<text x="52" y="110" font-size="14">inside it, an enum named</text>
+<text x="52" y="134" class="m" font-size="18" font-weight="700">Value</text>
+<rect x="56" y="150" width="220" height="42" rx="21" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="166" y="177" text-anchor="middle" class="m" font-size="17" font-weight="700">FORWARD</text>
+<rect x="56" y="206" width="220" height="42" rx="21" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="166" y="233" text-anchor="middle" class="m" font-size="17" font-weight="700">REVERSE</text>
+<line x1="280" y1="171" x2="356" y2="171" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#ar)"/>
+<line x1="280" y1="227" x2="356" y2="227" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#ar)"/>
+<text x="366" y="164" font-size="14" font-weight="700">powers the first channel</text>
+<text x="366" y="184" font-size="13">in this lesson: the one that extends</text>
+<text x="366" y="220" font-size="14" font-weight="700">powers the second channel</text>
+<text x="366" y="240" font-size="13">in this lesson: the one that retracts</text>
+<text x="336" y="50" font-size="14">Each dot in a name steps one box</text>
+<text x="336" y="70" font-size="14">further in: the class, then the</text>
+<text x="336" y="90" font-size="14">enum, then one of its values.</text>
+</svg>

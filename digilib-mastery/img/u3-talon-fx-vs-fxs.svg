@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img" aria-label="Left: a Kraken motor with its Talon FX controller built into the same body. Right: a Talon FXS controller as a separate box, wired to a motor, which could be one of several kinds.">
+<style>
+text{font-family:system-ui,sans-serif;font-size:14px;fill:#1f2933}
+.h{font-size:16px;font-weight:700}.s{font-size:13px;fill:#52606d}.w{font-weight:700}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.c{text-anchor:middle}.e{text-anchor:end}
+.b{fill:#dbeafe;stroke:#2563eb;stroke-width:2}.bt{fill:#1d4ed8}.bl{stroke:#2563eb;stroke-width:3;fill:none}
+.o{fill:#ffedd5;stroke:#c2410c;stroke-width:2}.ot{fill:#c2410c}.ol{stroke:#c2410c;stroke-width:3;fill:none}
+.g{fill:#f1f3f5;stroke:#8793a0;stroke-width:2}.gl{stroke:#8793a0;stroke-width:2;fill:none}
+.d{stroke-dasharray:6 5}
+</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8793a0"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+</defs>
+<rect width="640" height="300" fill="#fff"/>
+
+<text x="320" y="26" class="h c">Two kinds of CTRE motor controller</text>
+<text x="165" y="62" class="c w bt">Talon FX</text><text x="165" y="82" class="c s">controller built into the motor</text>
+<rect x="60" y="110" width="150" height="90" rx="14" class="g"/><rect x="210" y="140" width="46" height="30" class="g"/>
+<rect x="60" y="110" width="62" height="90" rx="14" class="b"/><rect x="100" y="110" width="22" height="90" class="b" style="stroke:none"/><line x1="122" y1="110" x2="122" y2="200" stroke="#2563eb" stroke-width="2"/>
+<text x="91" y="150" class="c s bt">Talon</text><text x="91" y="167" class="c s bt">FX</text><text x="166" y="160" class="c s">motor</text>
+<text x="165" y="226" class="c s">one body: the code already</text><text x="165" y="244" class="c s">knows which motor it drives</text>
+<line x1="320" y1="50" x2="320" y2="270" class="gl d"/>
+<text x="480" y="62" class="c w ot">Talon FXS</text><text x="480" y="82" class="c s">separate controller, wired to a motor</text>
+<rect x="352" y="120" width="92" height="70" rx="8" class="o"/><text x="398" y="151" class="c s ot">Talon</text><text x="398" y="168" class="c s ot">FXS</text>
+<path d="M444 145 C470 125 480 165 506 145 M444 155 C470 135 480 175 506 155 M444 165 C470 145 480 185 506 165" class="gl"/>
+<rect x="506" y="118" width="80" height="74" rx="12" class="g"/><rect x="586" y="144" width="30" height="22" class="g"/><text x="546" y="152" class="c s">motor</text><text x="546" y="170" class="c w">?</text>
+<text x="480" y="226" class="c s">it cannot tell what is plugged in,</text><text x="480" y="244" class="c s">so the code has to tell it</text>
+
+</svg>

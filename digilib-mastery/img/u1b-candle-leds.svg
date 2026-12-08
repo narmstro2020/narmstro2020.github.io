@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 236" role="img" aria-label="LED numbers on a CANdle and a strip chained from it">
+<style>text{font-family:system-ui,sans-serif;fill:#111827;font-size:14px}.s{font-size:13px;fill:#374151}.b{font-weight:700}.m{font-family:ui-monospace,Menlo,Consolas,monospace}.w{fill:#fff}
+</style>
+<rect width="640" height="236" fill="#fff"/>
+<text x="28" y="40" class="b">CANdle</text><text x="88" y="40" class="s">its own eight LEDs</text>
+<text x="322" y="40" class="b">Chained strip</text><text x="418" y="40" class="s">carries on from 8</text>
+<rect x="28" y="52" width="274" height="62" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+<rect x="322" y="62" width="300" height="42" rx="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+<path d="M302 83H322" stroke="#6b7280" stroke-width="4"/>
+<g fill="#d1d5db" stroke="#6b7280"><rect x="40" y="70" width="26" height="26" rx="4"/><rect x="72" y="70" width="26" height="26" rx="4"/><rect x="104" y="70" width="26" height="26" rx="4"/><rect x="136" y="70" width="26" height="26" rx="4"/><rect x="168" y="70" width="26" height="26" rx="4"/><rect x="200" y="70" width="26" height="26" rx="4"/><rect x="232" y="70" width="26" height="26" rx="4"/><rect x="264" y="70" width="26" height="26" rx="4"/><rect x="524" y="70" width="26" height="26" rx="4"/><rect x="556" y="70" width="26" height="26" rx="4"/></g>
+<g fill="#3b82f6" stroke="#1d4ed8"><rect x="332" y="70" width="26" height="26" rx="4"/><rect x="364" y="70" width="26" height="26" rx="4"/><rect x="396" y="70" width="26" height="26" rx="4"/><rect x="428" y="70" width="26" height="26" rx="4"/><rect x="460" y="70" width="26" height="26" rx="4"/><rect x="492" y="70" width="26" height="26" rx="4"/></g>
+<text x="602" y="89" text-anchor="middle" class="b">…</text>
+<g text-anchor="middle" class="s"><text x="53" y="134">0</text><text x="85" y="134">1</text><text x="117" y="134">2</text><text x="149" y="134">3</text><text x="181" y="134">4</text><text x="213" y="134">5</text><text x="245" y="134">6</text><text x="277" y="134">7</text><text x="345" y="134">8</text><text x="377" y="134">9</text><text x="409" y="134">10</text><text x="441" y="134">11</text><text x="473" y="134">12</text><text x="505" y="134">13</text><text x="537" y="134">14</text><text x="569" y="134">15</text></g>
+<path d="M332 158V148M332 153H518M518 158V148" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+<text x="332" y="180" style="fill:#1d4ed8" class="b">first LED: 8</text>
+<text x="518" y="180" text-anchor="end" style="fill:#1d4ed8" class="b">last LED: 13</text>
+<text x="320" y="216" text-anchor="middle">An object told "first 8, last 13" drives only the six blue LEDs.</text>
+</svg>

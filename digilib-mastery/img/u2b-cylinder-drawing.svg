@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" role="img" aria-label="The cylinder drawn as two lines: a thick grey body and a thin orange rod that grows">
+<style>
+text{font-family:system-ui,sans-serif;font-size:14px;fill:#1f2933}
+.s{font-size:13px;fill:#495057}
+.b{font-weight:600}
+.rod{transform-origin:330px 0;animation:grow 6s ease-in-out infinite}
+@keyframes grow{0%,12%{transform:scaleX(0.17)}45%,62%{transform:scaleX(1)}95%,100%{transform:scaleX(0.17)}}
+@media (prefers-reduced-motion: reduce){.rod{animation:none;transform:scaleX(0.6)}}
+</style>
+<rect width="640" height="320" fill="#ffffff"/>
+<text x="320" y="24" text-anchor="middle" class="b" style="font-size:16px">A cylinder as a stick figure: two points, two lines</text>
+<rect x="50" y="76" width="540" height="130" fill="#f1f3f5" stroke="#495057" stroke-width="2"/>
+<text x="62" y="96" class="s">the canvas</text>
+<!-- body -->
+<line x1="110" y1="150" x2="330" y2="150" stroke="#8a95a3" stroke-width="30"/>
+<!-- rod -->
+<rect class="rod" x="330" y="144" width="230" height="12" fill="#e8590c"/>
+<circle cx="110" cy="150" r="7" fill="#1864ab" stroke="#fff" stroke-width="2"/>
+<circle cx="330" cy="150" r="7" fill="#1864ab" stroke="#fff" stroke-width="2"/>
+<text x="110" y="122" text-anchor="middle" class="b" style="fill:#1864ab">point 1</text>
+<text x="330" y="122" text-anchor="middle" class="b" style="fill:#1864ab">point 2</text>
+<text x="220" y="190" text-anchor="middle" class="s">line from point 1</text>
+<text x="460" y="190" text-anchor="middle" class="s">line from point 2</text>
+<g transform="translate(60,232)">
+<line x1="0" y1="8" x2="34" y2="8" stroke="#8a95a3" stroke-width="14"/><text x="46" y="13">Thick and grey: the body. It never changes.</text>
+<line x1="0" y1="42" x2="34" y2="42" stroke="#e8590c" stroke-width="6"/><text x="46" y="47">Thin and orange: the rod. Its length follows the fraction.</text>
+</g>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 248" role="img" aria-label="A box named speed. The first line of code puts 3 in it. The second line replaces the 3 with 5.">
+<title>A box named speed. The first line of code puts 3 in it. The second line replaces the 3 with 5.</title>
+<style>
+text { font-family: system-ui, sans-serif; font-size: 14px; fill: #0f172a; }
+.s { font-size: 13px; fill: #334155; }
+.h { font-size: 16px; font-weight: 700; }
+.b { font-weight: 700; }
+.m { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; }
+.blue { fill: #1d4ed8; }
+.amber { fill: #92400e; }
+.mid { text-anchor: middle; }
+.box { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.5; }
+.hi { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; }
+.warn { fill: #fef3c7; stroke: #b45309; stroke-width: 2; }
+.white { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; }
+.ln { stroke: #64748b; stroke-width: 2; fill: none; }
+.lnb { stroke: #1d4ed8; stroke-width: 2.5; fill: none; }
+.lna { stroke: #b45309; stroke-width: 2.5; fill: none; }
+.thin { stroke: #64748b; stroke-width: 1.2; fill: none; }
+
+.code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 17px; }
+.val { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 44px; font-weight: 700; text-anchor: middle; }
+.b1 { animation: b1 7s infinite; } .b2 { animation: b2 7s infinite; }
+.v3 { animation: v3 7s infinite; } .v5 { animation: v5 7s infinite; }
+@keyframes b1 { 0%, 42% { opacity: 1; } 46%, 100% { opacity: 0; } }
+@keyframes b2 { 0%, 42% { opacity: 0; } 46%, 100% { opacity: 1; } }
+@keyframes v3 { 0%, 50% { opacity: 1; transform: translateY(0); } 62%, 100% { opacity: 0; transform: translateY(40px); } }
+@keyframes v5 { 0%, 46% { opacity: 0; transform: translateX(-170px); } 50% { opacity: 1; transform: translateX(-170px); } 64%, 100% { opacity: 1; transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) { .b1, .b2, .v3, .v5 { animation: none; } .b1, .v3 { opacity: 0; } }
+</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d4ed8"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b45309"/></marker>
+</defs>
+<rect width="640" height="248" fill="#ffffff"/>
+<rect class="box" x="20" y="56" width="230" height="104" rx="8"/><rect class="hi b1" x="28" y="66" width="214" height="36" rx="5"/><rect class="hi b2" x="28" y="112" width="214" height="36" rx="5"/><text x="42" y="90" class="code">int speed = 3;</text><text x="42" y="136" class="code">speed = 5;</text><path class="ln" d="M258 108 H392" marker-end="url(#ag)"/><rect class="hi" x="400" y="52" width="170" height="112" rx="10"/><rect x="414" y="34" width="84" height="30" rx="6" fill="#1d4ed8"/><text x="456" y="55" class="code mid" style="fill:#fff">speed</text><text x="485" y="183" class="s mid">this box holds an int</text><text x="485" y="126" class="val v3">3</text><text x="485" y="126" class="val v5 blue">5</text><text x="320" y="212" class="s mid">A variable is a named box that holds one value.</text><text x="320" y="232" class="s mid">Storing a new value replaces the old one. The 3 is gone.</text>
+</svg>

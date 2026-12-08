@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" role="img" aria-label="A block on the ground with a push arrow that slowly grows. A gauge shows the push rising. The block stays still until the push passes the static friction mark, then it slides. The kinetic friction mark is lower.">
+<style>
+text{font-family:system-ui,sans-serif;font-size:14px;fill:#1f2933}
+.h{font-size:16px;font-weight:700}.s{font-size:13px;fill:#52606d}.w{font-weight:700}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.c{text-anchor:middle}.e{text-anchor:end}
+.b{fill:#dbeafe;stroke:#2563eb;stroke-width:2}.bt{fill:#1d4ed8}.bl{stroke:#2563eb;stroke-width:3;fill:none}
+.o{fill:#ffedd5;stroke:#c2410c;stroke-width:2}.ot{fill:#c2410c}.ol{stroke:#c2410c;stroke-width:3;fill:none}
+.g{fill:#f1f3f5;stroke:#8793a0;stroke-width:2}.gl{stroke:#8793a0;stroke-width:2;fill:none}
+.d{stroke-dasharray:6 5}
+.lvl{transform-box:fill-box;transform-origin:left center;animation:lv 9s linear infinite}
+.arr{animation:ar 9s linear infinite}.blk{animation:bk 9s linear infinite}
+.t1{animation:ta 9s steps(1) infinite}.t2{animation:tb 9s steps(1) infinite}
+@keyframes lv{0%{transform:scaleX(.05)}50%{transform:scaleX(.85)}60%,90%{transform:scaleX(.9)}100%{transform:scaleX(.9)}}
+@keyframes ar{0%{transform:scaleX(.3)}50%,100%{transform:scaleX(1)}}
+@keyframes bk{0%,50%{transform:translate(0,0)}55%{transform:translate(10px,0)}90%,100%{transform:translate(330px,0)}}
+@keyframes ta{0%{opacity:1}50%,100%{opacity:0}}@keyframes tb{0%{opacity:0}50%,100%{opacity:1}}
+@media (prefers-reduced-motion: reduce){.lvl{animation:none;transform:scaleX(.9)}.arr{animation:none}.blk{animation:none;transform:translate(160px,0)}.t1{animation:none;opacity:0}.t2{animation:none;opacity:1}}</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8793a0"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+</defs>
+<rect width="640" height="330" fill="#fff"/>
+
+<text x="320" y="26" class="h c">Harder to start than to keep going</text>
+<line x1="30" y1="186" x2="610" y2="186" class="gl"/><path d="M40 196 l10 -10 M60 196 l10 -10 M80 196 l10 -10 M100 196 l10 -10 M120 196 l10 -10 M140 196 l10 -10 M160 196 l10 -10 M180 196 l10 -10 M200 196 l10 -10 M220 196 l10 -10 M240 196 l10 -10 M260 196 l10 -10 M280 196 l10 -10 M300 196 l10 -10 M320 196 l10 -10 M340 196 l10 -10 M360 196 l10 -10 M380 196 l10 -10 M400 196 l10 -10 M420 196 l10 -10 M440 196 l10 -10 M460 196 l10 -10 M480 196 l10 -10 M500 196 l10 -10 M520 196 l10 -10 M540 196 l10 -10 M560 196 l10 -10 M580 196 l10 -10 " class="gl" style="stroke-width:1.5"/>
+<g class="blk"><rect x="150" y="116" width="90" height="70" rx="6" class="b"/>
+<g class="arr" style="transform-origin:148px 151px"><path d="M40 151 H144" class="ol" marker-end="url(#ao)" style="stroke-width:6"/></g></g>
+<text class="t1 c w" x="320" y="76">Push too small: static friction holds it still</text>
+<text class="t2 c w bt" x="320" y="76">Push beat static friction: now it slides</text>
+<text x="40" y="232" class="w ot">push</text>
+<rect x="90" y="218" width="460" height="20" rx="4" class="g"/><rect class="lvl" x="90" y="218" width="460" height="20" rx="4" fill="#c2410c"/>
+<line x1="470" y1="210" x2="470" y2="246" stroke="#1f2933" stroke-width="3"/><line x1="270" y1="210" x2="270" y2="246" stroke="#1f2933" stroke-width="3" class="d"/>
+<text x="470" y="264" class="c w">static friction</text><text x="470" y="282" class="c s">push needed to start it</text>
+<text x="270" y="264" class="c w">kinetic friction</text><text x="270" y="282" class="c s">drag once it is moving</text>
+<text x="320" y="316" class="c s">Static is the bigger of the two.</text>
+
+</svg>

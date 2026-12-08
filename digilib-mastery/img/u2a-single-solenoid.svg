@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="#1b2330" viewBox="0 0 640 340" role="img" aria-label="A single solenoid valve: power extends the cylinder, and a spring retracts it when the power is cut">
+<style>
+text{font-family:system-ui,sans-serif}
+.rod{animation:mv 8s ease-in-out infinite}
+@keyframes mv{0%{transform:translateX(0)}12%,50%{transform:translateX(90px)}62%,100%{transform:translateX(0)}}
+.spool{animation:sp 8s ease-in-out infinite}
+@keyframes sp{0%{transform:translateX(0)}5%,50%{transform:translateX(30px)}55%,100%{transform:translateX(0)}}
+.spring{animation:sq 8s ease-in-out infinite;transform-origin:330px 0}
+@keyframes sq{0%{transform:scaleX(1)}5%,50%{transform:scaleX(.57)}55%,100%{transform:scaleX(1)}}
+.on{animation:on 8s step-end infinite}
+@keyframes on{0%{opacity:1}50%{opacity:0}}
+.off{animation:off 8s step-end infinite}
+@keyframes off{0%{opacity:0}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+.rod{animation:none;transform:translateX(90px)}.spool{animation:none;transform:translateX(30px)}.spring{animation:none;transform:scaleX(.57)}
+.on{animation:none;opacity:1}.off{animation:none;opacity:0}}
+</style>
+<rect width="640" height="340" fill="#fff"/>
+<text x="20" y="28" font-size="17" font-weight="700">Single solenoid: one coil, one spring</text>
+<!-- coil -->
+<rect x="20" y="70" width="80" height="60" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+<rect class="on" x="20" y="70" width="80" height="60" fill="#fde68a" stroke="#d97706" stroke-width="3"/>
+<path d="M30,100 q5,-18 10,0 q5,18 10,0 q5,-18 10,0 q5,18 10,0 q5,-18 10,0 q5,18 10,0" fill="none" stroke="#5f6b7a" stroke-width="2"/>
+<text x="60" y="60" text-anchor="middle" font-size="14">coil</text>
+<text class="on" x="60" y="150" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">power ON</text>
+<text class="off" x="60" y="150" text-anchor="middle" font-size="14" font-weight="700" fill="#5f6b7a">power OFF</text>
+<!-- valve body -->
+<rect x="100" y="70" width="160" height="60" fill="#fff" stroke="#5f6b7a" stroke-width="2"/>
+<text x="180" y="60" text-anchor="middle" font-size="14">valve</text>
+<g class="spool">
+  <rect x="106" y="82" width="118" height="36" rx="4" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+  <rect x="150" y="82" width="20" height="36" fill="#1d4ed8"/>
+</g>
+<!-- spring -->
+<rect x="260" y="70" width="74" height="60" fill="#fff" stroke="#5f6b7a" stroke-width="2"/>
+<path class="spring" d="M260,100 l7,-16 l10,32 l10,-32 l10,32 l10,-32 l10,32 l10,-32 l3,16" fill="none" stroke="#5f6b7a" stroke-width="2.5"/>
+<text x="297" y="60" text-anchor="middle" font-size="14">spring</text>
+<!-- air in -->
+<text x="190" y="322" text-anchor="middle" font-size="14" fill="#1d4ed8">compressed air in</text>
+<line x1="190" y1="304" x2="190" y2="134" stroke="#c7d0db" stroke-width="8"/>
+<!-- pipe to cylinder -->
+<path d="M190,170 H380" fill="none" stroke="#c7d0db" stroke-width="8"/>
+<path class="on" d="M190,304 V170 H380" fill="none" stroke="#1d4ed8" stroke-width="8"/>
+<path class="off" d="M190,304 V200" fill="none" stroke="#1d4ed8" stroke-width="8"/>
+<!-- cylinder -->
+<rect x="380" y="140" width="140" height="60" rx="6" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+<g class="rod">
+  <rect x="388" y="145" width="14" height="50" fill="#1d4ed8"/>
+  <rect x="402" y="164" width="128" height="12" fill="#1d4ed8"/>
+  <rect x="530" y="150" width="10" height="40" rx="2" fill="#1d4ed8"/>
+</g>
+<text x="450" y="130" text-anchor="middle" font-size="14">cylinder</text>
+<!-- status -->
+<g class="on">
+<rect x="356" y="226" width="264" height="96" rx="8" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+<text x="488" y="252" text-anchor="middle" font-size="15" font-weight="700">Power on</text>
+<text x="488" y="276" text-anchor="middle" font-size="14">The coil pulls the valve open.</text>
+<text x="488" y="298" text-anchor="middle" font-size="14">Air pushes the rod out.</text>
+</g>
+<g class="off">
+<rect x="356" y="226" width="264" height="96" rx="8" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+<text x="488" y="252" text-anchor="middle" font-size="15" font-weight="700">Power off, or robot disabled</text>
+<text x="488" y="276" text-anchor="middle" font-size="14">The spring pushes the valve back.</text>
+<text x="488" y="298" text-anchor="middle" font-size="14">The rod pulls in.</text>
+</g>
+</svg>

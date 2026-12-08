@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 270" role="img" aria-label="A supplier drawn as an envelope holding a question, opened twice with two different answers">
+<style>text{font-family:system-ui,sans-serif;fill:#111827;font-size:14px}.s{font-size:13px;fill:#374151}.b{font-weight:700}.m{font-family:ui-monospace,Menlo,Consolas,monospace}
+.r1{animation:r1 8s linear infinite}.r2{animation:r2 8s linear infinite}
+@keyframes r1{0%,10%{opacity:0}16%,94%{opacity:1}100%{opacity:0}}
+@keyframes r2{0%,48%{opacity:0}54%,94%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.r1,.r2{animation:none}}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d4ed8"/></marker></defs>
+<rect width="640" height="270" fill="#fff"/>
+<text x="130" y="34" text-anchor="middle" class="b">A supplier</text>
+<rect x="24" y="52" width="212" height="126" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5"/>
+<path d="M24 54L130 116L236 54" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="130" y="140" text-anchor="middle">"What should the</text><text x="130" y="159" text-anchor="middle">lights show now?"</text>
+<text x="130" y="202" text-anchor="middle" class="s">The question is written once.</text><text x="130" y="220" text-anchor="middle" class="s">It is not answered yet.</text>
+<g class="r1"><path d="M240 88H296" stroke="#6b7280" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="302" y="52" width="318" height="72" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+<text x="316" y="76" class="s">Asked while the robot is waiting</text>
+<text x="316" y="104">Answer:</text><rect x="376" y="88" width="22" height="22" rx="4" fill="#3b82f6" stroke="#1d4ed8"/><text x="406" y="104" class="b">steady blue</text></g>
+<g class="r2"><path d="M240 142H296" stroke="#6b7280" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="302" y="136" width="318" height="72" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+<text x="316" y="160" class="s">Asked again, after a game piece arrives</text>
+<text x="316" y="188">Answer:</text><rect x="376" y="172" width="22" height="22" rx="4" fill="#22c55e" stroke="#15803d"/><text x="406" y="188" class="b">steady green</text></g>
+<text x="320" y="252" text-anchor="middle">Same question, asked at two moments, two different answers.</text>
+</svg>

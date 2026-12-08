@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" font-family="system-ui, sans-serif" font-size="14" fill="#111827">
+  <rect width="640" height="240" fill="#ffffff"/>
+  <text x="320" y="26" text-anchor="middle" font-size="13" fill="#6b7280">One line of an interface</text>
+
+  <rect x="130" y="40" width="394" height="52" rx="8" fill="#f9fafb" stroke="#e5e7eb"/>
+  <g font-family="ui-monospace, Menlo, monospace" font-size="28">
+    <text x="150" y="76" textLength="67.2" lengthAdjust="spacingAndGlyphs">void</text>
+    <text x="234" y="76" textLength="67.2" lengthAdjust="spacingAndGlyphs">honk</text>
+    <text x="301.2" y="76" textLength="184.8" lengthAdjust="spacingAndGlyphs">(int times)</text>
+    <text x="486" y="76" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#1d4ed8" font-weight="700">;</text>
+  </g>
+
+  <g fill="none" stroke-width="2">
+    <path d="M150,100 v6 h67 v-6" stroke="#6b7280"/>
+    <path d="M234,100 v6 h67 v-6" stroke="#6b7280"/>
+    <path d="M305,100 v6 h177 v-6" stroke="#6b7280"/>
+    <path d="M486,100 v6 h17 v-6" stroke="#1d4ed8"/>
+    <path d="M183,106 L110,132" stroke="#6b7280"/>
+    <path d="M267,106 V176" stroke="#6b7280"/>
+    <path d="M393,106 V132" stroke="#6b7280"/>
+    <path d="M495,106 L540,176" stroke="#1d4ed8"/>
+  </g>
+
+  <text x="100" y="150" text-anchor="middle" font-weight="700">return type</text>
+  <text x="100" y="170" text-anchor="middle" font-size="13" fill="#4b5563">void: nothing</text>
+  <text x="100" y="187" text-anchor="middle" font-size="13" fill="#4b5563">comes back</text>
+
+  <text x="267" y="196" text-anchor="middle" font-weight="700">name</text>
+  <text x="267" y="216" text-anchor="middle" font-size="13" fill="#4b5563">what callers write</text>
+
+  <text x="393" y="150" text-anchor="middle" font-weight="700">parameter</text>
+  <text x="393" y="170" text-anchor="middle" font-size="13" fill="#4b5563">one input: a whole number</text>
+
+  <text x="545" y="196" text-anchor="middle" font-weight="700" fill="#1d4ed8">semicolon, no braces</text>
+  <text x="545" y="216" text-anchor="middle" font-size="13" fill="#1d4ed8">there is no body here</text>
+</svg>

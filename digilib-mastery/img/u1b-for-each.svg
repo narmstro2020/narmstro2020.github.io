@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" role="img" aria-label="A list of three values with a loop variable that holds each one in turn">
+<style>text{font-family:system-ui,sans-serif;fill:#111827;font-size:14px}.s{font-size:13px;fill:#374151}.b{font-weight:700}.m{font-family:ui-monospace,Menlo,Consolas,monospace}
+.mv{animation:mv 6s step-end infinite}
+.v1{animation:v1 6s step-end infinite}.v2{animation:v2 6s step-end infinite;opacity:0}.v3{animation:v3 6s step-end infinite;opacity:0}
+@keyframes mv{0%{transform:translateX(0)}33.3%{transform:translateX(140px)}66.6%{transform:translateX(280px)}}
+@keyframes v1{0%{opacity:1}33.3%{opacity:0}}
+@keyframes v2{0%{opacity:0}33.3%{opacity:1}66.6%{opacity:0}}
+@keyframes v3{0%{opacity:0}66.6%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.mv,.v1,.v2,.v3{animation:none}}
+</style>
+<rect width="640" height="260" fill="#fff"/>
+<text x="30" y="84" class="b">wheels</text><text x="30" y="102" class="s">the list</text>
+<g class="s" text-anchor="middle"><text x="215" y="44">number 0</text><text x="355" y="44">number 1</text><text x="495" y="44">number 2</text></g>
+<g fill="#f3f4f6" stroke="#6b7280" stroke-width="2"><rect x="150" y="54" width="130" height="52"/><rect x="290" y="54" width="130" height="52"/><rect x="430" y="54" width="130" height="52"/></g>
+<g text-anchor="middle" class="m"><text x="215" y="86">"left"</text><text x="355" y="86">"right"</text><text x="495" y="86">"rear"</text></g>
+<text x="30" y="176" class="b">wheel</text><text x="30" y="194" class="s">the loop variable</text>
+<g class="mv"><path d="M215 144V116M207 124L215 112L223 124" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linejoin="round"/>
+<rect x="150" y="146" width="130" height="52" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5"/>
+<text class="m b v1" x="215" y="178" text-anchor="middle">"left"</text><text class="m b v2" x="215" y="178" text-anchor="middle">"right"</text><text class="m b v3" x="215" y="178" text-anchor="middle">"rear"</text></g>
+<text x="320" y="238" text-anchor="middle">The block runs once for each value in the list, first to last. Then the loop ends.</text>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 310" role="img" aria-label="With the mechanism sitting at its zero, the magnet happens to point a quarter turn round, so the raw reading is 0.25. Adding an offset of minus 0.25 makes the reading 0.">
+<style>
+text{font-family:system-ui,sans-serif;font-size:14px;fill:#1f2933}
+.h{font-size:16px;font-weight:700}.s{font-size:13px;fill:#52606d}.w{font-weight:700}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.c{text-anchor:middle}.e{text-anchor:end}
+.b{fill:#dbeafe;stroke:#2563eb;stroke-width:2}.bt{fill:#1d4ed8}.bl{stroke:#2563eb;stroke-width:3;fill:none}
+.o{fill:#ffedd5;stroke:#c2410c;stroke-width:2}.ot{fill:#c2410c}.ol{stroke:#c2410c;stroke-width:3;fill:none}
+.g{fill:#f1f3f5;stroke:#8793a0;stroke-width:2}.gl{stroke:#8793a0;stroke-width:2;fill:none}
+.d{stroke-dasharray:6 5}
+</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8793a0"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+</defs>
+<rect width="640" height="310" fill="#fff"/>
+
+<text x="320" y="26" class="h c">The mechanism is at its zero. What does the encoder say?</text>
+<text x="120" y="66" class="c w">Raw reading</text><circle cx="120" cy="150" r="62" class="g"/>
+<g class="gl" style="stroke-width:1.5"><line x1="182" y1="150" x2="192" y2="150"/><line x1="120" y1="88" x2="120" y2="78"/><line x1="58" y1="150" x2="48" y2="150"/><line x1="120" y1="212" x2="120" y2="222"/></g>
+<text x="196" y="154" class="s">0</text>
+<line x1="120" y1="150" x2="120.0" y2="98.0" stroke="#c2410c" stroke-width="5" stroke-linecap="round"/><circle cx="120" cy="150" r="6" fill="#c2410c"/>
+<rect x="75" y="232" width="90" height="34" rx="8" fill="#fff" stroke="#c2410c" stroke-width="2"/><text x="120" y="255" class="c m w">0.25</text>
+<text x="120" y="290" class="c s">the magnet was not lined up</text>
+<text x="320" y="140" class="c" style="font-size:22px;font-weight:700">+ offset</text>
+<rect x="268" y="154" width="104" height="34" rx="8" class="o"/><text x="320" y="177" class="c m w">-0.25</text>
+<path d="M214 150 H258" class="gl" marker-end="url(#ag)"/><path d="M382 150 H426" class="gl" marker-end="url(#ag)"/>
+<text x="520" y="66" class="c w">Reading with offset</text><circle cx="520" cy="150" r="62" class="b"/>
+<g class="gl" style="stroke-width:1.5"><line x1="582" y1="150" x2="592" y2="150"/><line x1="520" y1="88" x2="520" y2="78"/><line x1="458" y1="150" x2="448" y2="150"/><line x1="520" y1="212" x2="520" y2="222"/></g>
+<text x="596" y="154" class="s">0</text>
+<line x1="520" y1="150" x2="572.0" y2="150.0" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/><circle cx="520" cy="150" r="6" fill="#2563eb"/>
+<rect x="475" y="232" width="90" height="34" rx="8" fill="#fff" stroke="#2563eb" stroke-width="2"/><text x="520" y="255" class="c m w">0.0</text>
+<text x="520" y="290" class="c s">zero where the mechanism is zero</text>
+
+</svg>

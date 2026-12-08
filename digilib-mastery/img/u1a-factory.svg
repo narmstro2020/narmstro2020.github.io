@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" font-family="system-ui, sans-serif" font-size="15" fill="#111827">
+  <defs>
+    <marker id="ab" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" markerWidth="13" markerHeight="13" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker>
+    <marker id="ag" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" markerWidth="13" markerHeight="13" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker>
+  </defs>
+  <rect width="640" height="300" fill="#ffffff"/>
+
+  <text x="70" y="30" text-anchor="middle" font-weight="700">You give</text>
+  <text x="70" y="50" text-anchor="middle" font-size="13" fill="#6b7280">one value</text>
+  <rect x="30" y="126" width="80" height="44" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="70" y="154" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="17" font-weight="700">2.0</text>
+  <text x="70" y="192" text-anchor="middle" font-size="13" fill="#6b7280">seconds</text>
+
+  <path d="M114,148 H178" fill="none" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#ab)"/>
+
+  <text x="270" y="30" text-anchor="middle" font-weight="700">The factory method</text>
+  <text x="270" y="50" text-anchor="middle" font-size="13" fill="#6b7280">fills in the rest and builds the object</text>
+  <rect x="184" y="76" width="172" height="150" rx="10" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+  <text x="270" y="104" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-weight="700">Move.slow</text>
+  <line x1="200" y1="116" x2="340" y2="116" stroke="#9ca3af"/>
+  <text x="270" y="142" text-anchor="middle" font-size="14">it already knows:</text>
+  <text x="270" y="168" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="14">speed 0.25</text>
+  <text x="270" y="192" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="14">brake true</text>
+  <text x="270" y="216" text-anchor="middle" font-size="13" fill="#6b7280">then it calls new</text>
+
+  <path d="M360,148 H418" fill="none" stroke="#6b7280" stroke-width="2.5" marker-end="url(#ag)"/>
+
+  <text x="522" y="30" text-anchor="middle" font-weight="700">You get back</text>
+  <text x="522" y="50" text-anchor="middle" font-size="13" fill="#6b7280">a finished Move</text>
+  <rect x="424" y="76" width="196" height="150" rx="10" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+  <g font-family="ui-monospace, Menlo, monospace" font-size="14">
+    <text x="440" y="110">speed</text>
+    <rect x="520" y="92" width="84" height="28" rx="5" fill="#f3f4f6" stroke="#9ca3af"/>
+    <text x="562" y="111" text-anchor="middle">0.25</text>
+    <text x="440" y="156">seconds</text>
+    <rect x="520" y="138" width="84" height="28" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="562" y="157" text-anchor="middle" font-weight="700">2.0</text>
+    <text x="440" y="202">brake</text>
+    <rect x="520" y="184" width="84" height="28" rx="5" fill="#f3f4f6" stroke="#9ca3af"/>
+    <text x="562" y="203" text-anchor="middle">true</text>
+  </g>
+
+  <rect x="150" y="248" width="16" height="16" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="174" y="261" font-size="13">the value you gave</text>
+  <rect x="330" y="248" width="16" height="16" rx="3" fill="#f3f4f6" stroke="#9ca3af"/>
+  <text x="354" y="261" font-size="13">filled in by the factory</text>
+</svg>

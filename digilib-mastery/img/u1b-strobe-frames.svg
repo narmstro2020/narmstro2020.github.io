@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 250" role="img" aria-label="One blink is two frames, on then off, so a half second blink needs four frames each second">
+<style>text{font-family:system-ui,sans-serif;fill:#111827;font-size:14px}.s{font-size:13px;fill:#374151}.b{font-weight:700}.m{font-family:ui-monospace,Menlo,Consolas,monospace}.w{fill:#fff}
+.ph{animation:ph 6s linear infinite}
+.led{animation:led 6s step-end infinite}
+@keyframes ph{from{transform:translateX(0)}to{transform:translateX(440px)}}
+@keyframes led{0%{opacity:1}25%{opacity:.12}50%{opacity:1}75%{opacity:.12}}
+@media (prefers-reduced-motion:reduce){.ph,.led{animation:none}}
+</style>
+<rect width="640" height="250" fill="#fff"/>
+<path d="M40 44V34H260V44" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+<text x="150" y="24" text-anchor="middle" class="b" style="fill:#1d4ed8">one blink: 0.5 seconds, 2 frames</text>
+<g stroke="#6b7280" stroke-width="1.5"><rect x="40" y="56" width="110" height="56" fill="#3b82f6"/><rect x="150" y="56" width="110" height="56" fill="#f3f4f6"/><rect x="260" y="56" width="110" height="56" fill="#3b82f6"/><rect x="370" y="56" width="110" height="56" fill="#f3f4f6"/></g>
+<g text-anchor="middle" class="b"><text x="95" y="89" style="fill:#fff">on</text><text x="205" y="89">off</text><text x="315" y="89" style="fill:#fff">on</text><text x="425" y="89">off</text></g>
+<g text-anchor="middle" class="s"><text x="95" y="132">frame 1</text><text x="205" y="132">frame 2</text><text x="315" y="132">frame 3</text><text x="425" y="132">frame 4</text></g>
+<path d="M40 152H480M40 146V158M480 146V158M260 147V157" stroke="#6b7280" stroke-width="2" fill="none"/>
+<g class="s" text-anchor="middle"><text x="40" y="176">0 s</text><text x="260" y="176">0.5 s</text><text x="480" y="176">1 s</text></g>
+<path class="ph" d="M40 50V160" stroke="#c2410c" stroke-width="3"/>
+<circle cx="560" cy="84" r="34" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+<circle class="led" cx="560" cy="84" r="33" fill="#3b82f6"/>
+<text x="560" y="142" text-anchor="middle" class="s">the LED</text>
+<text x="320" y="222" text-anchor="middle">4 frames fit in 1 second, so the frame rate is 4 frames per second.</text>
+</svg>

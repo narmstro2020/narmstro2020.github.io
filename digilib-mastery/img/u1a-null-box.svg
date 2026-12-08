@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 270" font-family="system-ui, sans-serif" font-size="15" fill="#111827">
+  <rect width="640" height="270" fill="#ffffff"/>
+
+  <text x="165" y="32" text-anchor="middle" font-weight="700">A box with a value in it</text>
+  <rect x="65" y="50" width="200" height="110" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+  <rect x="65" y="50" width="96" height="28" rx="8" fill="#6b7280"/>
+  <text x="113" y="69" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, monospace" font-size="14">driver</text>
+  <rect x="100" y="94" width="130" height="46" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="165" y="123" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="17">"Sam"</text>
+  <text x="165" y="190" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="14">driver.length()</text>
+  <text x="165" y="214" text-anchor="middle">works: the answer is 3</text>
+
+  <line x1="320" y1="24" x2="320" y2="246" stroke="#e5e7eb" stroke-width="2"/>
+
+  <text x="475" y="32" text-anchor="middle" font-weight="700">A box holding null</text>
+  <rect x="375" y="50" width="200" height="110" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <rect x="375" y="50" width="96" height="28" rx="8" fill="#1d4ed8"/>
+  <text x="423" y="69" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, monospace" font-size="14">partner</text>
+  <rect x="410" y="94" width="130" height="46" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="475" y="123" text-anchor="middle" fill="#1d4ed8" font-family="ui-monospace, Menlo, monospace" font-size="17">null</text>
+  <text x="475" y="190" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="14">partner.length()</text>
+  <text x="475" y="214" text-anchor="middle">stops the program: there is</text>
+  <text x="475" y="234" text-anchor="middle">nothing in the box to ask</text>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" role="img" aria-label="Position as a fraction from 0 to 1">
+<style>
+text{font-family:system-ui,sans-serif;font-size:14px;fill:#1f2933}
+.s{font-size:13px;fill:#495057}
+.b{font-weight:600}
+.n{font-family:ui-monospace,Menlo,monospace;font-size:22px;font-weight:600;fill:#1864ab}
+</style>
+<rect width="640" height="330" fill="#ffffff"/>
+<text x="320" y="24" text-anchor="middle" class="b" style="font-size:16px">Where the rod is, as one number</text>
+<g id="rows">
+<!-- row: body x 200..360, rod tip at 380 + 160*f -->
+<g transform="translate(0,58)">
+<text x="60" y="27" class="n">0.0</text><text x="60" y="46" class="s">fully retracted</text>
+<rect x="360" y="14" width="20" height="14" fill="#e8590c"/><rect x="380" y="8" width="8" height="26" rx="2" fill="#e8590c"/>
+<rect x="200" y="0" width="160" height="42" rx="5" fill="#ced4da" stroke="#868e96" stroke-width="2"/>
+</g>
+<g transform="translate(0,138)">
+<text x="60" y="27" class="n">0.5</text><text x="60" y="46" class="s">half way</text>
+<rect x="360" y="14" width="100" height="14" fill="#e8590c"/><rect x="460" y="8" width="8" height="26" rx="2" fill="#e8590c"/>
+<rect x="200" y="0" width="160" height="42" rx="5" fill="#ced4da" stroke="#868e96" stroke-width="2"/>
+</g>
+<g transform="translate(0,218)">
+<text x="60" y="27" class="n">1.0</text><text x="60" y="46" class="s">fully extended</text>
+<rect x="360" y="14" width="180" height="14" fill="#e8590c"/><rect x="540" y="8" width="8" height="26" rx="2" fill="#e8590c"/>
+<rect x="200" y="0" width="160" height="42" rx="5" fill="#ced4da" stroke="#868e96" stroke-width="2"/>
+</g>
+</g>
+<g stroke="#adb5bd" stroke-width="1.5" stroke-dasharray="5 4"><line x1="384" y1="50" x2="384" y2="284"/><line x1="544" y1="50" x2="544" y2="284"/></g>
+<text x="384" y="304" text-anchor="middle" class="s">0.0</text><text x="464" y="304" text-anchor="middle" class="s">0.5</text><text x="544" y="304" text-anchor="middle" class="s">1.0</text>
+<text x="280" y="304" text-anchor="middle" class="s">the cylinder's body</text>
+</svg>

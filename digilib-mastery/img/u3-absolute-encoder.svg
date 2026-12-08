@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" role="img" aria-label="An arm held a quarter turn up. While power stays on, the motor sensor and the absolute encoder both read 0.25 rotations. After power is lost and restored, the motor sensor reads 0 again but the absolute encoder still reads 0.25.">
+<style>
+text{font-family:system-ui,sans-serif;font-size:14px;fill:#1f2933}
+.h{font-size:16px;font-weight:700}.s{font-size:13px;fill:#52606d}.w{font-weight:700}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.c{text-anchor:middle}.e{text-anchor:end}
+.b{fill:#dbeafe;stroke:#2563eb;stroke-width:2}.bt{fill:#1d4ed8}.bl{stroke:#2563eb;stroke-width:3;fill:none}
+.o{fill:#ffedd5;stroke:#c2410c;stroke-width:2}.ot{fill:#c2410c}.ol{stroke:#c2410c;stroke-width:3;fill:none}
+.g{fill:#f1f3f5;stroke:#8793a0;stroke-width:2}.gl{stroke:#8793a0;stroke-width:2;fill:none}
+.d{stroke-dasharray:6 5}
+.pa{animation:a 8s steps(1) infinite}.pb{animation:b 8s steps(1) infinite}
+@keyframes a{0%{opacity:1}50%,100%{opacity:0}}@keyframes b{0%{opacity:0}50%,100%{opacity:1}}
+@media (prefers-reduced-motion: reduce){.pa{animation:none;opacity:0}.pb{animation:none;opacity:1}}</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8793a0"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+</defs>
+<rect width="640" height="330" fill="#fff"/>
+
+<text x="320" y="26" class="h c">After a power cut, which sensor still knows the angle?</text>
+<line x1="40" y1="250" x2="230" y2="250" class="gl d"/><text x="232" y="254" class="s">level</text>
+<path d="M120 250 A60 60 0 0 0 60 190" fill="none" stroke="#c2410c" stroke-width="2"/>
+<line x1="60" y1="250" x2="60" y2="110" stroke="#2563eb" stroke-width="14" stroke-linecap="round"/>
+<circle cx="60" cy="250" r="16" class="g"/><circle cx="60" cy="250" r="5" fill="#1f2933"/>
+<text x="112" y="196" class="s ot">a quarter turn up</text><text x="112" y="213" class="s ot">= 0.25 rotations</text>
+<text x="130" y="292" class="c s">The arm does not move</text><text x="130" y="309" class="c s">in this picture.</text>
+<rect x="300" y="48" width="320" height="40" rx="8" class="g"/>
+<text class="pa c w" x="460" y="74">Power has been on the whole time</text>
+<text class="pb c w ot" x="460" y="74">Power was lost, then came back</text>
+<rect x="300" y="104" width="320" height="86" rx="10" class="g" style="fill:#fafbfc"/>
+<text x="318" y="130" class="w">Sensor inside the motor</text><text x="318" y="150" class="s">counts turns from wherever it</text><text x="318" y="167" class="s">was when power came on</text>
+<rect x="536" y="122" width="70" height="50" rx="8" fill="#fff" stroke="#8793a0" stroke-width="2"/>
+<text class="pa c m w" x="571" y="153" style="font-size:18px">0.25</text><text class="pb c m w ot" x="571" y="153" style="font-size:18px">0.0</text>
+<rect x="300" y="206" width="320" height="86" rx="10" class="b"/>
+<text x="318" y="232" class="w bt">Absolute encoder</text><text x="318" y="252" class="s">reads the angle of a magnet,</text><text x="318" y="269" class="s">so it knows it at power-on</text>
+<rect x="536" y="224" width="70" height="50" rx="8" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+<text x="571" y="255" class="c m w bt" style="font-size:18px">0.25</text>
+<text x="460" y="316" class="c s">Readings are in rotations.</text>
+
+</svg>

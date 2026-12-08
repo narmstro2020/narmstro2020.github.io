@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" role="img" aria-label="A carriage on a track. Thick blocks at each end are the hard stops. Dashed walls a little way inside them are the soft limits. The carriage runs back and forth and turns round at the soft limits without ever touching a hard stop.">
+<style>
+text{font-family:system-ui,sans-serif;font-size:14px;fill:#1f2933}
+.h{font-size:16px;font-weight:700}.s{font-size:13px;fill:#52606d}.w{font-weight:700}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.c{text-anchor:middle}.e{text-anchor:end}
+.b{fill:#dbeafe;stroke:#2563eb;stroke-width:2}.bt{fill:#1d4ed8}.bl{stroke:#2563eb;stroke-width:3;fill:none}
+.o{fill:#ffedd5;stroke:#c2410c;stroke-width:2}.ot{fill:#c2410c}.ol{stroke:#c2410c;stroke-width:3;fill:none}
+.g{fill:#f1f3f5;stroke:#8793a0;stroke-width:2}.gl{stroke:#8793a0;stroke-width:2;fill:none}
+.d{stroke-dasharray:6 5}
+.car{animation:sl 7s ease-in-out infinite alternate}
+@keyframes sl{0%,8%{transform:translate(0,0)}92%,100%{transform:translate(306px,0)}}
+@media (prefers-reduced-motion: reduce){.car{animation:none;transform:translate(150px,0)}}</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8793a0"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+</defs>
+<rect width="640" height="280" fill="#fff"/>
+
+<text x="320" y="26" class="h c">Soft limits: walls made of software</text>
+<rect x="30" y="100" width="26" height="90" class="g" style="fill:#8793a0"/><rect x="584" y="100" width="26" height="90" class="g" style="fill:#8793a0"/>
+<line x1="56" y1="172" x2="584" y2="172" stroke="#8793a0" stroke-width="6"/>
+<line x1="130" y1="84" x2="130" y2="200" stroke="#c2410c" stroke-width="3" class="d"/><line x1="510" y1="84" x2="510" y2="200" stroke="#c2410c" stroke-width="3" class="d"/>
+<rect class="car" x="132" y="128" width="70" height="40" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="43" y="76" class="c s">hard</text><text x="43" y="92" class="c s">stop</text><text x="597" y="76" class="c s">hard</text><text x="597" y="92" class="c s">stop</text>
+<text x="130" y="60" class="c w ot">soft limit</text><text x="130" y="77" class="c s">lowest allowed</text>
+<text x="510" y="60" class="c w ot">soft limit</text><text x="510" y="77" class="c s">highest allowed</text>
+<path d="M136 222 H504" class="bl" marker-start="url(#ab)" marker-end="url(#ab)"/><text x="320" y="244" class="c bt w">the controller will drive it only in here</text>
+<text x="320" y="266" class="c s">The gap between each soft limit and its hard stop is a safety margin.</text>
+
+</svg>

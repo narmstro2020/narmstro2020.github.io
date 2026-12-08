@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 390" role="img" aria-label="Seven gains feed one sum. kS, kV, kA and kG are worked out from the planned move. kP, kI and kD are worked out from the error. The seven terms add up to the output sent to the motor.">
+<style>
+text{font-family:system-ui,sans-serif;font-size:14px;fill:#1f2933}
+.h{font-size:16px;font-weight:700}.s{font-size:13px;fill:#52606d}.w{font-weight:700}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.c{text-anchor:middle}.e{text-anchor:end}
+.b{fill:#dbeafe;stroke:#2563eb;stroke-width:2}.bt{fill:#1d4ed8}.bl{stroke:#2563eb;stroke-width:3;fill:none}
+.o{fill:#ffedd5;stroke:#c2410c;stroke-width:2}.ot{fill:#c2410c}.ol{stroke:#c2410c;stroke-width:3;fill:none}
+.g{fill:#f1f3f5;stroke:#8793a0;stroke-width:2}.gl{stroke:#8793a0;stroke-width:2;fill:none}
+.d{stroke-dasharray:6 5}
+</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8793a0"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+</defs>
+<rect width="640" height="390" fill="#fff"/>
+
+<text x="320" y="26" class="h c">Seven terms, added into one output</text>
+<rect x="14" y="62" width="176" height="152" rx="10" class="b"/><text x="102" y="92" class="c w">The planned move</text><text x="102" y="116" class="c s">where it should be now,</text><text x="102" y="133" class="c s">how fast, speeding up</text><text x="102" y="150" class="c s">or slowing down</text>
+<text x="102" y="186" class="c bt w">feedforward</text><text x="102" y="203" class="c s">before any error</text>
+<rect x="14" y="246" width="176" height="118" rx="10" class="o"/><text x="102" y="276" class="c w">The error</text><text x="102" y="298" class="c s">where it should be,</text><text x="102" y="314" class="c s">minus where it is</text>
+<text x="102" y="338" class="c ot w">feedback</text><text x="102" y="355" class="c s">after an error shows</text>
+<rect x="250" y="58" width="64" height="34" rx="6" class="b"/><text x="282" y="80" class="c m">kS</text><path d="M190 75 H246" class="gl" marker-end="url(#ag)"/><path d="M314 75 L470 192" class="gl"/><rect x="250" y="100" width="64" height="34" rx="6" class="b"/><text x="282" y="122" class="c m">kV</text><path d="M190 117 H246" class="gl" marker-end="url(#ag)"/><path d="M314 117 L470 192" class="gl"/><rect x="250" y="142" width="64" height="34" rx="6" class="b"/><text x="282" y="164" class="c m">kA</text><path d="M190 159 H246" class="gl" marker-end="url(#ag)"/><path d="M314 159 L470 192" class="gl"/><rect x="250" y="184" width="64" height="34" rx="6" class="b"/><text x="282" y="206" class="c m">kG</text><path d="M190 201 H246" class="gl" marker-end="url(#ag)"/><path d="M314 201 L470 192" class="gl"/><rect x="250" y="246" width="64" height="34" rx="6" class="o"/><text x="282" y="268" class="c m">kP</text><path d="M190 263 H246" class="gl" marker-end="url(#ag)"/><path d="M314 263 L470 212" class="gl"/><rect x="250" y="288" width="64" height="34" rx="6" class="o"/><text x="282" y="310" class="c m">kI</text><path d="M190 305 H246" class="gl" marker-end="url(#ag)"/><path d="M314 305 L470 212" class="gl"/><rect x="250" y="330" width="64" height="34" rx="6" class="o"/><text x="282" y="352" class="c m">kD</text><path d="M190 347 H246" class="gl" marker-end="url(#ag)"/><path d="M314 347 L470 212" class="gl"/>
+<circle cx="492" cy="202" r="26" fill="#fff" stroke="#1f2933" stroke-width="2.5"/><text x="492" y="210" class="c" style="font-size:24px">+</text>
+<path d="M518 202 H560" class="gl" marker-end="url(#ag)" style="stroke:#1f2933"/>
+<text x="566" y="190" class="w">output</text><text x="566" y="208" class="s">to the</text><text x="566" y="225" class="s">motor</text>
+<text x="492" y="262" class="c s">add them up</text>
+
+</svg>

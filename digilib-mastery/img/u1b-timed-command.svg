@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 270" role="img" aria-label="A timed command: rumble on, wait for the set time, rumble off, then the command ends by itself">
+<style>text{font-family:system-ui,sans-serif;fill:#111827;font-size:14px}.s{font-size:13px;fill:#374151}.b{font-weight:700}.m{font-family:ui-monospace,Menlo,Consolas,monospace}
+.ph{animation:ph 7s linear infinite}
+@keyframes ph{from{transform:translateX(-280px)}to{transform:translateX(280px)}}
+@media (prefers-reduced-motion:reduce){.ph{animation:none}}
+</style>
+<rect width="640" height="270" fill="#fff"/>
+<text x="60" y="34" class="s">The command's lines, top to bottom</text>
+<rect x="60" y="46" width="110" height="44" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<rect x="170" y="46" width="300" height="44" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+<rect x="470" y="46" width="110" height="44" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<g text-anchor="middle" class="b"><text x="115" y="73">1. Rumble on</text><text x="320" y="73">2. Wait for the set time</text><text x="525" y="73">3. Rumble off</text></g>
+<path d="M580 40V200" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="20" y="140" class="s">Rumble</text><text x="20" y="158" class="s">strength</text>
+<path d="M60 180H115V124H525V180H600" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linejoin="round"/>
+<path d="M115 180V124H525V180Z" fill="#3b82f6" fill-opacity=".25"/>
+<path d="M60 181H600" stroke="#6b7280" stroke-width="1.5"/>
+<text x="320" y="158" text-anchor="middle">shaking</text>
+<text x="88" y="200" text-anchor="middle" class="s">off</text><text x="556" y="200" text-anchor="middle" class="s">off</text>
+<text x="580" y="222" text-anchor="end" class="b" style="fill:#1d4ed8">the command ends by itself</text>
+<path class="ph" d="M320 40V186" stroke="#c2410c" stroke-width="3" stroke-opacity=".7"/>
+<text x="320" y="252" text-anchor="middle">Nothing has to stop this command. After its last line, it is finished.</text>
+</svg>

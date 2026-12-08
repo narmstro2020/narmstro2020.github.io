@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 324" role="img" aria-label="A file named Toolbox.java drawn as a page. Inside it is a box for the class Toolbox, which holds values and things it can do.">
+<title>A file named Toolbox.java drawn as a page. Inside it is a box for the class Toolbox, which holds values and things it can do.</title>
+<style>
+text { font-family: system-ui, sans-serif; font-size: 14px; fill: #0f172a; }
+.s { font-size: 13px; fill: #334155; }
+.h { font-size: 16px; font-weight: 700; }
+.b { font-weight: 700; }
+.m { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; }
+.blue { fill: #1d4ed8; }
+.amber { fill: #92400e; }
+.mid { text-anchor: middle; }
+.box { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.5; }
+.hi { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; }
+.warn { fill: #fef3c7; stroke: #b45309; stroke-width: 2; }
+.white { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; }
+.ln { stroke: #64748b; stroke-width: 2; fill: none; }
+.lnb { stroke: #1d4ed8; stroke-width: 2.5; fill: none; }
+.lna { stroke: #b45309; stroke-width: 2.5; fill: none; }
+.thin { stroke: #64748b; stroke-width: 1.2; fill: none; }
+.code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 16px; }</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d4ed8"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b45309"/></marker>
+</defs>
+<rect width="640" height="324" fill="#ffffff"/>
+<path class="box" d="M30 20 h250 l40 40 v244 h-290 z"/><path class="thin" d="M280 20 v40 h40"/><text x="50" y="52" class="code b blue">Toolbox</text><text x="118" y="52" class="code">.java</text><rect class="hi" x="52" y="78" width="246" height="206" rx="8"/><text x="66" y="106" class="code">class <tspan class="b blue">Toolbox</tspan> {</text><rect class="white" x="82" y="122" width="200" height="50" rx="6"/><text x="182" y="152" class="s mid">the values it holds</text><rect class="white" x="82" y="184" width="200" height="50" rx="6"/><text x="182" y="214" class="s mid">the things it can do</text><text x="66" y="266" class="code">}</text><path class="lnb" d="M182 46 C 330 40, 330 100, 226 100" marker-end="url(#ab)" marker-start="url(#ab)"/><text x="360" y="62" class="b blue">The two names</text><text x="360" y="81" class="b blue">must match.</text><text x="360" y="150" class="s">The grey page is the file.</text><text x="360" y="184" class="s">The blue box is the class:</text><text x="360" y="203" class="s">a named container for code.</text><text x="360" y="237" class="s">Everything the class owns</text><text x="360" y="256" class="s">goes between its braces.</text>
+</svg>

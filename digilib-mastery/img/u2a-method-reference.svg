@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="#1b2330" viewBox="0 0 640 320" role="img" aria-label="Calling a method gives one answer now; handing a method over lets someone else ask again and again">
+<style>text{font-family:system-ui,sans-serif}.m{font-family:ui-monospace,Menlo,Consolas,monospace}</style>
+<defs><marker id="ag" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5f6b7a"/></marker>
+<marker id="ab" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker></defs>
+<rect width="640" height="320" fill="#fff"/>
+<!-- left -->
+<rect x="16" y="16" width="296" height="288" rx="10" fill="#fff" stroke="#5f6b7a" stroke-width="2"/>
+<text x="164" y="44" text-anchor="middle" font-size="16" font-weight="700">Call it: round brackets</text>
+<rect x="56" y="60" width="216" height="44" rx="6" fill="#eef1f5" stroke="#5f6b7a" stroke-width="1.5"/>
+<text x="164" y="89" text-anchor="middle" class="m" font-size="18" font-weight="700">door.isOpen()</text>
+<line x1="164" y1="108" x2="164" y2="150" stroke="#5f6b7a" stroke-width="2.5" marker-end="url(#ag)"/>
+<text x="164" y="176" text-anchor="middle" font-size="14">The method runs now and</text>
+<text x="164" y="196" text-anchor="middle" font-size="14">gives back one answer.</text>
+<rect x="114" y="220" width="100" height="40" rx="20" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+<text x="164" y="246" text-anchor="middle" class="m" font-size="16">false</text>
+<text x="164" y="286" text-anchor="middle" font-size="13">What you hold: a value.</text>
+<!-- right -->
+<rect x="328" y="16" width="296" height="288" rx="10" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="476" y="44" text-anchor="middle" font-size="16" font-weight="700">Hand it over: two colons</text>
+<rect x="368" y="60" width="216" height="44" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="476" y="89" text-anchor="middle" class="m" font-size="18" font-weight="700">door::isOpen</text>
+<line x1="476" y1="108" x2="476" y2="150" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#ab)"/>
+<text x="476" y="176" text-anchor="middle" font-size="14">Nothing runs yet. Whoever is</text>
+<text x="476" y="196" text-anchor="middle" font-size="14">given it can ask again and again.</text>
+<g class="m" font-size="15" text-anchor="middle">
+<rect x="346" y="220" width="80" height="40" rx="20" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><text x="386" y="246">false</text>
+<rect x="436" y="220" width="80" height="40" rx="20" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><text x="476" y="246">false</text>
+<rect x="526" y="220" width="80" height="40" rx="20" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><text x="566" y="246">true</text>
+</g>
+<text x="476" y="286" text-anchor="middle" font-size="13">What you hold: the question itself.</text>
+</svg>

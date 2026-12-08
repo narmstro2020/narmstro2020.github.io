@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="#1b2330" viewBox="0 0 640 330" role="img" aria-label="Side by side: a single solenoid has one coil and a spring, a double solenoid has two coils and no spring">
+<style>text{font-family:system-ui,sans-serif}</style>
+<rect width="640" height="330" fill="#fff"/>
+<!-- left: single -->
+<rect x="16" y="16" width="296" height="298" rx="10" fill="#fff" stroke="#5f6b7a" stroke-width="2"/>
+<text x="164" y="44" text-anchor="middle" font-size="17" font-weight="700">Single solenoid</text>
+<rect x="46" y="64" width="60" height="44" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+<text x="76" y="91" text-anchor="middle" font-size="13">coil</text>
+<rect x="106" y="64" width="100" height="44" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+<text x="156" y="91" text-anchor="middle" font-size="13">valve</text>
+<rect x="206" y="64" width="76" height="44" fill="#fff" stroke="#5f6b7a" stroke-width="2"/>
+<path d="M206,86 l7,-12 l10,24 l10,-24 l10,24 l10,-24 l10,24 l10,-24 l9,12" fill="none" stroke="#5f6b7a" stroke-width="2.5"/>
+<text x="244" y="126" text-anchor="middle" font-size="13">spring</text>
+<text x="164" y="158" text-anchor="middle" font-size="14">Uses 1 channel of the module.</text>
+<rect x="32" y="176" width="264" height="122" rx="8" fill="#eef1f5"/>
+<text x="164" y="200" text-anchor="middle" font-size="14" font-weight="700">When the power is cut</text>
+<text x="164" y="222" text-anchor="middle" font-size="14">the spring moves the valve back.</text>
+<rect x="84" y="240" width="100" height="40" rx="5" fill="#fff" stroke="#5f6b7a" stroke-width="2"/>
+<rect x="90" y="244" width="10" height="32" fill="#1d4ed8"/>
+<rect x="100" y="256" width="96" height="8" fill="#1d4ed8"/>
+<rect x="196" y="246" width="8" height="28" fill="#1d4ed8"/>
+<text x="250" y="265" text-anchor="middle" font-size="14" font-weight="700">retracts</text>
+<!-- right: double -->
+<rect x="328" y="16" width="296" height="298" rx="10" fill="#fff" stroke="#5f6b7a" stroke-width="2"/>
+<text x="476" y="44" text-anchor="middle" font-size="17" font-weight="700">Double solenoid</text>
+<rect x="358" y="64" width="60" height="44" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+<text x="388" y="91" text-anchor="middle" font-size="13">coil</text>
+<rect x="418" y="64" width="116" height="44" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+<text x="476" y="91" text-anchor="middle" font-size="13">valve</text>
+<rect x="534" y="64" width="60" height="44" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+<text x="564" y="91" text-anchor="middle" font-size="13">coil</text>
+<text x="476" y="126" text-anchor="middle" font-size="13">no spring</text>
+<text x="476" y="158" text-anchor="middle" font-size="14">Uses 2 channels of the module.</text>
+<rect x="344" y="176" width="264" height="122" rx="8" fill="#dbeafe"/>
+<text x="476" y="200" text-anchor="middle" font-size="14" font-weight="700">When the power is cut</text>
+<text x="476" y="222" text-anchor="middle" font-size="14">nothing moves the valve.</text>
+<rect x="372" y="240" width="100" height="40" rx="5" fill="#fff" stroke="#5f6b7a" stroke-width="2"/>
+<rect x="430" y="244" width="10" height="32" fill="#1d4ed8"/>
+<rect x="440" y="256" width="62" height="8" fill="#1d4ed8"/>
+<rect x="502" y="246" width="8" height="28" fill="#1d4ed8"/>
+<text x="556" y="258" text-anchor="middle" font-size="14" font-weight="700">stays where</text>
+<text x="556" y="276" text-anchor="middle" font-size="14" font-weight="700">it was</text>
+</svg>

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 310" font-family="system-ui, sans-serif" font-size="15" fill="#111827">
+  <style>
+    .p1, .p2, .p3 { opacity: 0; }
+    .led { opacity: 1; }
+    @media (prefers-reduced-motion: no-preference) {
+      .p1 { animation: go1 6s linear infinite; }
+      .p2 { animation: go2 6s linear infinite; }
+      .p3 { animation: go3 6s linear infinite; }
+      .led { animation: lit 6s steps(1, end) infinite; }
+    }
+    @keyframes go1 {
+      0% { opacity: 1; transform: translate(0px, 0px); }
+      25% { opacity: 1; transform: translate(66px, 0px); }
+      27%, 100% { opacity: 0; transform: translate(66px, 0px); }
+    }
+    @keyframes go2 {
+      0%, 28% { opacity: 0; transform: translate(0px, 0px); }
+      30% { opacity: 1; transform: translate(0px, 0px); }
+      52% { opacity: 1; transform: translate(64px, -52px); }
+      54%, 100% { opacity: 0; transform: translate(64px, -52px); }
+    }
+    @keyframes go3 {
+      0%, 28% { opacity: 0; transform: translate(0px, 0px); }
+      30% { opacity: 1; transform: translate(0px, 0px); }
+      52% { opacity: 1; transform: translate(64px, 52px); }
+      54%, 100% { opacity: 0; transform: translate(64px, 52px); }
+    }
+    @keyframes lit { 0% { opacity: 0.12; } 54% { opacity: 1; } 66% { opacity: 0.12; } 78% { opacity: 1; } 90% { opacity: 0.12; } }
+  </style>
+  <rect width="640" height="310" fill="#ffffff"/>
+
+  <!-- the signal -->
+  <text x="95" y="72" text-anchor="middle" font-weight="700">One signal</text>
+  <rect x="20" y="86" width="150" height="128" rx="10" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+  <text x="36" y="116" font-size="14" fill="#6b7280">colour</text><text x="154" y="116" text-anchor="end" font-weight="700">orange</text>
+  <text x="36" y="154" font-size="14" fill="#6b7280">style</text><text x="154" y="154" text-anchor="end" font-weight="700">blink</text>
+  <text x="36" y="192" font-size="14" fill="#6b7280">period</text><text x="154" y="192" text-anchor="end" font-weight="700">0.5 s</text>
+
+  <!-- wires -->
+  <path d="M170,150 H250" stroke="#9ca3af" stroke-width="3" fill="none"/>
+  <path d="M330,128 L410,76" stroke="#9ca3af" stroke-width="3" fill="none"/>
+  <path d="M330,172 L410,224" stroke="#9ca3af" stroke-width="3" fill="none"/>
+
+  <!-- the interface -->
+  <text x="290" y="34" text-anchor="middle" font-weight="700" fill="#1d4ed8">The interface</text>
+  <text x="290" y="54" text-anchor="middle" font-size="13" fill="#1d4ed8">"I can show a signal"</text>
+  <rect x="250" y="70" width="80" height="160" rx="12" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5"/>
+  <text x="290" y="155" text-anchor="middle" font-weight="700" fill="#1d4ed8" transform="rotate(-90 290 150)">LightStrip</text>
+
+  <!-- strip on the controller -->
+  <rect x="410" y="30" width="212" height="96" rx="10" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+  <text x="516" y="56" text-anchor="middle" font-weight="700">LED strip</text>
+  <text x="516" y="75" text-anchor="middle" font-size="13" fill="#6b7280">wired to the robot controller</text>
+  <g class="led" fill="#f59e0b" stroke="#b45309">
+    <circle cx="446" cy="102" r="9"/><circle cx="474" cy="102" r="9"/><circle cx="502" cy="102" r="9"/>
+    <circle cx="530" cy="102" r="9"/><circle cx="558" cy="102" r="9"/><circle cx="586" cy="102" r="9"/>
+  </g>
+
+  <!-- CANdle -->
+  <rect x="410" y="176" width="212" height="96" rx="10" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+  <text x="516" y="202" text-anchor="middle" font-weight="700">CANdle</text>
+  <text x="516" y="221" text-anchor="middle" font-size="13" fill="#6b7280">on the CAN bus</text>
+  <g class="led" fill="#f59e0b" stroke="#b45309">
+    <circle cx="446" cy="248" r="9"/><circle cx="474" cy="248" r="9"/><circle cx="502" cy="248" r="9"/>
+    <circle cx="530" cy="248" r="9"/><circle cx="558" cy="248" r="9"/><circle cx="586" cy="248" r="9"/>
+  </g>
+
+  <!-- travelling packets -->
+  <rect class="p1" x="170" y="141" width="18" height="18" rx="4" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+  <rect class="p2" x="329" y="119" width="18" height="18" rx="4" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+  <rect class="p3" x="329" y="163" width="18" height="18" rx="4" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+
+  <text x="290" y="262" text-anchor="middle" font-size="13" fill="#374151">The sender only talks</text>
+  <text x="290" y="280" text-anchor="middle" font-size="13" fill="#374151">to the interface.</text>
+</svg>

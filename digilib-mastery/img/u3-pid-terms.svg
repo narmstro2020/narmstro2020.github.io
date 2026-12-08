@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" role="img" aria-label="A graph of error against time, falling towards zero. At the moment marked now, kP looks at how tall the error is, kI at the shaded area built up so far, and kD at the slope of the line.">
+<style>
+text{font-family:system-ui,sans-serif;font-size:14px;fill:#1f2933}
+.h{font-size:16px;font-weight:700}.s{font-size:13px;fill:#52606d}.w{font-weight:700}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.c{text-anchor:middle}.e{text-anchor:end}
+.b{fill:#dbeafe;stroke:#2563eb;stroke-width:2}.bt{fill:#1d4ed8}.bl{stroke:#2563eb;stroke-width:3;fill:none}
+.o{fill:#ffedd5;stroke:#c2410c;stroke-width:2}.ot{fill:#c2410c}.ol{stroke:#c2410c;stroke-width:3;fill:none}
+.g{fill:#f1f3f5;stroke:#8793a0;stroke-width:2}.gl{stroke:#8793a0;stroke-width:2;fill:none}
+.d{stroke-dasharray:6 5}
+</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8793a0"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+</defs>
+<rect width="640" height="340" fill="#fff"/>
+
+<text x="320" y="26" class="h c">Three ways to look at the same error</text>
+<path d="M60 240 L60.0 72.0 L64.2 77.2 L68.4 82.2 L72.6 87.0 L76.8 91.7 L81.0 96.2 L85.2 100.6 L89.4 104.8 L93.6 108.8 L97.8 112.7 L102.0 116.5 L106.2 120.2 L110.4 123.7 L114.6 127.1 L118.8 130.4 L123.0 133.5 L127.2 136.6 L131.4 139.5 L135.6 142.4 L139.8 145.2 L144.0 147.8 L148.2 150.4 L152.4 152.9 L156.6 155.2 L160.8 157.6 L165.0 159.8 L169.2 161.9 L173.4 164.0 L177.6 166.0 L181.8 168.0 L186.0 169.8 L190.2 171.6 L194.4 173.4 L198.6 175.1 L202.8 176.7 L207.0 178.2 L211.2 179.8 L215.4 181.2 L219.6 182.6 L223.8 184.0 L228.0 185.3 L232.2 186.6 L236.4 187.8 L240.6 189.0 L244.8 190.1 L249.0 191.2 L249.0 240 Z" fill="#ffedd5"/>
+<path d="M60 50 V240 H500" class="gl"/>
+<text x="56" y="64" class="s e">error</text><text x="500" y="258" class="s e">time</text>
+<text x="56" y="244" class="s e">0</text>
+<path d="M60.0 72.0 L64.2 77.2 L68.4 82.2 L72.6 87.0 L76.8 91.7 L81.0 96.2 L85.2 100.6 L89.4 104.8 L93.6 108.8 L97.8 112.7 L102.0 116.5 L106.2 120.2 L110.4 123.7 L114.6 127.1 L118.8 130.4 L123.0 133.5 L127.2 136.6 L131.4 139.5 L135.6 142.4 L139.8 145.2 L144.0 147.8 L148.2 150.4 L152.4 152.9 L156.6 155.2 L160.8 157.6 L165.0 159.8 L169.2 161.9 L173.4 164.0 L177.6 166.0 L181.8 168.0 L186.0 169.8 L190.2 171.6 L194.4 173.4 L198.6 175.1 L202.8 176.7 L207.0 178.2 L211.2 179.8 L215.4 181.2 L219.6 182.6 L223.8 184.0 L228.0 185.3 L232.2 186.6 L236.4 187.8 L240.6 189.0 L244.8 190.1 L249.0 191.2 L253.2 192.3 L257.4 193.3 L261.6 194.3 L265.8 195.3 L270.0 196.2 L274.2 197.1 L278.4 197.9 L282.6 198.8 L286.8 199.6 L291.0 200.4 L295.2 201.1 L299.4 201.8 L303.6 202.5 L307.8 203.2 L312.0 203.9 L316.2 204.5 L320.4 205.1 L324.6 205.7 L328.8 206.2 L333.0 206.8 L337.2 207.3 L341.4 207.8 L345.6 208.3 L349.8 208.8 L354.0 209.2 L358.2 209.7 L362.4 210.1 L366.6 210.5 L370.8 210.9 L375.0 211.3 L379.2 211.7 L383.4 212.0 L387.6 212.4 L391.8 212.7 L396.0 213.0 L400.2 213.3 L404.4 213.6 L408.6 213.9 L412.8 214.2 L417.0 214.5 L421.2 214.7 L425.4 215.0 L429.6 215.2 L433.8 215.5 L438.0 215.7 L442.2 215.9 L446.4 216.1 L450.6 216.3 L454.8 216.5 L459.0 216.7 L463.2 216.9 L467.4 217.1 L471.6 217.2 L475.8 217.4 L480.0 217.6" fill="none" stroke="#52606d" stroke-width="3"/>
+<line x1="249.0" y1="240" x2="249.0" y2="191.2" stroke="#2563eb" stroke-width="5"/>
+<line x1="179.0" y1="173.2" x2="329.0" y2="211.9" stroke="#15803d" stroke-width="3" class="d"/>
+<circle cx="249.0" cy="191.2" r="6" fill="#1f2933"/>
+<text x="249.0" y="258" class="c s">now</text>
+<text x="150" y="222" class="c ot w">area so far</text>
+<text x="259.0" y="231" class="bt w">height now</text>
+<text x="311.0" y="169.2" style="fill:#15803d" class="w">slope now</text>
+<rect x="20" y="276" width="190" height="50" rx="8" class="b"/><text x="115" y="297" class="c w">kP: height</text><text x="115" y="315" class="c s">how big the error is now</text>
+<rect x="225" y="276" width="190" height="50" rx="8" class="o"/><text x="320" y="297" class="c w">kI: area</text><text x="320" y="315" class="c s">how long it has lasted</text>
+<rect x="430" y="276" width="190" height="50" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/><text x="525" y="297" class="c w">kD: slope</text><text x="525" y="315" class="c s">how fast it is changing</text>
+
+</svg>

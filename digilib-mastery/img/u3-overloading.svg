@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 350" role="img" aria-label="One name plate, area, over two doors. The first door takes one whole number and the second takes two. A call with one number goes through the first door and a call with two numbers goes through the second.">
+<style>
+text{font-family:system-ui,sans-serif;font-size:14px;fill:#1f2933}
+.h{font-size:16px;font-weight:700}.s{font-size:13px;fill:#52606d}.w{font-weight:700}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.c{text-anchor:middle}.e{text-anchor:end}
+.b{fill:#dbeafe;stroke:#2563eb;stroke-width:2}.bt{fill:#1d4ed8}.bl{stroke:#2563eb;stroke-width:3;fill:none}
+.o{fill:#ffedd5;stroke:#c2410c;stroke-width:2}.ot{fill:#c2410c}.ol{stroke:#c2410c;stroke-width:3;fill:none}
+.g{fill:#f1f3f5;stroke:#8793a0;stroke-width:2}.gl{stroke:#8793a0;stroke-width:2;fill:none}
+.d{stroke-dasharray:6 5}
+</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8793a0"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+</defs>
+<rect width="640" height="350" fill="#fff"/>
+
+<text x="320" y="26" class="h c">Overloading: one name, two doors</text>
+<rect x="220" y="44" width="200" height="36" rx="8" fill="#1f2933"/><text x="320" y="68" class="c m w" style="fill:#fff;font-size:16px">area</text>
+<rect x="80" y="96" width="220" height="130" rx="8" class="b"/><circle cx="280" cy="140" r="6" fill="#1f2933"/>
+<text x="190" y="130" class="c s">takes</text><text x="190" y="156" class="c w">one number</text><text x="190" y="194" class="c m" style="font-size:13px">(int side)</text>
+<path d="M190 272 V232" class="gl" marker-end="url(#ag)"/><rect x="120" y="274" width="140" height="34" rx="8" fill="#fff" stroke="#8793a0" stroke-width="2"/><text x="190" y="296" class="c m w">area(3)</text><rect x="340" y="96" width="220" height="130" rx="8" class="o"/><circle cx="540" cy="140" r="6" fill="#1f2933"/>
+<text x="450" y="130" class="c s">takes</text><text x="450" y="156" class="c w">two numbers</text><text x="450" y="194" class="c m" style="font-size:13px">(int width, int height)</text>
+<path d="M450 272 V232" class="gl" marker-end="url(#ag)"/><rect x="380" y="274" width="140" height="34" rx="8" fill="#fff" stroke="#8793a0" stroke-width="2"/><text x="450" y="296" class="c m w">area(3, 4)</text>
+<text x="320" y="334" class="c s">Java looks at the arguments in the call to choose the door.</text>
+
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 250" role="img" aria-label="A message object is built once, filled in, then sent to the device">
+<style>text{font-family:system-ui,sans-serif;fill:#111827;font-size:14px}.s{font-size:13px;fill:#374151}.b{font-weight:700}.m{font-family:ui-monospace,Menlo,Consolas,monospace}.w{fill:#fff}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker></defs>
+<rect width="640" height="250" fill="#fff"/>
+<g class="b"><text x="20" y="34">1. Build it once</text><text x="238" y="34">2. Fill in a value</text><text x="456" y="34">3. Send it</text></g>
+<rect x="20" y="50" width="170" height="120" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+<text x="34" y="76" class="b">Steady colour</text>
+<text x="34" y="104" class="s">LEDs: 0 to 7</text>
+<text x="34" y="132" class="s">colour:</text><rect x="90" y="116" width="84" height="24" rx="4" fill="#fff" stroke="#6b7280" stroke-dasharray="4 3"/>
+<text x="34" y="158" class="s">(still empty)</text>
+<path d="M194 110H232" stroke="#6b7280" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="238" y="50" width="170" height="120" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="252" y="76" class="b">Steady colour</text>
+<text x="252" y="104" class="s">LEDs: 0 to 7</text>
+<text x="252" y="132" class="s">colour:</text><rect x="308" y="116" width="84" height="24" rx="4" fill="#fb923c" stroke="#c2410c"/>
+<text x="252" y="158" class="s">orange</text>
+<path d="M412 110H450" stroke="#6b7280" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="456" y="50" width="164" height="60" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+<text x="538" y="76" text-anchor="middle" class="b">Device object</text><text x="538" y="96" text-anchor="middle" class="s">in your program</text>
+<path d="M538 110V140" stroke="#6b7280" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M456 150H620" stroke="#6b7280" stroke-width="7" stroke-linecap="round"/><path d="M456 150H620" stroke="#fff" stroke-width="2"/>
+<text x="538" y="176" text-anchor="middle" class="s">out on the CAN bus</text>
+<text x="320" y="222" text-anchor="middle">The same message object is kept and used again for the next colour.</text>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="#1b2330" viewBox="0 0 640 350" role="img" aria-label="An interface with two methods each class must write and one default method every class gets ready-made">
+<style>text{font-family:system-ui,sans-serif}</style>
+<defs><marker id="ar" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#1d4ed8"/></marker></defs>
+<rect width="640" height="350" fill="#fff"/>
+<rect x="130" y="14" width="380" height="150" rx="10" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+<text x="320" y="38" text-anchor="middle" font-size="16" font-weight="700">The interface (the contract)</text>
+<rect x="148" y="50" width="344" height="28" rx="5" fill="#fff" stroke="#5f6b7a" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="320" y="69" text-anchor="middle" font-size="13">method 1: no body. Each class must write it.</text>
+<rect x="148" y="86" width="344" height="28" rx="5" fill="#fff" stroke="#5f6b7a" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="320" y="105" text-anchor="middle" font-size="13">method 2: no body. Each class must write it.</text>
+<rect x="148" y="122" width="344" height="30" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="320" y="142" text-anchor="middle" font-size="13" font-weight="700">default method: its body is written here, once.</text>
+<path d="M230,164 V184 H165 V201" fill="none" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#ar)"/>
+<path d="M410,164 V184 H475 V201" fill="none" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#ar)"/>
+<text x="320" y="190" text-anchor="middle" font-size="13" fill="#1d4ed8">every signer gets it</text>
+<!-- class A -->
+<rect x="30" y="204" width="270" height="132" rx="10" fill="#fff" stroke="#5f6b7a" stroke-width="2"/>
+<text x="165" y="228" text-anchor="middle" font-size="15" font-weight="700">Class A signs the contract</text>
+<rect x="46" y="238" width="238" height="24" rx="5" fill="#eef1f5" stroke="#5f6b7a" stroke-width="1.5"/>
+<text x="165" y="255" text-anchor="middle" font-size="13">method 1: A wrote its own</text>
+<rect x="46" y="268" width="238" height="24" rx="5" fill="#eef1f5" stroke="#5f6b7a" stroke-width="1.5"/>
+<text x="165" y="285" text-anchor="middle" font-size="13">method 2: A wrote its own</text>
+<rect x="46" y="298" width="238" height="26" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="165" y="316" text-anchor="middle" font-size="13" font-weight="700">default method: ready-made</text>
+<!-- class B -->
+<rect x="340" y="204" width="270" height="132" rx="10" fill="#fff" stroke="#5f6b7a" stroke-width="2"/>
+<text x="475" y="228" text-anchor="middle" font-size="15" font-weight="700">Class B signs the contract</text>
+<rect x="356" y="238" width="238" height="24" rx="5" fill="#eef1f5" stroke="#5f6b7a" stroke-width="1.5"/>
+<text x="475" y="255" text-anchor="middle" font-size="13">method 1: B wrote its own</text>
+<rect x="356" y="268" width="238" height="24" rx="5" fill="#eef1f5" stroke="#5f6b7a" stroke-width="1.5"/>
+<text x="475" y="285" text-anchor="middle" font-size="13">method 2: B wrote its own</text>
+<rect x="356" y="298" width="238" height="26" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="475" y="316" text-anchor="middle" font-size="13" font-weight="700">default method: ready-made</text>
+</svg>

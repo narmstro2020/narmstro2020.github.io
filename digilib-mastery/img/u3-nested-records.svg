@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" role="img" aria-label="A card for a record named Cart with three slots. The name slot holds the text Hauler. The front and back slots each hold a whole smaller card, a Wheel record with its own diameter.">
+<style>
+text{font-family:system-ui,sans-serif;font-size:14px;fill:#1f2933}
+.h{font-size:16px;font-weight:700}.s{font-size:13px;fill:#52606d}.w{font-weight:700}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.c{text-anchor:middle}.e{text-anchor:end}
+.b{fill:#dbeafe;stroke:#2563eb;stroke-width:2}.bt{fill:#1d4ed8}.bl{stroke:#2563eb;stroke-width:3;fill:none}
+.o{fill:#ffedd5;stroke:#c2410c;stroke-width:2}.ot{fill:#c2410c}.ol{stroke:#c2410c;stroke-width:3;fill:none}
+.g{fill:#f1f3f5;stroke:#8793a0;stroke-width:2}.gl{stroke:#8793a0;stroke-width:2;fill:none}
+.d{stroke-dasharray:6 5}
+</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8793a0"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+</defs>
+<rect width="640" height="320" fill="#fff"/>
+
+<text x="320" y="26" class="h c">A record whose slots hold other records</text>
+<rect x="120" y="46" width="400" height="236" rx="12" class="b"/>
+<text x="140" y="74" class="w bt">Cart</text>
+<text x="140" y="110" class="m">name</text><rect x="300" y="90" width="200" height="30" rx="6" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><text x="400" y="111" class="c m w">"Hauler"</text>
+<text x="140" y="164" class="m">front</text><rect x="300" y="130" width="200" height="62" rx="8" class="o"/><text x="312" y="152" class="s ot w">Wheel</text><text x="312" y="176" class="m">diameter</text><rect x="412" y="158" width="74" height="26" rx="5" fill="#fff" stroke="#c2410c" stroke-width="1.5"/><text x="449" y="177" class="c m w">0.1</text>
+<text x="140" y="238" class="m">back</text><rect x="300" y="204" width="200" height="62" rx="8" class="o"/><text x="312" y="226" class="s ot w">Wheel</text><text x="312" y="250" class="m">diameter</text><rect x="412" y="232" width="74" height="26" rx="5" fill="#fff" stroke="#c2410c" stroke-width="1.5"/><text x="449" y="251" class="c m w">0.15</text>
+<text x="320" y="306" class="c s">One Cart value carries both Wheel cards inside it, with every number they hold.</text>
+
+</svg>

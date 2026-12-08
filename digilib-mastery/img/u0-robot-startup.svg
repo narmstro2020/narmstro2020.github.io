@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 256" role="img" aria-label="Five stages lit up in turn: the program is started, Java runs main, main hands control to WPILib, WPILib builds the Robot object, the Robot's code takes over.">
+<title>Five stages lit up in turn: the program is started, Java runs main, main hands control to WPILib, WPILib builds the Robot object, the Robot's code takes over.</title>
+<style>
+text { font-family: system-ui, sans-serif; font-size: 14px; fill: #0f172a; }
+.s { font-size: 13px; fill: #334155; }
+.h { font-size: 16px; font-weight: 700; }
+.b { font-weight: 700; }
+.m { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; }
+.blue { fill: #1d4ed8; }
+.amber { fill: #92400e; }
+.mid { text-anchor: middle; }
+.box { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.5; }
+.hi { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; }
+.warn { fill: #fef3c7; stroke: #b45309; stroke-width: 2; }
+.white { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; }
+.ln { stroke: #64748b; stroke-width: 2; fill: none; }
+.lnb { stroke: #1d4ed8; stroke-width: 2.5; fill: none; }
+.lna { stroke: #b45309; stroke-width: 2.5; fill: none; }
+.thin { stroke: #64748b; stroke-width: 1.2; fill: none; }
+
+.glow { opacity: 0; animation: glow 10s infinite; }
+.g2 { animation-delay: 2s; } .g3 { animation-delay: 4s; } .g4 { animation-delay: 6s; } .g5 { animation-delay: 8s; }
+@keyframes glow { 0%, 18% { opacity: 1; } 21%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .glow { animation: none; opacity: 0; } }
+</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d4ed8"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b45309"/></marker>
+</defs>
+<rect width="640" height="256" fill="#ffffff"/>
+<text x="320" y="28" class="h mid">What happens when the robot program starts</text><rect class="box" x="14" y="48" width="141" height="118" rx="10"/><rect class="hi glow g1" x="14" y="48" width="141" height="118" rx="10"/><circle cx="38" cy="72" r="13" fill="#1d4ed8"/><text x="38" y="77" class="b mid" style="fill:#fff">1</text><text x="84" y="106" class="s mid">The robot</text><text x="84" y="125" class="s mid">program is</text><text x="84" y="144" class="s mid">started</text><path class="ln" d="M156 107 h12" marker-end="url(#ag)"/><rect class="box" x="171" y="48" width="141" height="118" rx="10"/><rect class="hi glow g2" x="171" y="48" width="141" height="118" rx="10"/><circle cx="195" cy="72" r="13" fill="#1d4ed8"/><text x="195" y="77" class="b mid" style="fill:#fff">2</text><text x="241" y="106" class="s mid">Java finds the</text><text x="241" y="125" class="s mid">method named</text><text x="241" y="144" class="s mid">main and runs it</text><path class="ln" d="M313 107 h12" marker-end="url(#ag)"/><rect class="box" x="328" y="48" width="141" height="118" rx="10"/><rect class="hi glow g3" x="328" y="48" width="141" height="118" rx="10"/><circle cx="352" cy="72" r="13" fill="#1d4ed8"/><text x="352" y="77" class="b mid" style="fill:#fff">3</text><text x="398" y="106" class="s mid">main hands</text><text x="398" y="125" class="s mid">control to</text><text x="398" y="144" class="s mid">WPILib</text><path class="ln" d="M470 107 h12" marker-end="url(#ag)"/><rect class="box" x="485" y="48" width="141" height="118" rx="10"/><rect class="hi glow g4" x="485" y="48" width="141" height="118" rx="10"/><circle cx="509" cy="72" r="13" fill="#1d4ed8"/><text x="509" y="77" class="b mid" style="fill:#fff">4</text><text x="555" y="106" class="s mid">WPILib builds</text><text x="555" y="125" class="s mid">the Robot</text><text x="555" y="144" class="s mid">object</text><path class="ln" d="M555 168 V190" marker-end="url(#ag)"/><rect class="box" x="14" y="194" width="612" height="46" rx="10"/><rect class="hi glow g5" x="14" y="194" width="612" height="46" rx="10"/><circle cx="38" cy="217" r="13" fill="#1d4ed8"/><text x="38" y="222" class="b mid" style="fill:#fff">5</text><text x="330" y="222" class="s mid">From here on, the code in the Robot class is in charge.</text>
+</svg>

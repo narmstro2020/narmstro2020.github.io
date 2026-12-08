@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="#1b2330" viewBox="0 0 640 320" role="img" aria-label="An object moves toward and away from a distance sensor; it counts as detected only while it is closer than the threshold line">
+<style>
+text{font-family:system-ui,sans-serif}.m{font-family:ui-monospace,Menlo,Consolas,monospace}
+.obj{animation:ob 8s linear infinite}
+@keyframes ob{0%,10%{transform:translateX(0)}45%,55%{transform:translateX(-350px)}90%,100%{transform:translateX(0)}}
+.len{animation:ln 8s linear infinite;transform-origin:90px 0}
+@keyframes ln{0%,10%{transform:scaleX(1)}45%,55%{transform:scaleX(.1667)}90%,100%{transform:scaleX(1)}}
+.far{animation:fr 8s step-end infinite}
+@keyframes fr{0%{opacity:1}34%{opacity:0}66%{opacity:1}}
+.near{animation:nr 8s step-end infinite}
+@keyframes nr{0%{opacity:0}34%{opacity:1}66%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.obj{animation:none;transform:translateX(-350px)}.len{animation:none;transform:scaleX(.1667)}.far{animation:none;opacity:0}.near{animation:none;opacity:1}}
+</style>
+<rect width="640" height="320" fill="#fff"/>
+<text x="20" y="28" font-size="17" font-weight="700">A threshold turns a distance into yes or no</text>
+<!-- zones -->
+<rect x="90" y="60" width="180" height="130" fill="#dbeafe"/>
+<text x="180" y="80" text-anchor="middle" font-size="13" fill="#1d4ed8">closer than the threshold</text>
+<text x="440" y="80" text-anchor="middle" font-size="13" fill="#5f6b7a">farther than the threshold</text>
+<line x1="270" y1="50" x2="270" y2="214" stroke="#1d4ed8" stroke-width="3" stroke-dasharray="8 5"/>
+<text x="270" y="232" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">threshold</text>
+<!-- sensor -->
+<rect x="20" y="104" width="70" height="60" rx="6" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+<text x="55" y="139" text-anchor="middle" font-size="14" font-weight="700">sensor</text>
+<!-- floor / axis -->
+<line x1="90" y1="190" x2="610" y2="190" stroke="#5f6b7a" stroke-width="2"/>
+<text x="90" y="208" text-anchor="middle" font-size="13" fill="#5f6b7a">0</text>
+<text x="610" y="208" text-anchor="end" font-size="13" fill="#5f6b7a">farther away</text>
+<!-- measured distance -->
+<line class="len" x1="90" y1="134" x2="510" y2="134" stroke="#d97706" stroke-width="4"/>
+<text x="330" y="258" text-anchor="middle" font-size="13" fill="#b45309">orange line: the distance the sensor measures</text>
+<!-- object -->
+<g class="obj">
+<rect x="510" y="100" width="56" height="90" rx="6" fill="#1b2330"/>
+<text x="538" y="150" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">object</text>
+</g>
+<!-- readout -->
+<g class="far">
+<rect x="180" y="270" width="280" height="40" rx="20" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+<text x="320" y="295" text-anchor="middle" font-size="15">detected: <tspan class="m" font-weight="700">false</tspan></text>
+</g>
+<g class="near">
+<rect x="180" y="270" width="280" height="40" rx="20" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="320" y="295" text-anchor="middle" font-size="15">detected: <tspan class="m" font-weight="700">true</tspan></text>
+</g>
+</svg>

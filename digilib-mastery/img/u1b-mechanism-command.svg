@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 270" role="img" aria-label="Three commands and one mechanism; only one command controls the mechanism at a time">
+<style>text{font-family:system-ui,sans-serif;fill:#111827;font-size:14px}.s{font-size:13px;fill:#374151}.b{font-weight:700}.m{font-family:ui-monospace,Menlo,Consolas,monospace}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d4ed8"/></marker></defs>
+<rect width="640" height="270" fill="#fff"/>
+<text x="30" y="34" class="b">Commands</text><text x="112" y="34" class="s">jobs the robot can run</text>
+<text x="390" y="34" class="b">Mechanism</text><text x="476" y="34" class="s">a part of the robot</text>
+<rect x="30" y="50" width="220" height="48" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5"/>
+<text x="46" y="72" class="b">Show steady blue</text><text x="46" y="89" class="s" style="fill:#1d4ed8">in control now</text>
+<rect x="30" y="112" width="220" height="48" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+<text x="46" y="134" class="b">Blink green</text><text x="46" y="151" class="s">not running</text>
+<rect x="30" y="174" width="220" height="48" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+<text x="46" y="196" class="b">Lights off</text><text x="46" y="213" class="s">not running</text>
+<path d="M250 74H330V130H384" fill="none" stroke="#1d4ed8" stroke-width="3" marker-end="url(#ab)"/>
+<rect x="390" y="50" width="220" height="172" rx="10" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+<text x="500" y="78" text-anchor="middle" class="b">The lights</text>
+<rect x="390" y="112" width="14" height="36" fill="#1d4ed8"/>
+<text x="414" y="126" class="s">one place for a</text><text x="414" y="143" class="s">command to plug in</text>
+<g fill="#3b82f6" stroke="#1d4ed8"><rect x="414" y="172" width="22" height="22" rx="4"/><rect x="442" y="172" width="22" height="22" rx="4"/><rect x="470" y="172" width="22" height="22" rx="4"/><rect x="498" y="172" width="22" height="22" rx="4"/><rect x="526" y="172" width="22" height="22" rx="4"/><rect x="554" y="172" width="22" height="22" rx="4"/></g>
+<text x="320" y="252" text-anchor="middle">One mechanism, one command in control at a time.</text>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img" aria-label="Robot code sends a command to one leader motor. Two follower motors copy the leader, and all three gears turn together to drive one mechanism.">
+<style>
+text{font-family:system-ui,sans-serif;font-size:14px;fill:#1f2933}
+.h{font-size:16px;font-weight:700}.s{font-size:13px;fill:#52606d}.w{font-weight:700}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.c{text-anchor:middle}.e{text-anchor:end}
+.b{fill:#dbeafe;stroke:#2563eb;stroke-width:2}.bt{fill:#1d4ed8}.bl{stroke:#2563eb;stroke-width:3;fill:none}
+.o{fill:#ffedd5;stroke:#c2410c;stroke-width:2}.ot{fill:#c2410c}.ol{stroke:#c2410c;stroke-width:3;fill:none}
+.g{fill:#f1f3f5;stroke:#8793a0;stroke-width:2}.gl{stroke:#8793a0;stroke-width:2;fill:none}
+.d{stroke-dasharray:6 5}
+.gs{animation:tn 6s linear infinite}.msg{animation:ms 3s linear infinite}
+@keyframes tn{to{transform:rotate(360deg)}}
+@keyframes ms{0%{transform:translate(0,0);opacity:1}80%{transform:translate(50px,0);opacity:1}81%,100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.gs,.msg{animation:none}}</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8793a0"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+</defs>
+<rect width="640" height="300" fill="#fff"/>
+
+<text x="320" y="26" class="h c">One leader takes the command, the followers copy it</text>
+<rect x="20" y="120" width="110" height="56" rx="8" class="g"/><text x="75" y="144" class="c w">Robot code</text><text x="75" y="162" class="c s">"go to 1.2"</text>
+<path d="M130 148 H188" class="bl" marker-end="url(#ab)"/>
+<circle class="msg" cx="134" cy="148" r="7" fill="#2563eb"/>
+<g class="gs" style="transform-origin:240px 148px"><g class="b"><rect x="235" y="101" width="10" height="12" rx="2" transform="rotate(0 240 148)"/><rect x="235" y="101" width="10" height="12" rx="2" transform="rotate(45 240 148)"/><rect x="235" y="101" width="10" height="12" rx="2" transform="rotate(90 240 148)"/><rect x="235" y="101" width="10" height="12" rx="2" transform="rotate(135 240 148)"/><rect x="235" y="101" width="10" height="12" rx="2" transform="rotate(180 240 148)"/><rect x="235" y="101" width="10" height="12" rx="2" transform="rotate(225 240 148)"/><rect x="235" y="101" width="10" height="12" rx="2" transform="rotate(270 240 148)"/><rect x="235" y="101" width="10" height="12" rx="2" transform="rotate(315 240 148)"/><circle cx="240" cy="148" r="40"/></g><line x1="240" y1="148" x2="240" y2="114" stroke="#1f2933" stroke-width="3" stroke-linecap="round"/><circle cx="240" cy="148" r="5" fill="#1f2933"/></g>
+<text x="240" y="84" class="c w bt">Leader</text>
+<path d="M290 136 C330 110 350 100 388 100" class="gl d" marker-end="url(#ag)"/><path d="M290 160 C330 186 350 200 388 200" class="gl d" marker-end="url(#ag)"/>
+<text x="338" y="152" class="c s">copy me</text>
+<g class="gs" style="transform-origin:430px 98px"><g class="g"><rect x="425" y="61" width="10" height="12" rx="2" transform="rotate(0 430 98)"/><rect x="425" y="61" width="10" height="12" rx="2" transform="rotate(45 430 98)"/><rect x="425" y="61" width="10" height="12" rx="2" transform="rotate(90 430 98)"/><rect x="425" y="61" width="10" height="12" rx="2" transform="rotate(135 430 98)"/><rect x="425" y="61" width="10" height="12" rx="2" transform="rotate(180 430 98)"/><rect x="425" y="61" width="10" height="12" rx="2" transform="rotate(225 430 98)"/><rect x="425" y="61" width="10" height="12" rx="2" transform="rotate(270 430 98)"/><rect x="425" y="61" width="10" height="12" rx="2" transform="rotate(315 430 98)"/><circle cx="430" cy="98" r="30"/></g><line x1="430" y1="98" x2="430" y2="74" stroke="#1f2933" stroke-width="3" stroke-linecap="round"/><circle cx="430" cy="98" r="5" fill="#1f2933"/></g><g class="gs" style="transform-origin:430px 202px"><g class="g"><rect x="425" y="165" width="10" height="12" rx="2" transform="rotate(0 430 202)"/><rect x="425" y="165" width="10" height="12" rx="2" transform="rotate(45 430 202)"/><rect x="425" y="165" width="10" height="12" rx="2" transform="rotate(90 430 202)"/><rect x="425" y="165" width="10" height="12" rx="2" transform="rotate(135 430 202)"/><rect x="425" y="165" width="10" height="12" rx="2" transform="rotate(180 430 202)"/><rect x="425" y="165" width="10" height="12" rx="2" transform="rotate(225 430 202)"/><rect x="425" y="165" width="10" height="12" rx="2" transform="rotate(270 430 202)"/><rect x="425" y="165" width="10" height="12" rx="2" transform="rotate(315 430 202)"/><circle cx="430" cy="202" r="30"/></g><line x1="430" y1="202" x2="430" y2="178" stroke="#1f2933" stroke-width="3" stroke-linecap="round"/><circle cx="430" cy="202" r="5" fill="#1f2933"/></g>
+<text x="478" y="92" class="w">Follower</text><text x="478" y="110" class="s">has its own CAN id</text>
+<text x="478" y="196" class="w">Follower</text><text x="478" y="214" class="s">has its own CAN id</text>
+<text x="320" y="268" class="c s">The code sends its commands to the leader. Every follower does what the leader does.</text>
+
+</svg>

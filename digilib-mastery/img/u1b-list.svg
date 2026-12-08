@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" role="img" aria-label="A list named wheels holding three values numbered 0, 1 and 2">
+<style>text{font-family:system-ui,sans-serif;fill:#111827;font-size:14px}.s{font-size:13px;fill:#374151}.b{font-weight:700}.m{font-family:ui-monospace,Menlo,Consolas,monospace}
+</style>
+<rect width="640" height="200" fill="#fff"/>
+<text x="30" y="92" class="b">wheels</text><text x="30" y="110" class="s">one name</text>
+<g class="s" text-anchor="middle"><text x="215" y="46">number 0</text><text x="355" y="46">number 1</text><text x="495" y="46">number 2</text></g>
+<rect x="140" y="56" width="430" height="68" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5"/>
+<g fill="#fff" stroke="#1d4ed8" stroke-width="1.5"><rect x="150" y="66" width="130" height="48"/><rect x="290" y="66" width="130" height="48"/><rect x="430" y="66" width="130" height="48"/></g>
+<g text-anchor="middle" class="m"><text x="215" y="95">"left"</text><text x="355" y="95">"right"</text><text x="495" y="95">"rear"</text></g>
+<path d="M150 144V152H560V144" fill="none" stroke="#6b7280" stroke-width="2"/>
+<text x="355" y="174" text-anchor="middle">three values, so the size is 3 and the last one is number 2</text>
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" role="img" aria-label="Left: an elevator carriage low and high in its shaft, with the same size gravity arrow on each. Right: an arm swinging from level to straight up while a bar showing the share of kG needed shrinks from all of it to none.">
+<style>
+text{font-family:system-ui,sans-serif;font-size:14px;fill:#1f2933}
+.h{font-size:16px;font-weight:700}.s{font-size:13px;fill:#52606d}.w{font-weight:700}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.c{text-anchor:middle}.e{text-anchor:end}
+.b{fill:#dbeafe;stroke:#2563eb;stroke-width:2}.bt{fill:#1d4ed8}.bl{stroke:#2563eb;stroke-width:3;fill:none}
+.o{fill:#ffedd5;stroke:#c2410c;stroke-width:2}.ot{fill:#c2410c}.ol{stroke:#c2410c;stroke-width:3;fill:none}
+.g{fill:#f1f3f5;stroke:#8793a0;stroke-width:2}.gl{stroke:#8793a0;stroke-width:2;fill:none}
+.d{stroke-dasharray:6 5}
+.arm{transform-origin:420px 200px;animation:ga 8s linear infinite alternate}
+.bar{transform-box:fill-box;transform-origin:left center;animation:gb 8s linear infinite alternate}
+@keyframes ga{0%,10%{transform:rotate(0)}30%{transform:rotate(-30deg)}50%{transform:rotate(-60deg)}70%{transform:rotate(-80deg)}80%,100%{transform:rotate(-90deg)}}
+@keyframes gb{0%,10%{transform:scaleX(1)}30%{transform:scaleX(.866)}50%{transform:scaleX(.5)}70%{transform:scaleX(.174)}80%,100%{transform:scaleX(0)}}
+@media (prefers-reduced-motion: reduce){.arm,.bar{animation:none}}</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8793a0"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+</defs>
+<rect width="640" height="330" fill="#fff"/>
+
+<text x="320" y="26" class="h c">How much of kG is needed?</text>
+<text x="150" y="56" class="c w bt">Elevator</text>
+<line x1="70" y1="74" x2="70" y2="250" class="gl"/><line x1="130" y1="74" x2="130" y2="250" class="gl"/>
+<rect x="74" y="84" width="52" height="28" rx="4" class="b"/><rect x="74" y="190" width="52" height="28" rx="4" class="b"/>
+<path d="M100 114 V152" class="ol" marker-end="url(#ao)"/><path d="M100 220 V258" class="ol" marker-end="url(#ao)"/>
+<text x="150" y="110" class="s">up high</text><text x="150" y="140" class="s ot">same pull</text>
+<text x="150" y="216" class="s">down low</text><text x="150" y="246" class="s ot">same pull</text>
+<text x="150" y="290" class="c s">all of kG, all the time</text>
+<line x1="320" y1="50" x2="320" y2="310" class="gl d"/>
+<text x="480" y="56" class="c w ot">Arm</text>
+<line x1="400" y1="200" x2="560" y2="200" class="gl d"/>
+<g class="arm"><line x1="420" y1="200" x2="540" y2="200" stroke="#c2410c" stroke-width="12" stroke-linecap="round"/><circle cx="540" cy="200" r="11" fill="#c2410c"/></g>
+<circle cx="420" cy="200" r="12" class="g"/><circle cx="420" cy="200" r="4" fill="#1f2933"/>
+<text x="566" y="204" class="s">level</text><text x="420" y="72" class="c s">straight up</text>
+<text x="360" y="244" class="s">share of kG needed</text>
+<rect x="360" y="252" width="240" height="20" rx="4" class="g"/><rect class="bar" x="360" y="252" width="240" height="20" rx="4" fill="#c2410c"/>
+<text x="360" y="290" class="s">none</text><text x="600" y="290" class="s e">all</text>
+<text x="480" y="312" class="c s">level: all of it. Straight up: none.</text>
+
+</svg>

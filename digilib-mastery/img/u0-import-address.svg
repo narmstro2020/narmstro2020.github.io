@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 270" role="img" aria-label="A file whose first line imports team.shop.tools.Hammer, with an arrow to the file Hammer.java inside the folders team, shop and tools.">
+<title>A file whose first line imports team.shop.tools.Hammer, with an arrow to the file Hammer.java inside the folders team, shop and tools.</title>
+<style>
+text { font-family: system-ui, sans-serif; font-size: 14px; fill: #0f172a; }
+.s { font-size: 13px; fill: #334155; }
+.h { font-size: 16px; font-weight: 700; }
+.b { font-weight: 700; }
+.m { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; }
+.blue { fill: #1d4ed8; }
+.amber { fill: #92400e; }
+.mid { text-anchor: middle; }
+.box { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.5; }
+.hi { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; }
+.warn { fill: #fef3c7; stroke: #b45309; stroke-width: 2; }
+.white { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; }
+.ln { stroke: #64748b; stroke-width: 2; fill: none; }
+.lnb { stroke: #1d4ed8; stroke-width: 2.5; fill: none; }
+.lna { stroke: #b45309; stroke-width: 2.5; fill: none; }
+.thin { stroke: #64748b; stroke-width: 1.2; fill: none; }
+.code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; }</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d4ed8"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b45309"/></marker>
+</defs>
+<rect width="640" height="270" fill="#ffffff"/>
+<path class="box" d="M20 20 h290 l30 30 v200 h-320 z"/><text x="36" y="46" class="s b">Workbench.java</text><rect class="hi" x="30" y="62" width="296" height="32" rx="5"/><text x="38" y="83" class="code">import team.shop.tools.<tspan class="b blue">Hammer</tspan>;</text><text x="38" y="128" class="code">class Workbench {</text><text x="38" y="154" class="code" xml:space="preserve">    <tspan class="b blue">Hammer</tspan> big;</text><text x="38" y="180" class="code">}</text><text x="36" y="216" class="s">After the import, the short</text><text x="36" y="235" class="s">name Hammer is enough.</text><text x="420" y="46" class="s b">Where the import points</text><path class="box" d="M420 62 h9 l3 4 h14 v16 h-26 z"/><text x="456" y="78" class="code">team</text><path class="box" d="M444 100 h9 l3 4 h14 v16 h-26 z"/><text x="480" y="116" class="code">shop</text><path class="box" d="M468 138 h9 l3 4 h14 v16 h-26 z"/><text x="504" y="154" class="code">tools</text><path class="thin" d="M432 84 v28 h10 M456 122 v28 h10 M480 160 v32 h10"/><path d="M494 180 h12 l6 6 v16 h-18 z" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><text x="522" y="197" class="code b blue">Hammer.java</text><path class="lnb" d="M330 78 C 380 78, 400 190, 486 192" marker-end="url(#ab)"/>
+</svg>

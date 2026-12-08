@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 310" role="img" aria-label="A hand sweeps once round a circle while two bars fill: one rotation on the first, 6.28 radians on the second.">
+<style>
+text{font-family:system-ui,sans-serif;font-size:14px;fill:#1f2933}
+.h{font-size:16px;font-weight:700}.s{font-size:13px;fill:#52606d}.w{font-weight:700}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.c{text-anchor:middle}.e{text-anchor:end}
+.b{fill:#dbeafe;stroke:#2563eb;stroke-width:2}.bt{fill:#1d4ed8}.bl{stroke:#2563eb;stroke-width:3;fill:none}
+.o{fill:#ffedd5;stroke:#c2410c;stroke-width:2}.ot{fill:#c2410c}.ol{stroke:#c2410c;stroke-width:3;fill:none}
+.g{fill:#f1f3f5;stroke:#8793a0;stroke-width:2}.gl{stroke:#8793a0;stroke-width:2;fill:none}
+.d{stroke-dasharray:6 5}
+.hand{transform-origin:200px 170px;animation:sw 7s linear infinite}
+.arc{animation:ar 7s linear infinite}
+.bar{transform-box:fill-box;transform-origin:left center;animation:br 7s linear infinite}
+@keyframes sw{0%{transform:rotate(0deg)}80%,100%{transform:rotate(-360deg)}}
+@keyframes ar{0%{stroke-dashoffset:534.1}80%,100%{stroke-dashoffset:0}}
+@keyframes br{0%{transform:scaleX(0)}80%,100%{transform:scaleX(1)}}
+@media (prefers-reduced-motion: reduce){.hand,.arc,.bar{animation:none}}</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8793a0"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+</defs>
+<rect width="640" height="310" fill="#fff"/>
+
+<text x="200" y="26" class="h c">One full turn, measured two ways</text>
+<circle cx="200" cy="170" r="85" class="g"/>
+<circle class="arc" cx="200" cy="170" r="85" fill="none" stroke="#2563eb" stroke-width="7" stroke-dasharray="534.1" transform="translate(0,340) scale(1,-1)"/>
+<g class="gl"><line x1="285" y1="170" x2="297" y2="170"/><line x1="200" y1="85" x2="200" y2="73"/><line x1="115" y1="170" x2="103" y2="170"/><line x1="200" y1="255" x2="200" y2="267"/></g>
+<line class="hand" x1="200" y1="170" x2="285" y2="170" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round"/>
+<circle cx="200" cy="170" r="6" fill="#1d4ed8"/>
+<text x="304" y="166" class="s">start</text><text x="304" y="183" class="s">0</text>
+<text x="200" y="50" class="s c">quarter turn</text><text x="200" y="66" class="s c">π/2 ≈ 1.57 rad</text>
+<text x="96" y="166" class="s e">half turn</text><text x="96" y="183" class="s e">π ≈ 3.14 rad</text>
+<text x="200" y="284" class="s c">three quarters</text><text x="200" y="300" class="s c">3π/2 ≈ 4.71 rad</text>
+<text x="390" y="92" class="w">Rotations</text>
+<rect x="390" y="102" width="220" height="26" rx="4" class="g"/>
+<rect class="bar" x="390" y="102" width="220" height="26" rx="4" fill="#2563eb"/>
+<text x="390" y="146" class="s">0</text><text x="610" y="146" class="s e">1</text>
+<text x="390" y="192" class="w">Radians</text>
+<rect x="390" y="202" width="220" height="26" rx="4" class="g"/>
+<rect class="bar" x="390" y="202" width="220" height="26" rx="4" fill="#c2410c"/>
+<text x="390" y="246" class="s">0</text><text x="610" y="246" class="s e">2π ≈ 6.28</text>
+<text x="500" y="286" class="c w">1 rotation = 2π radians</text>
+
+</svg>

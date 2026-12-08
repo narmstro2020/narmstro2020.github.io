@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" font-family="system-ui, sans-serif" font-size="15" fill="#111827">
+  <style>
+    .s1, .s3 { opacity: 0; }
+    .s2 { opacity: 1; }
+    @media (prefers-reduced-motion: no-preference) {
+      .s1 { animation: on1 7.5s steps(1, end) infinite; }
+      .s2 { animation: on2 7.5s steps(1, end) infinite; }
+      .s3 { animation: on3 7.5s steps(1, end) infinite; }
+    }
+    @keyframes on1 { 0% { opacity: 1; } 33.3% { opacity: 0; } }
+    @keyframes on2 { 0% { opacity: 0; } 33.3% { opacity: 1; } 66.6% { opacity: 0; } }
+    @keyframes on3 { 0% { opacity: 0; } 66.6% { opacity: 1; } }
+  </style>
+  <rect width="640" height="300" fill="#ffffff"/>
+
+  <text x="85" y="88" text-anchor="middle" font-weight="700">The value</text>
+  <rect x="16" y="102" width="138" height="80" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <rect x="16" y="102" width="66" height="26" rx="8" fill="#1d4ed8"/>
+  <text x="49" y="120" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, monospace" font-size="14">mode</text>
+  <g font-family="ui-monospace, Menlo, monospace" font-size="17" font-weight="700" text-anchor="middle">
+    <text class="s1" x="85" y="162">OFF</text>
+    <text class="s2" x="85" y="162">AUTO</text>
+    <text class="s3" x="85" y="162">TELEOP</text>
+  </g>
+
+  <text x="330" y="26" text-anchor="middle" font-weight="700">switch: one branch for each value</text>
+
+  <!-- grey wires -->
+  <g fill="none" stroke="#d1d5db" stroke-width="3">
+    <path d="M154,142 L226,76"/><path d="M154,142 H226"/><path d="M154,142 L226,208"/>
+    <path d="M434,76 L506,142"/><path d="M434,142 H506"/><path d="M434,208 L506,142"/>
+  </g>
+  <!-- branches -->
+  <g fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5">
+    <rect x="226" y="52" width="208" height="48" rx="8"/>
+    <rect x="226" y="118" width="208" height="48" rx="8"/>
+    <rect x="226" y="184" width="208" height="48" rx="8"/>
+  </g>
+  <!-- the active branch -->
+  <g class="s1"><path d="M154,142 L226,76 M434,76 L506,142" fill="none" stroke="#1d4ed8" stroke-width="4"/><rect x="226" y="52" width="208" height="48" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5"/></g>
+  <g class="s2"><path d="M154,142 H226 M434,142 H506" fill="none" stroke="#1d4ed8" stroke-width="4"/><rect x="226" y="118" width="208" height="48" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5"/></g>
+  <g class="s3"><path d="M154,142 L226,208 M434,208 L506,142" fill="none" stroke="#1d4ed8" stroke-width="4"/><rect x="226" y="184" width="208" height="48" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5"/></g>
+  <g font-family="ui-monospace, Menlo, monospace" font-size="15" text-anchor="middle">
+    <text x="330" y="81">case OFF -&gt; 0.0;</text>
+    <text x="330" y="147">case AUTO -&gt; 0.5;</text>
+    <text x="330" y="213">case TELEOP -&gt; 1.0;</text>
+  </g>
+
+  <text x="565" y="88" text-anchor="middle" font-weight="700">The result</text>
+  <rect x="506" y="102" width="118" height="80" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <rect x="506" y="102" width="74" height="26" rx="8" fill="#1d4ed8"/>
+  <text x="543" y="120" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, monospace" font-size="14">power</text>
+  <g font-family="ui-monospace, Menlo, monospace" font-size="17" font-weight="700" text-anchor="middle">
+    <text class="s1" x="565" y="162">0.0</text>
+    <text class="s2" x="565" y="162">0.5</text>
+    <text class="s3" x="565" y="162">1.0</text>
+  </g>
+
+  <text x="320" y="270" text-anchor="middle" font-size="13" fill="#374151">Only the branch that matches the value runs. Its result is what the switch gives back.</text>
+</svg>

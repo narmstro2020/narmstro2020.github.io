@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 290" role="img" aria-label="Code drawn as a grey box with a blue box inside it. Each box starts at an opening brace and ends at its closing brace.">
+<title>Code drawn as a grey box with a blue box inside it. Each box starts at an opening brace and ends at its closing brace.</title>
+<style>
+text { font-family: system-ui, sans-serif; font-size: 14px; fill: #0f172a; }
+.s { font-size: 13px; fill: #334155; }
+.h { font-size: 16px; font-weight: 700; }
+.b { font-weight: 700; }
+.m { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; }
+.blue { fill: #1d4ed8; }
+.amber { fill: #92400e; }
+.mid { text-anchor: middle; }
+.box { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.5; }
+.hi { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; }
+.warn { fill: #fef3c7; stroke: #b45309; stroke-width: 2; }
+.white { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; }
+.ln { stroke: #64748b; stroke-width: 2; fill: none; }
+.lnb { stroke: #1d4ed8; stroke-width: 2.5; fill: none; }
+.lna { stroke: #b45309; stroke-width: 2.5; fill: none; }
+.thin { stroke: #64748b; stroke-width: 1.2; fill: none; }
+.code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 16px; } .br { fill: #1d4ed8; font-weight: 700; }</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d4ed8"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b45309"/></marker>
+</defs>
+<rect width="640" height="290" fill="#ffffff"/>
+<rect class="box" x="20" y="20" width="390" height="250" rx="8"/><rect class="hi" x="62" y="78" width="330" height="140" rx="8"/><text x="36" y="54" class="code">class Toolbox <tspan class="br">{</tspan></text><text x="78" y="108" class="code">void open() <tspan class="br">{</tspan></text><text x="120" y="140" class="code">lid.lift();</text><text x="120" y="168" class="code">light.on();</text><text x="78" y="202" class="code br">}</text><text x="36" y="252" class="code br">}</text><text x="430" y="50" class="code br">{</text><text x="450" y="50" class="s">opens a block</text><text x="430" y="78" class="code br">}</text><text x="450" y="78" class="s">closes it</text><text x="430" y="120" class="s">The grey box is the outer</text><text x="430" y="139" class="s">block. The blue box is a</text><text x="430" y="158" class="s">block inside it.</text><text x="430" y="196" class="s">Each step inwards moves</text><text x="430" y="215" class="s">the code to the right.</text><text x="430" y="234" class="s">That is indentation.</text>
+</svg>

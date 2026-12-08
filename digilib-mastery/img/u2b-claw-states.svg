@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Two timelines of one move: settled, and stuck">
+<style>
+text{font-family:system-ui,sans-serif;font-size:14px;fill:#1f2933}
+.s{font-size:13px;fill:#495057}
+.b{font-weight:600}
+.w{fill:#ffffff;font-weight:600}
+.h{paint-order:stroke;stroke:#ffffff;stroke-width:6px;stroke-linejoin:round}
+.cover{animation:wipe 8s linear infinite}
+.cur{animation:wipe 8s linear infinite}
+@keyframes wipe{0%{transform:translateX(0)}85%,100%{transform:translateX(490px)}}
+@media (prefers-reduced-motion: reduce){.cover,.cur{animation:none;display:none}}
+</style>
+<defs><clipPath id="clipA"><rect x="110" y="96" width="490" height="44"/></clipPath><clipPath id="clipB"><rect x="110" y="246" width="490" height="44"/></clipPath></defs>
+<rect width="640" height="400" fill="#ffffff"/>
+<text x="320" y="24" text-anchor="middle" class="b" style="font-size:16px">One move, two possible endings</text>
+<!-- shared marks: sent at 150, one travel time at 330, two at 510 -->
+<g stroke="#adb5bd" stroke-width="1.5" stroke-dasharray="5 4">
+<line x1="150" y1="60" x2="150" y2="330"/><line x1="330" y1="60" x2="330" y2="330"/><line x1="510" y1="60" x2="510" y2="330"/>
+</g>
+<g class="s" text-anchor="middle">
+<text x="150" y="350">sent</text><text x="330" y="350">1 travel time</text><text x="510" y="350">2 travel times</text>
+<text x="330" y="368">(should be there)</text><text x="510" y="368">(the limit)</text>
+</g>
+<line x1="110" y1="330" x2="604" y2="330" stroke="#495057" stroke-width="2"/>
+<path d="M604 330 l-9 -5 v10 z" fill="#495057"/>
+<text x="604" y="350" text-anchor="end" class="s">time</text>
+<!-- row A -->
+<text x="110" y="84" class="b h">A. The sensor at that end sees it</text>
+<g clip-path="url(#clipA)">
+<rect x="110" y="96" width="40" height="44" fill="#e9ecef"/>
+<rect x="150" y="96" width="140" height="44" fill="#1971c2"/>
+<rect x="290" y="96" width="310" height="44" fill="#2f9e44"/>
+<text x="220" y="123" text-anchor="middle" class="w">moving</text>
+<text x="445" y="123" text-anchor="middle" class="w">settled</text>
+<rect class="cover" x="110" y="96" width="490" height="44" fill="#f8f9fa"/>
+</g>
+<rect x="110" y="96" width="490" height="44" fill="none" stroke="#868e96"/>
+<circle cx="290" cy="166" r="9" fill="#ffd43b" stroke="#e67700" stroke-width="2"/>
+<line x1="290" y1="140" x2="290" y2="157" stroke="#e67700" stroke-width="2"/>
+<text x="306" y="171" class="s h">the sensor sees it: settled, the move is over</text>
+<!-- row B -->
+<text x="110" y="234" class="b h">B. The sensor never sees it</text>
+<g clip-path="url(#clipB)">
+<rect x="110" y="246" width="40" height="44" fill="#e9ecef"/>
+<rect x="150" y="246" width="360" height="44" fill="#1971c2"/>
+<rect x="510" y="246" width="90" height="44" fill="#c92a2a"/>
+<text x="330" y="273" text-anchor="middle" class="w">not settled: still counted as moving</text>
+<text x="555" y="273" text-anchor="middle" class="w">stuck</text>
+<rect class="cover" x="110" y="246" width="490" height="44" fill="#f8f9fa"/>
+</g>
+<rect x="110" y="246" width="490" height="44" fill="none" stroke="#868e96"/>
+<text x="110" y="312" class="s h">no sensor reading by the limit: something is wrong</text>
+<line class="cur" x1="110" y1="56" x2="110" y2="330" stroke="#e8590c" stroke-width="3"/>
+</svg>

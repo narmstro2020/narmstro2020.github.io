@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 266" role="img" aria-label="Two rows. Top: new Claw() builds a Claw now and hands over the finished object. Bottom: Claw::new hands over the way to build a Claw, to be used later.">
+<title>Two rows. Top: new Claw() builds a Claw now and hands over the finished object. Bottom: Claw::new hands over the way to build a Claw, to be used later.</title>
+<style>
+text { font-family: system-ui, sans-serif; font-size: 14px; fill: #0f172a; }
+.s { font-size: 13px; fill: #334155; }
+.h { font-size: 16px; font-weight: 700; }
+.b { font-weight: 700; }
+.m { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; }
+.blue { fill: #1d4ed8; }
+.amber { fill: #92400e; }
+.mid { text-anchor: middle; }
+.box { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.5; }
+.hi { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; }
+.warn { fill: #fef3c7; stroke: #b45309; stroke-width: 2; }
+.white { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; }
+.ln { stroke: #64748b; stroke-width: 2; fill: none; }
+.lnb { stroke: #1d4ed8; stroke-width: 2.5; fill: none; }
+.lna { stroke: #b45309; stroke-width: 2.5; fill: none; }
+.thin { stroke: #64748b; stroke-width: 1.2; fill: none; }
+.code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 18px; font-weight: 700; }</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d4ed8"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b45309"/></marker>
+</defs>
+<rect width="640" height="266" fill="#ffffff"/>
+<text x="24" y="34" class="h">Build it now, and hand over the finished object</text><rect class="box" x="24" y="52" width="150" height="56" rx="8"/><text x="99" y="86" class="code mid">new Claw()</text><path class="ln" d="M180 80 H232" marker-end="url(#ag)"/><rect class="white" x="240" y="52" width="130" height="56" rx="8" style="stroke:#0f172a;stroke-width:2.5"/><text x="305" y="85" class="mid b">a Claw</text><text x="392" y="76" class="s">The Claw exists already.</text><text x="392" y="95" class="s">The other code receives it.</text><path class="thin" d="M24 134 H616" stroke-dasharray="4 5"/><text x="24" y="170" class="h blue">Hand over the way to build it</text><rect class="hi" x="24" y="188" width="150" height="56" rx="8"/><text x="99" y="222" class="code mid blue">Claw::new</text><path class="lnb" d="M180 216 H232" marker-end="url(#ab)"/><rect x="240" y="188" width="130" height="56" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="6 4"/><text x="305" y="212" class="s mid b">how to build</text><text x="305" y="230" class="s mid b">a Claw</text><text x="392" y="203" class="s">No Claw exists yet. The other</text><text x="392" y="222" class="s">code keeps the instructions and</text><text x="392" y="241" class="s">builds the Claw when it is ready.</text>
+</svg>

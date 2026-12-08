@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 290" role="img" aria-label="A number line from minus 4 to 4 with a dot at minus 3.5. A bracket from zero to the dot shows its size, 3.5. The side of zero it sits on gives its sign, minus 1.0.">
+<style>
+text{font-family:system-ui,sans-serif;font-size:14px;fill:#1f2933}
+.h{font-size:16px;font-weight:700}.s{font-size:13px;fill:#52606d}.w{font-weight:700}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.c{text-anchor:middle}.e{text-anchor:end}
+.b{fill:#dbeafe;stroke:#2563eb;stroke-width:2}.bt{fill:#1d4ed8}.bl{stroke:#2563eb;stroke-width:3;fill:none}
+.o{fill:#ffedd5;stroke:#c2410c;stroke-width:2}.ot{fill:#c2410c}.ol{stroke:#c2410c;stroke-width:3;fill:none}
+.g{fill:#f1f3f5;stroke:#8793a0;stroke-width:2}.gl{stroke:#8793a0;stroke-width:2;fill:none}
+.d{stroke-dasharray:6 5}
+</style>
+<defs>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8793a0"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+</defs>
+<rect width="640" height="290" fill="#fff"/>
+
+<text x="320" y="26" class="h c">A number has a size and a sign</text>
+<rect x="60" y="52" width="250" height="34" rx="6" class="o" style="stroke-width:1.5"/><rect x="330" y="52" width="250" height="34" rx="6" class="b" style="stroke-width:1.5"/>
+<text x="185" y="74" class="c s">left of zero: sign is <tspan class="m w">-1.0</tspan></text><text x="455" y="74" class="c s">right of zero: sign is <tspan class="m w">1.0</tspan></text>
+<line x1="60" y1="120" x2="580" y2="120" class="gl"/><line x1="80" y1="112" x2="80" y2="128" class="gl"/><text x="80" y="148" class="c s">-4</text><line x1="140" y1="112" x2="140" y2="128" class="gl"/><text x="140" y="148" class="c s">-3</text><line x1="200" y1="112" x2="200" y2="128" class="gl"/><text x="200" y="148" class="c s">-2</text><line x1="260" y1="112" x2="260" y2="128" class="gl"/><text x="260" y="148" class="c s">-1</text><line x1="320" y1="112" x2="320" y2="128" class="gl"/><text x="320" y="148" class="c s">0</text><line x1="380" y1="112" x2="380" y2="128" class="gl"/><text x="380" y="148" class="c s">1</text><line x1="440" y1="112" x2="440" y2="128" class="gl"/><text x="440" y="148" class="c s">2</text><line x1="500" y1="112" x2="500" y2="128" class="gl"/><text x="500" y="148" class="c s">3</text><line x1="560" y1="112" x2="560" y2="128" class="gl"/><text x="560" y="148" class="c s">4</text>
+<circle cx="110" cy="120" r="9" fill="#c2410c"/><text x="110" y="106" class="c w ot" style="font-size:13px"></text>
+<path d="M110 176 V166 H320 V176" fill="none" stroke="#1f2933" stroke-width="2"/><text x="215" y="196" class="c w">size: 3.5 away from zero</text>
+<rect x="60" y="218" width="250" height="56" rx="8" class="g"/><text x="185" y="241" class="c m">Math.abs(-3.5)</text><text x="185" y="262" class="c s">the size, sign dropped: <tspan class="m w">3.5</tspan></text>
+<rect x="330" y="218" width="250" height="56" rx="8" class="g"/><text x="455" y="241" class="c m">Math.signum(-3.5)</text><text x="455" y="262" class="c s">the sign only: <tspan class="m w">-1.0</tspan></text>
+
+</svg>

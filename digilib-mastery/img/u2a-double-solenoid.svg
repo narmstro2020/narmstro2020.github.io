@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="#1b2330" viewBox="0 0 640 340" role="img" aria-label="A double solenoid valve: one coil extends the cylinder, the other retracts it, and with neither powered it stays where it was">
+<style>
+text{font-family:system-ui,sans-serif}
+.rod{animation:mv 10s ease-in-out infinite}
+@keyframes mv{0%{transform:translateX(0)}10%,50%{transform:translateX(90px)}60%,100%{transform:translateX(0)}}
+.spool{animation:sp 10s ease-in-out infinite}
+@keyframes sp{0%{transform:translateX(0)}4%,50%{transform:translateX(30px)}54%,100%{transform:translateX(0)}}
+.p1{animation:p1 10s step-end infinite}@keyframes p1{0%{opacity:1}25%{opacity:0}}
+.p2{animation:p2 10s step-end infinite}@keyframes p2{0%{opacity:0}25%{opacity:1}50%{opacity:0}}
+.p3{animation:p3 10s step-end infinite}@keyframes p3{0%{opacity:0}50%{opacity:1}75%{opacity:0}}
+.p4{animation:p4 10s step-end infinite}@keyframes p4{0%{opacity:0}75%{opacity:1}}
+.air{animation:air 10s step-end infinite}@keyframes air{0%{opacity:1}50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+.rod{animation:none;transform:translateX(90px)}.spool{animation:none;transform:translateX(30px)}
+.p1,.p3,.p4{animation:none;opacity:0}.p2{animation:none;opacity:1}.air{animation:none;opacity:1}}
+</style>
+<rect width="640" height="340" fill="#fff"/>
+<text x="20" y="28" font-size="17" font-weight="700">Double solenoid: two coils, no spring</text>
+<!-- extend coil -->
+<rect x="20" y="70" width="80" height="60" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+<rect class="p1" x="20" y="70" width="80" height="60" fill="#fde68a" stroke="#d97706" stroke-width="3"/>
+<path d="M30,100 q5,-18 10,0 q5,18 10,0 q5,-18 10,0 q5,18 10,0 q5,-18 10,0 q5,18 10,0" fill="none" stroke="#5f6b7a" stroke-width="2"/>
+<text x="60" y="60" text-anchor="middle" font-size="14">extend coil</text>
+<text class="p1" x="60" y="150" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">ON</text>
+<!-- valve body -->
+<rect x="100" y="70" width="160" height="60" fill="#fff" stroke="#5f6b7a" stroke-width="2"/>
+<text x="180" y="60" text-anchor="middle" font-size="14">valve</text>
+<g class="spool">
+  <rect x="106" y="82" width="118" height="36" rx="4" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+  <rect x="150" y="82" width="20" height="36" fill="#1d4ed8"/>
+</g>
+<!-- retract coil -->
+<rect x="260" y="70" width="80" height="60" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+<rect class="p3" x="260" y="70" width="80" height="60" fill="#fde68a" stroke="#d97706" stroke-width="3"/>
+<path d="M270,100 q5,-18 10,0 q5,18 10,0 q5,-18 10,0 q5,18 10,0 q5,-18 10,0 q5,18 10,0" fill="none" stroke="#5f6b7a" stroke-width="2"/>
+<text x="300" y="60" text-anchor="middle" font-size="14">retract coil</text>
+<text class="p3" x="300" y="150" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">ON</text>
+<!-- air -->
+<text x="190" y="322" text-anchor="middle" font-size="14" fill="#1d4ed8">compressed air in</text>
+<path d="M190,304 V134" fill="none" stroke="#c7d0db" stroke-width="8"/>
+<path d="M190,170 H380" fill="none" stroke="#c7d0db" stroke-width="8"/>
+<path d="M190,304 V200" fill="none" stroke="#1d4ed8" stroke-width="8"/>
+<path class="air" d="M190,304 V170 H380" fill="none" stroke="#1d4ed8" stroke-width="8"/>
+<!-- cylinder -->
+<rect x="380" y="140" width="140" height="60" rx="6" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+<g class="rod">
+  <rect x="388" y="145" width="14" height="50" fill="#1d4ed8"/>
+  <rect x="402" y="164" width="128" height="12" fill="#1d4ed8"/>
+  <rect x="530" y="150" width="10" height="40" rx="2" fill="#1d4ed8"/>
+</g>
+<text x="450" y="130" text-anchor="middle" font-size="14">cylinder</text>
+<!-- status -->
+<g class="p1">
+<rect x="356" y="226" width="264" height="96" rx="8" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+<text x="488" y="252" text-anchor="middle" font-size="15" font-weight="700">1. Extend coil powered</text>
+<text x="488" y="276" text-anchor="middle" font-size="14">The valve is pushed one way.</text>
+<text x="488" y="298" text-anchor="middle" font-size="14">The rod goes out.</text>
+</g>
+<g class="p2">
+<rect x="356" y="226" width="264" height="96" rx="8" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+<text x="488" y="252" text-anchor="middle" font-size="15" font-weight="700">2. Robot disabled: no power</text>
+<text x="488" y="276" text-anchor="middle" font-size="14">Nothing pushes the valve.</text>
+<text x="488" y="298" text-anchor="middle" font-size="14">The rod stays out.</text>
+</g>
+<g class="p3">
+<rect x="356" y="226" width="264" height="96" rx="8" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+<text x="488" y="252" text-anchor="middle" font-size="15" font-weight="700">3. Retract coil powered</text>
+<text x="488" y="276" text-anchor="middle" font-size="14">The valve is pushed back.</text>
+<text x="488" y="298" text-anchor="middle" font-size="14">The rod comes in.</text>
+</g>
+<g class="p4">
+<rect x="356" y="226" width="264" height="96" rx="8" fill="#eef1f5" stroke="#5f6b7a" stroke-width="2"/>
+<text x="488" y="252" text-anchor="middle" font-size="15" font-weight="700">4. Robot disabled: no power</text>
+<text x="488" y="276" text-anchor="middle" font-size="14">Nothing pushes the valve.</text>
+<text x="488" y="298" text-anchor="middle" font-size="14">The rod stays in.</text>
+</g>
+</svg>
