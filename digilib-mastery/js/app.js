@@ -361,7 +361,7 @@
       if (p.done) doneCount++;
     });
 
-    var html = '<section class="hero">';
+    var html = (canRead() && ORDER.length ? '<p class="read-entry"><a class="btn small" href="#/read/' + ORDER[0] + '">Teacher: read the lessons straight through</a></p>' : '') + '<section class="hero">';
     if (!state.name) {
       html += '<form class="namebox" id="name-form"><label for="name-input">What is your name?</label>' +
         '<div class="row"><input id="name-input" autocomplete="name" maxlength="40" required>' +
@@ -466,6 +466,7 @@
         '<a class="back" href="#/">← Map</a>' +
         '<div class="lesson-title"><h1>' + esc(lesson.title) + '</h1>' +
           '<span class="muted">' + (atEnd ? 'Finished' : 'Step ' + (p.step + 1) + ' of ' + total) + '</span></div>' +
+        (canRead() ? '<a class="btn small" href="#/read/' + id + '">Read it all</a>' : '') +
         '<div class="mode" role="group" aria-label="Mode">' +
           '<button type="button" data-mode="guided" class="' + (p.mode === 'guided' ? 'on' : '') + '" title="The code stays on screen while you type.">Guided</button>' +
           '<button type="button" data-mode="memory" class="' + (p.mode === 'memory' ? 'on' : '') + '" title="The code hides when you start typing. Needed for three stars.">Memory</button>' +
@@ -566,6 +567,88 @@
         'build until ' + (missing.length === 1 ? 'that is' : 'those are') + ' done.</div>';
     }
     return warning + '<div class="intro">' + (lesson.intro ? '<p>' + rich(lesson.intro) + '</p>' : '') + '<p>' + where + '</p></div>';
+  }
+
+  // ---------- Read-through: the whole lesson on one page, for the teacher ----------
+
+  // Only the teacher, or anyone running the site from their own computer, can read a lesson
+  // straight through. Students work through it step by step.
+  function canRead() { return localCourse || realTeacher; }
+
+  function answerHtml(block) {
+    var html = '<section class="ask read-ask"><div class="ask-kind">' +
+      (block.options ? 'Question' : block.accept ? 'Type the answer' : block.order ? 'Put in order' : 'Match them up') + '</div>' +
+      '<p class="ask-q">' + rich(block.q) + '</p>';
+    if (block.options) {
+      html += '<ul class="read-list">' + block.options.map(function (option, at) {
+        return '<li class="' + (at === block.answer ? 'right' : '') + '">' + (at === block.answer ? '✓ ' : '') + rich(option) + '</li>';
+      }).join('') + '</ul>';
+    } else if (block.accept) {
+      html += '<p>Accepted: ' + block.accept.map(function (answer) { return '<code>' + esc(answer.text) + '</code>'; }).join(' or ') + '</p>';
+    } else if (block.order) {
+      html += '<ol class="read-list">' + block.order.map(function (item) { return '<li>' + rich(item) + '</li>'; }).join('') + '</ol>';
+    } else {
+      html += '<table class="pieces"><tbody>' + block.pairs.map(function (pair) {
+        return '<tr><th scope="row">' + rich(pair[0]) + '</th><td>' + rich(pair[1]) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+    }
+    return html + (block.explain ? '<p class="muted">' + rich(block.explain) + '</p>' : '') + '</section>';
+  }
+
+  function renderRead(id) {
+    var lesson = COURSE.lessons[id];
+    if (!lesson) { location.hash = '#/'; return; }
+    document.title = 'Read: ' + lesson.title + ' · DigiLib Mastery';
+    var at = ORDER.indexOf(id);
+    var before = at > 0 ? ORDER[at - 1] : null;
+    var after = at >= 0 && at < ORDER.length - 1 ? ORDER[at + 1] : null;
+    var nav = '<nav class="read-nav">' +
+      (before ? '<a class="btn small" href="#/read/' + before + '">← ' + esc(COURSE.lessons[before].title) + '</a>' : '<span></span>') +
+      '<select id="read-pick" aria-label="Choose a lesson">' + ORDER.map(function (other, n) {
+        return '<option value="' + other + '"' + (other === id ? ' selected' : '') + '>' + (n + 1) + '. ' + esc(COURSE.lessons[other].title) + '</option>';
+      }).join('') + '</select>' +
+      (after ? '<a class="btn small" href="#/read/' + after + '">' + esc(COURSE.lessons[after].title) + ' →</a>' : '<span></span>') + '</nav>';
+
+    var html = '<div class="lesson-head"><a class="back" href="#/">← Map</a>' +
+      '<div class="lesson-title"><h1>' + esc(lesson.title) + '</h1><span class="muted">Read-through · ' + lesson.steps.length + ' steps · ' +
+      esc(lesson.path) + '</span></div><a class="btn small" href="#/lesson/' + id + '">Open as a student</a></div>' + nav +
+      (lesson.intro ? '<div class="intro"><p>' + rich(lesson.intro) + '</p></div>' : '');
+
+    lesson.steps.forEach(function (step, n) {
+      var own = step.recall || '';
+      var kind = step.kind === 'concept' ? 'New idea' : step.kind === 'check' ? 'Checkpoint' : step.kind === 'given' ? 'Copy this in'
+        : own === 'recall' ? 'Write this yourself' : own === 'apply' ? 'Use what you know' : 'Type this';
+      html += '<section class="stepcard read-step" id="step-' + (n + 1) + '"><div class="kind kind-' +
+        (step.kind === 'concept' ? 'concept' : step.kind === 'check' ? 'check' : step.kind === 'given' ? 'given' : 'type') + '">Step ' + (n + 1) + ' · ' + kind + '</div>';
+      if (step.kind === 'concept') {
+        html += '<article class="concept"><h2>' + rich(step.title) + '</h2>' + step.blocks.map(function (block) {
+          if (block.t === 'p') return '<p>' + rich(block.text) + '</p>';
+          if (block.t === 'img') return pictureHtml(block);
+          if (block.t === 'code') return '<pre class="code sample">' + C.highlight(block.code) + '</pre>';
+          if (block.t === 'trace') return traceHtml(block);
+          if (block.t === 'ask') return answerHtml(block);
+          return '';
+        }).join('') + '</article>';
+      } else {
+        html += '<p class="explain">' + rich(step.explain) + '</p>';
+        if (step.rows && step.rows.length) {
+          html += '<table class="pieces"><thead><tr><th scope="col">Piece</th><th scope="col">What it means</th></tr></thead><tbody>' +
+            step.rows.map(function (row) { return '<tr><th scope="row">' + rich(row[0]) + '</th><td>' + rich(row[1]) + '</td></tr>'; }).join('') +
+            '</tbody></table>';
+        }
+        html += picturesHtml(step.imgs);
+        if (step.kind !== 'check') html += '<pre class="code target">' + C.highlight(stepCode(lesson, step)) + '</pre>';
+        if (step.hint) html += '<p class="hint"><strong>Hint:</strong> ' + rich(step.hint) + '</p>';
+      }
+      html += '</section>';
+    });
+
+    app.className = 'lesson reading';
+    app.innerHTML = html + nav;
+    Array.prototype.forEach.call(app.querySelectorAll('#read-pick'), function (pick) {
+      pick.addEventListener('change', function () { location.hash = '#/read/' + pick.value; });
+    });
+    window.scrollTo(0, 0);
   }
 
   function renderStep(lesson, p) {
@@ -1646,7 +1729,11 @@
     if (denied) { renderDenied(); return; }
     if (!COURSE) { renderGate(); return; }
     var match = location.hash.match(/^#\/lesson\/([\w-]+)$/);
-    if (match) {
+    var reading = location.hash.match(/^#\/read\/([\w-]+)$/);
+    if (reading && canRead()) {
+      run = null;
+      renderRead(reading[1]);
+    } else if (match) {
       renderLesson(match[1]);
     } else if (location.hash === '#/class') {
       run = null;
