@@ -12,6 +12,7 @@ older `ACCOUNTS.md` files inside the course folders.
 | `students/<email>` | Which courses a student is in: `courses: [ids]` | An admin (any course), or a course's teacher (their own course) |
 | `courses/<id>/content` | The published course. Each activity has `open`: whether it is assigned | That course's teachers |
 | `courses/<id>/keys` | Knowledge check answers. Students can never read these | That course's teachers |
+| `courses/<id>/calendar/student` | The student calendar. Everyone in the course can read it, assigned work or not | That course's teachers |
 | `courses/<id>/users` | Each student's saved progress | That student |
 | `courses/<id>/submissions`, `handins` | Work handed in | That student, once |
 | `courses/<id>/grades`, `scores` | Official scores | The grading job, and teachers |
@@ -50,6 +51,27 @@ Mastery included. Publishing again keeps what was already assigned.
 
 Course ids are in `js/courses.js`. Where each course's content is on this computer is in
 `tools/publish.local.json`, which is not committed. It signs in with `firebase login`.
+
+## The Calendar page
+
+A course on the shared player can have a student calendar: a Markdown file kept with the course's
+private content. Give its path as `"calendar"` beside `"content"` in `tools/publish.local.json`,
+and publishing the course publishes the calendar too. Publishing again replaces it. A course with
+a calendar and no content folder yet publishes just its calendar.
+
+Students in the course get a **Calendar** link in the top bar, whether or not any work is
+assigned. The page shows headings, paragraphs, lists, tables, `code` and **bold**. Anything else
+in the file, HTML included, is shown as plain text. It has a Print button. DigiLib Mastery has no
+Calendar page.
+
+## Reading the course as the teacher
+
+A teacher sees **Read it all** on the map, on each module and inside every activity. It puts a
+whole activity or a whole module on one page, with nothing to type or unlock: every page of a
+reading, the code of every lab step, the right answer to every question, and each assignment's
+rubric. It never changes anyone's progress. Answers to hand-in work are not on the site; they are
+in the content folder's `TEACHER-KEY.md`. Students cannot open it, and neither can a teacher who
+has switched to Student view.
 
 ## Grading
 

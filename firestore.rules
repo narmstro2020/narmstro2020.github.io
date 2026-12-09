@@ -95,6 +95,13 @@ service cloud.firestore {
         allow write: if isTeacher(course);
       }
 
+      // The student calendar (one document, "student"). Everyone in the course can read it,
+      // whether or not any work has been assigned. Only the course's teachers can change it.
+      match /calendar/{part} {
+        allow read: if isEnrolled(course);
+        allow write: if isTeacher(course);
+      }
+
       // The knowledge check answers. Students can never read these.
       // The grading job reads them with a service account, which these rules do not apply to.
       match /keys/{part} {

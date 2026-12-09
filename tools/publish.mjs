@@ -2,7 +2,7 @@
 // Builds a course from its content folder and publishes it to the class, in one command.
 // No local web server and no Publish button.
 //
-//   node tools/publish.mjs <course id>            build, then publish the content
+//   node tools/publish.mjs <course id>            build, then publish the content and the calendar
 //   node tools/publish.mjs <course id> --site     also put the site itself (pages, pictures) online
 //   node tools/publish.mjs <course id> --dry-run  build and report, but publish nothing
 //   node tools/publish.mjs --site                 only put the site online
@@ -12,6 +12,11 @@
 //
 // Where each course's content folder is on this computer is listed in tools/publish.local.json,
 // which is not committed (see tools/publish.example.json).
+//
+// A course can also have a student calendar: "calendar" in tools/publish.local.json is the path
+// of a Markdown file. It is published with the course, to courses/<course id>/calendar/student,
+// and every student in the course can read it on the course's Calendar page. Publishing again
+// replaces it. A course with a calendar and no content folder yet publishes only its calendar.
 //
 // It signs in as whoever ran "firebase login" on this computer, using the Firebase command line
 // tool, so that account must be an owner or editor of the project.
@@ -64,9 +69,21 @@ const override = args.find(a => a.startsWith('--content='));
 const localFile = path.join(root, 'tools/publish.local.json');
 if (!override && !fs.existsSync(localFile)) fail('Missing tools/publish.local.json. Copy tools/publish.example.json and fill in the content folders.');
 const local = fs.existsSync(localFile) ? JSON.parse(fs.readFileSync(localFile, 'utf8'))[courseId] : null;
-if (!override && (!local || !local.content)) fail('tools/publish.local.json has no content folder for "' + courseId + '".');
-const content = path.resolve(root, override ? override.slice(10) : local.content);
-if (!fs.existsSync(content)) fail('The content folder does not exist: ' + content);
+const hasContent = !!(override || (local && local.content));
+const calendarFile = local && local.calendar ? path.resolve(root, local.calendar) : null;
+if (!hasContent && !calendarFile) fail('tools/publish.local.json has no content folder for "' + courseId + '".');
+const content = hasContent ? path.resolve(root, override ? override.slice(10) : local.content) : null;
+if (hasContent && !fs.existsSync(content)) fail('The content folder does not exist: ' + content);
+
+// ---------- The student calendar ----------
+
+let calendar = null;
+if (calendarFile) {
+  if (!fs.existsSync(calendarFile)) fail('The calendar file does not exist: ' + calendarFile);
+  calendar = fs.readFileSync(calendarFile, 'utf8').replace(/\r\n/g, '\n');
+  if (calendar.trim() === '') fail('The calendar file is empty: ' + calendarFile);
+  if (Buffer.byteLength(calendar) > 900000) fail('The calendar is too big to store (' + Math.round(Buffer.byteLength(calendar) / 1024) + ' KB, the limit is about 900).');
+}
 
 // ---------- Build ----------
 
@@ -74,29 +91,50 @@ if (!fs.existsSync(content)) fail('The content folder does not exist: ' + conten
 // for what gets stored. Every other course uses the shared player's builder.
 const ownBuilder = path.join(root, pageFolder, 'tools/build-lessons.mjs');
 const own = fs.existsSync(ownBuilder);
-const outFile = path.join(root, pageFolder, own ? 'js/lessons.js' : 'js/course.js');
-fs.mkdirSync(path.dirname(outFile), { recursive: true });
-console.log('Building ' + course.name + ' from ' + content);
-try {
-  // "args" in publish.local.json are extra build options, such as where the source code is.
-  const extra = (local && local.args) || [];
-  if (own) execFileSync('node', [ownBuilder, '--content=' + content, ...extra], { cwd: path.join(root, pageFolder), stdio: 'inherit' });
-  else execFileSync('node', [path.join(root, 'capstone-csharp/tools/build-course.mjs'), '--content=' + content, '--out=' + outFile, ...extra],
-    { cwd: path.join(root, 'capstone-csharp'), stdio: 'inherit' });
-} catch (error) {
-  fail('The build failed, so nothing was published. Fix what it reported and run this again.');
+// The Calendar page belongs to the shared player. A course with a player of its own has none.
+if (own && calendarFile) fail(course.name + ' has its own player, which has no Calendar page. Take "calendar" out of tools/publish.local.json for "' + courseId + '".');
+
+let docs = {};
+let key = null;
+let follow = null;
+let ids = [];
+if (hasContent) {
+  const outFile = path.join(root, pageFolder, own ? 'js/lessons.js' : 'js/course.js');
+  fs.mkdirSync(path.dirname(outFile), { recursive: true });
+  console.log('Building ' + course.name + ' from ' + content);
+  try {
+    // "args" in publish.local.json are extra build options, such as where the source code is.
+    const extra = (local && local.args) || [];
+    // The calendar goes into the built file too, so the site run from this computer shows it.
+    if (calendarFile) extra.push('--calendar=' + calendarFile);
+    if (own) execFileSync('node', [ownBuilder, '--content=' + content, ...extra], { cwd: path.join(root, pageFolder), stdio: 'inherit' });
+    else execFileSync('node', [path.join(root, 'capstone-csharp/tools/build-course.mjs'), '--content=' + content, '--out=' + outFile, ...extra],
+      { cwd: path.join(root, 'capstone-csharp'), stdio: 'inherit' });
+  } catch (error) {
+    fail('The build failed, so nothing was published. Fix what it reported and run this again.');
+  }
+
+  const built = loadInSandbox(outFile, { window: {} }).COURSE;
+  const cloud = loadInSandbox(path.join(root, own ? pageFolder : 'capstone-csharp', 'js/cloud.js'), { window: {} }).Cloud;
+  ({ docs, key, follow } = cloud.courseDocs(built));
+  ids = Object.keys(docs);
+  console.log(own ? Object.keys(built.lessons).length + ' lessons in ' + (ids.length - 1) + ' files.'
+    : ids.filter(id => id.startsWith('a_')).length + ' activities, ' + ids.filter(id => id.startsWith('f_')).length + ' lab files.');
+
+  for (const id of ids) {
+    const size = Buffer.byteLength(JSON.stringify(docs[id]));
+    if (size > 900000) fail('"' + id.slice(2) + '" is too big to store (' + Math.round(size / 1024) + ' KB, the limit is about 900). Split it up.');
+  }
+} else {
+  console.log(course.name + ' (' + courseId + ') has no content folder in tools/publish.local.json yet, so only its calendar is published.');
 }
 
-const built = loadInSandbox(outFile, { window: {} }).COURSE;
-const cloud = loadInSandbox(path.join(root, own ? pageFolder : 'capstone-csharp', 'js/cloud.js'), { window: {} }).Cloud;
-const { docs, key, follow } = cloud.courseDocs(built);
-const ids = Object.keys(docs);
-console.log(own ? Object.keys(built.lessons).length + ' lessons in ' + (ids.length - 1) + ' files.'
-  : ids.filter(id => id.startsWith('a_')).length + ' activities, ' + ids.filter(id => id.startsWith('f_')).length + ' lab files.');
-
-for (const id of ids) {
-  const size = Buffer.byteLength(JSON.stringify(docs[id]));
-  if (size > 900000) fail('"' + id.slice(2) + '" is too big to store (' + Math.round(size / 1024) + ' KB, the limit is about 900). Split it up.');
+const calendarPath = 'courses/' + courseId + '/calendar/student';
+if (calendar) {
+  console.log('Calendar: ' + calendarFile + ' (' + calendar.split('\n').length + ' lines, ' +
+    (Buffer.byteLength(calendar) / 1024).toFixed(1) + ' KB) ' + (dryRun ? 'would go' : 'goes') + ' to ' + calendarPath + ', for every student in the course.');
+} else if (!own) {
+  console.log('Calendar: none listed for "' + courseId + '" in tools/publish.local.json, so none is published.');
 }
 
 if (dryRun) {
@@ -178,8 +216,10 @@ async function existingContent(token) {
 
 const token = emulator ? '' : await accessToken();
 try {
-  const before = await existingContent(token);
+  const before = hasContent ? await existingContent(token) : {};
   const writes = [];
+  // The calendar is one document of its own. Publishing again replaces it.
+  if (calendar) writes.push({ update: { name: database + '/documents/' + calendarPath, fields: toFields({ md: calendar, publishedAt: Date.now() }) } });
   // What was assigned stays assigned. Anything new waits for the teacher.
   for (const id of ids) if (id.startsWith('a_')) docs[id].open = before[folder + '/content/' + id] === true;
   // A file that belongs to particular lessons is sent to students once one of them is assigned.
@@ -191,7 +231,7 @@ try {
   const keep = new Set(ids.map(id => folder + '/content/' + id));
   const stale = Object.keys(before).filter(name => !keep.has(name));
   for (const name of stale) writes.push({ delete: name });
-  writes.push({ update: { name: folder + '/content/meta', fields: toFields(docs.meta) } });
+  if (hasContent) writes.push({ update: { name: folder + '/content/meta', fields: toFields(docs.meta) } });
 
   // A request can carry about 10 MB and 500 changes, so send them in groups.
   let group = [];
@@ -207,7 +247,8 @@ try {
   for (const part of groups) await call(token, 'POST', database + '/documents:commit', { writes: part });
 
   if (fresh) console.log(fresh + ' new ' + (fresh === 1 ? 'activity is' : 'activities are') + ' waiting to be assigned on the Class page.');
-  console.log('Published ' + course.name + ' to the class' + (stale.length ? ' (' + stale.length + ' removed activities cleared out)' : '') + '.');
+  if (hasContent) console.log('Published ' + course.name + ' to the class' + (stale.length ? ' (' + stale.length + ' removed activities cleared out)' : '') + '.');
+  if (calendar) console.log('Published the calendar. Students in the course see it on the Calendar page.');
 } catch (error) {
   fail('Publishing failed: ' + error.message);
 }

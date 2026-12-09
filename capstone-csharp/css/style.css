@@ -475,3 +475,75 @@ input.rowscore { width: 5em; font: inherit; text-align: right; padding: 4px 6px;
 .trace-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-top: 2px solid var(--border); }
 .trace-count { color: var(--muted); font-size: .9em; }
 @media (max-width: 640px) { .trace-main { grid-template-columns: 1fr; } .trace-side { border-left: 0; border-top: 2px solid var(--border); } }
+
+/* ---------- Calendar ---------- */
+
+.topnav { flex-wrap: wrap; }
+.calendar-page { min-width: 0; max-width: 1000px; width: 100%; margin: 0 auto; }
+.cal-bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+.cal-bar .muted { flex: 1; }
+.caldoc { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; min-width: 0; }
+.caldoc h1 { font-size: 1.6rem; margin-bottom: 16px; }
+.caldoc h2 { margin-top: 28px; }
+.caldoc h3, .caldoc h4 { font-size: 1.05rem; margin: 20px 0 6px; }
+.caldoc hr { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
+.caldoc .tablewrap { margin: 0 0 16px; }
+.caldoc .tablewrap:focus-visible { outline-offset: -3px; }
+.caldoc table.doc { margin: 0; font-size: 0.92rem; }
+.caldoc table.doc th, .caldoc table.doc td { border-width: 0 1px 1px 0; }
+.caldoc table.doc tr > :last-child { border-right: 0; }
+.caldoc table.doc tbody tr:last-child > * { border-bottom: 0; }
+/* A wide table keeps its columns readable and scrolls sideways inside its own box. */
+.caldoc table.doc.wide { min-width: 880px; }
+.caldoc table.doc.wide td { min-width: 5.5em; }
+@media (max-width: 560px) { .caldoc { padding: 16px 14px; } main.map.calendar { padding: 16px 12px; } }
+
+/* ---------- Read it all: the teacher's read-through ---------- */
+
+.read-entry { margin: 0; display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
+.quest header .qcount + .btn { margin-left: 0; }
+.readall { max-width: 900px; }
+main.lesson.readall { max-width: 900px; }
+.read-banner { background: var(--gold-soft); border: 1px solid var(--gold); border-radius: 8px; padding: 8px 12px; margin: 0 0 4px; font-size: 0.9rem; }
+.read-nav { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 12px 0 16px; }
+.read-nav select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); max-width: 100%; min-width: 0; flex: 1 1 220px; }
+.read-nav .btn { max-width: 100%; }
+.readall .read-step { margin: 0 0 16px; }
+.readall .read-step > :last-child, .readall .read-step .page > :last-child { margin-bottom: 0; }
+.readall .intro { margin-bottom: 16px; }
+.read-lesson { margin: 36px 0 0; padding-top: 20px; border-top: 3px solid var(--border); }
+.read-lesson-head { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.read-lesson-head h2 { font-size: 1.35rem; flex: 1 1 260px; }
+.read-label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 12px 0 6px; }
+.read-list { margin: 0 0 10px; padding-left: 1.4em; display: grid; gap: 6px; }
+.read-list .code { margin: 6px 0 4px; }
+.read-options { list-style: none; padding-left: 0; }
+.read-options li { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; }
+.read-options li.right { border-color: var(--good); background: var(--good-soft); font-weight: 700; }
+.read-right { background: var(--good-soft); font-weight: 700; }
+.read-why { color: var(--muted); margin: 10px 0 0; }
+.read-key { margin: 12px 0 0; }
+.read-file summary { cursor: pointer; font-weight: 600; }
+.read-file[open] summary { margin-bottom: 12px; }
+.readall table:not(.doc) { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+.readall table:not(.doc) th, .readall table:not(.doc) td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); font-weight: 400; }
+.readall table:not(.doc) thead th { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.readall table:not(.doc) tfoot th, .readall table:not(.doc) tfoot td { font-weight: 700; border-bottom: 0; }
+.readall table:not(.doc) .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---------- Printing: the calendar and the read-through, without the site around them ---------- */
+
+@media print {
+  .topbar, .footer, .toasts, .viewbar, .read-nav, .read-banner, .cal-bar, .lesson-head .btn, .lesson-head .back, .read-lesson-head .btn { display: none !important; }
+  body { background: #fff; }
+  main.map, main.lesson { max-width: none; padding: 0; }
+  .calendar-page { max-width: none; }
+  .caldoc { border: 0; padding: 0; }
+  .caldoc .tablewrap { overflow: visible; }
+  .caldoc table.doc, .caldoc table.doc.wide { min-width: 0; font-size: 8.5pt; }
+  .caldoc table.doc.wide td { min-width: 0; }
+  .caldoc table.doc th, .caldoc table.doc td { padding: 3px 5px; }
+  .caldoc tr, .readall .read-step, .shot { break-inside: avoid; }
+  .caldoc h2, .read-lesson-head { break-after: avoid; }
+  .read-file:not([open]) { display: none; }
+}

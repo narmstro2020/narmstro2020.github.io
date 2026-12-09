@@ -1,5 +1,8 @@
 {
-  "principles-spring": { "content": "/path/to/the/course/content/folder" },
+  "principles-spring": {
+    "content": "/path/to/the/course/content/folder",
+    "calendar": "/path/to/CALENDAR-STUDENT-SPRING.md"
+  },
   "digilib-mastery": {
     "content": "/path/to/digilib-mastery-lessons",
     "args": ["--DigiLib=/path/to/DigiLib", "--Robot=/path/to/robot"]

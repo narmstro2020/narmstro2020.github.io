@@ -1,5 +1,6 @@
 // Capstone C#: the map, the activity players (readings, labs, knowledge checks), grades and
 // progress tracking. Course content comes from js/course.js (generated), checking from js/checker.js.
+// Also the Calendar page, and the teacher's read-through of an activity or a whole module.
 (function () {
   'use strict';
 
@@ -378,7 +379,11 @@
       earned += earnedPoints(lesson, p) || 0;
     });
 
-    var html = '<section class="hero">';
+    var firstModule = COURSE.quests.filter(function (quest) { return !quest.soon && quest.lessons.length; })[0];
+    var html = (canRead() && firstModule
+      ? '<p class="read-entry"><a class="btn" href="#/read-module/' + encodeURIComponent(firstModule.id) + '">Teacher: read the course straight through</a>' +
+        '<span class="muted">Every reading, lab, assignment and knowledge check on one page, with the answers. Nothing to type or unlock.</span></p>'
+      : '') + '<section class="hero">';
     if (!state.name) {
       html += '<form class="namebox" id="name-form"><label for="name-input">What is your name?</label>' +
         '<div class="row"><input id="name-input" autocomplete="name" maxlength="40" required>' +
@@ -418,7 +423,8 @@
       if (quest.soon) return;
       var finished = quest.lessons.filter(function (id) { return peekProgress(id).done; }).length;
       html += '<section class="quest"><header><h2>' + esc(quest.title) + '</h2>' +
-        '<span class="qcount">' + finished + ' / ' + quest.lessons.length + '</span></header>' +
+        '<span class="qcount">' + finished + ' / ' + quest.lessons.length + '</span>' +
+        (canRead() && quest.lessons.length ? '<a class="btn small" href="#/read-module/' + encodeURIComponent(quest.id) + '">Read it all</a>' : '') + '</header>' +
         '<p class="blurb">' + esc(quest.blurb) + '</p>' +
         (quest.waiting ? '<p class="muted">' + (quest.lessons.length ? quest.waiting + ' more ' + (quest.waiting === 1 ? 'activity has' : 'activities have') + ' not been assigned yet.' : 'Nothing in this module has been assigned yet.') + '</p>' : '') +
         '<div class="cards">';
@@ -480,6 +486,7 @@
       '<a class="back" href="#/">← Map</a>' +
       '<div class="lesson-title"><h1>' + esc(lesson.title) + '</h1>' +
         '<span class="muted">' + typeChip(lesson.type) + ' ' + sub + '</span></div>' + (extra || '') +
+        (canRead() ? '<a class="btn small" href="#/read/' + lesson.id + '">Read it all</a>' : '') +
       '</div>';
   }
 
@@ -1812,6 +1819,384 @@
     save();
   }
 
+  // ---------- Calendar ----------
+
+  // The course's student calendar, as { md, publishedAt }, or null when it has none. It is written
+  // in Markdown. On the teacher's own computer it comes with js/course.js. On the public site it is
+  // loaded after sign-in, and only someone in the course is sent it.
+  function localCalendar() {
+    return localCourse && typeof COURSE.calendar === 'string' && COURSE.calendar.trim() !== '' ? { md: COURSE.calendar } : null;
+  }
+  var calendar = localCalendar();
+
+  // The cells of one "| a | b |" table row. A "\|", or a "|" inside `code`, does not split a cell.
+  function tableCells(line) {
+    var text = line.trim().replace(/^\|/, '').replace(/\|$/, '');
+    var cells = [];
+    var cell = '';
+    var inCode = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      if (ch === '\\' && text.charAt(i + 1) === '|') { cell += '|'; i++; continue; }
+      if (ch === '`') inCode = !inCode;
+      if (ch === '|' && !inCode) { cells.push(cell.trim()); cell = ''; continue; }
+      cell += ch;
+    }
+    cells.push(cell.trim());
+    return cells;
+  }
+
+  // Markdown to HTML, for the calendar: headings, paragraphs, lists, tables, notes and code blocks,
+  // with `code`, **bold** and https links inside them. The text is never trusted: every piece goes
+  // through rich() or esc(), so any HTML written in it is shown as text.
+  function markdownHtml(md) {
+    var lines = String(md).replace(/\r\n?/g, '\n').split('\n');
+    var html = '';
+    var heading = '';
+    var i = 0;
+    var m;
+    function isRow(line) { return /^\s*\|.*\|\s*$/.test(line); }
+    function isRule(cells) { return cells.length > 0 && cells.every(function (cell) { return /^:?-+:?$/.test(cell); }); }
+    function listItem(line) { return line.match(/^\s*([-*+]|\d+[.)])\s+(.*)$/); }
+    function startsBlock(line) {
+      return line.trim() === '' || /^#{1,6}\s/.test(line) || isRow(line) || !!listItem(line) || /^>/.test(line) || /^```/.test(line) || /^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line);
+    }
+    while (i < lines.length) {
+      var line = lines[i];
+      if (line.trim() === '') { i++; continue; }
+      if ((m = line.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/))) {
+        var level = Math.min(m[1].length, 4);
+        heading = m[2];
+        html += '<h' + level + '>' + rich(m[2]) + '</h' + level + '>';
+        i++;
+      } else if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) {
+        html += '<hr>';
+        i++;
+      } else if (/^```/.test(line)) {
+        var code = [];
+        i++;
+        while (i < lines.length && !/^```\s*$/.test(lines[i])) code.push(lines[i++]);
+        i++;
+        html += '<pre class="code sample">' + esc(code.join('\n')) + '</pre>';
+      } else if (isRow(line)) {
+        var rows = [];
+        while (i < lines.length && isRow(lines[i])) rows.push(tableCells(lines[i++]));
+        var head = rows.length > 1 && isRule(rows[1]) ? rows[0] : null;
+        var body = rows.slice(head ? 2 : 0).filter(function (row) { return !isRule(row); });
+        var width = Math.max.apply(null, rows.map(function (row) { return row.length; }));
+        var cellsHtml = function (row, tag) {
+          var out = '';
+          for (var c = 0; c < width; c++) out += '<' + tag + (tag === 'th' ? ' scope="col"' : '') + '>' + rich(row[c] || '') + '</' + tag + '>';
+          return out;
+        };
+        // The table scrolls sideways inside its own box, so a wide one never widens the page.
+        html += '<div class="tablewrap" tabindex="0" role="region" aria-label="' + escAttr((heading || 'Table').replace(/[*`]/g, '')) + '">' +
+          '<table class="doc' + (width > 4 ? ' wide' : '') + '">' + (head ? '<thead><tr>' + cellsHtml(head, 'th') + '</tr></thead>' : '') +
+          '<tbody>' + body.map(function (row) { return '<tr>' + cellsHtml(row, 'td') + '</tr>'; }).join('') + '</tbody></table></div>';
+      } else if ((m = listItem(line))) {
+        var tag = /^\d/.test(m[1]) ? 'ol' : 'ul';
+        var items = [];
+        while (i < lines.length && lines[i].trim() !== '') {
+          var item = listItem(lines[i]);
+          if (item) items.push(item[2]);
+          else if (/^\s+\S/.test(lines[i])) items[items.length - 1] += ' ' + lines[i].trim();   // a wrapped line of the item above
+          else break;
+          i++;
+        }
+        html += '<' + tag + '>' + items.map(function (text) { return '<li>' + rich(text) + '</li>'; }).join('') + '</' + tag + '>';
+      } else if (/^>/.test(line)) {
+        var quote = [];
+        while (i < lines.length && /^>/.test(lines[i])) quote.push(lines[i++].replace(/^>\s?/, '').trim());
+        html += '<div class="note">' + rich(quote.join(' ')) + '</div>';
+      } else {
+        var text = [line.trim()];
+        i++;
+        while (i < lines.length && !startsBlock(lines[i])) text.push(lines[i++].trim());
+        html += '<p>' + rich(text.join(' ')) + '</p>';
+      }
+    }
+    return html;
+  }
+
+  function renderCalendar() {
+    document.title = 'Calendar · ' + SITE;
+    app.className = 'map calendar';
+    app.innerHTML = '<section class="calendar-page"><div class="cal-bar"><a class="back" href="#/">← ' + (COURSE ? 'Map' : 'Back') + '</a>' +
+      '<span class="muted">' + (calendar.publishedAt ? 'Calendar, last changed ' + esc(new Date(calendar.publishedAt).toLocaleDateString()) : 'Calendar') + '</span>' +
+      '<button type="button" class="btn small" id="print-calendar">Print</button></div>' +
+      '<article class="page caldoc">' + markdownHtml(calendar.md) + '</article></section>';
+    document.getElementById('print-calendar').addEventListener('click', function () { window.print(); });
+  }
+
+  // The Calendar link in the top bar, shown only when this course has a calendar to show.
+  function renderCalendarLink() {
+    var link = document.getElementById('open-calendar');
+    if (!link) {
+      var classLink = document.getElementById('open-class');
+      link = document.createElement('a');
+      link.className = 'btn ghost';
+      link.id = 'open-calendar';
+      link.href = '#/calendar';
+      link.textContent = 'Calendar';
+      classLink.parentNode.insertBefore(link, classLink.nextSibling);
+    }
+    link.hidden = !calendar || denied;
+  }
+
+  // ---------- Read it all (teachers only) ----------
+
+  // A whole activity, or a whole module, on one page with every answer the site holds. Nothing in
+  // it can be typed, answered or handed in, and nothing here touches saved progress: these
+  // functions never call progress(), save() or anything that writes to the account.
+  //
+  // Only a teacher of the course can open it, or someone running the site on their own computer
+  // from js/course.js. A teacher who has switched to the student view does not get it either.
+  function canRead() {
+    return localCourse || isTeacher;
+  }
+
+  // On the public site a knowledge check is published without its answers. They are in the key
+  // document, which the rules let only teachers read, and are fetched the first time they are needed.
+  var readKey = null;          // { activity id: [{ answer or accept, explain }] }
+  var readKeyState = 'idle';   // idle, loading, ready or error
+
+  function withAnswers(lesson) {
+    if (lesson.type !== 'quiz' || !lesson.remote) return lesson;
+    var key = readKey && readKey[lesson.id];
+    if (!key) return lesson;
+    return Object.assign({}, lesson, {
+      steps: lesson.steps.map(function (step, index) {
+        var answer = key[index] || {};
+        var out = Object.assign({}, step, { explain: answer.explain || '' });
+        if (step.options && typeof answer.answer === 'number') out.answer = answer.answer;
+        if (!step.options && Array.isArray(answer.accept)) out.accept = answer.accept;
+        return out;
+      })
+    });
+  }
+
+  var KEY_NOTE = '<p class="note read-key">The answer key for this is in <code>TEACHER-KEY.md</code>.</p>';
+
+  function noAnswerHtml() {
+    return '<p class="note read-key">' + (readKeyState === 'loading' ? 'Loading the answers…'
+      : readKeyState === 'error' ? 'The answers could not be loaded. Reload the page to try again.'
+      : 'The answers to this knowledge check have not been published. Publish the course again.') + '</p>';
+  }
+
+  // One question with its answer showing: the right choice marked, the accepted answers, the
+  // right order, or the matched pairs.
+  function readAnswerHtml(step, label) {
+    var kind = step.order ? 'Put in order' : step.pairs ? 'Match them up' : step.options ? 'Multiple choice' : 'Typed answer';
+    var html = '<section class="stepcard read-step read-ask"><div class="kind kind-type">' + label + ' · ' + kind + '</div>' +
+      '<div class="prompt">' + blocksHtml(step.q) + '</div>';
+    if (step.order) {
+      html += '<p class="read-label">The right order</p><ol class="read-list">' +
+        step.order.map(function (item) { return '<li>' + rich(item) + '</li>'; }).join('') + '</ol>';
+    } else if (step.pairs) {
+      html += '<p class="read-label">The right matches</p><div class="tablewrap"><table class="doc"><tbody>' + step.pairs.map(function (pair) {
+        return '<tr><th scope="row">' + rich(pair[0]) + '</th><td>' + rich(pair[1]) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    } else if (step.options) {
+      var known = typeof step.answer === 'number';
+      html += '<ul class="read-list read-options">' + step.options.map(function (option, at) {
+        var right = known && at === step.answer;
+        return '<li' + (right ? ' class="right"' : '') + '>' + (right ? '<span aria-hidden="true">✓ </span>' : '') + rich(option) +
+          (right ? '<span class="visually-hidden"> (the right answer)</span>' : '') + '</li>';
+      }).join('') + '</ul>' + (known ? '' : noAnswerHtml());
+    } else if (step.accept && step.accept.length) {
+      html += '<p><span class="read-label">' + (step.accept.length > 1 ? 'Accepted answers' : 'Answer') + '</span> ' + step.accept.map(function (answer) {
+        return '<code class="read-right">' + esc(answer.text) + '</code>' + (answer.ci ? ' <span class="muted">(capital letters ignored)</span>' : '');
+      }).join(' or ') + '</p>';
+    } else {
+      html += noAnswerHtml();
+    }
+    return html + (step.explain ? '<p class="read-why"><strong>Explanation:</strong> ' + rich(step.explain) + '</p>' : '') + '</section>';
+  }
+
+  function readReadingHtml(lesson) {
+    var html = lesson.intro ? '<div class="intro"><p>' + rich(lesson.intro) + '</p></div>' : '';
+    var page = 0;
+    lesson.steps.forEach(function (step) {
+      if (step.kind !== 'read') { html += readAnswerHtml(step, 'Practice question'); return; }
+      page++;
+      html += '<section class="stepcard read-step"><div class="kind kind-given">Page ' + page + '</div>' +
+        '<article class="page">' + (step.title ? '<h2>' + rich(step.title) + '</h2>' : '') + blocksHtml(step.blocks) + '</article></section>';
+    });
+    return html;
+  }
+
+  function readQuizHtml(published) {
+    var lesson = withAnswers(published);
+    var html = '<section class="stepcard read-step"><div class="kind kind-check">Knowledge check</div>' +
+      (lesson.intro ? '<p>' + rich(lesson.intro) + '</p>' : '') + blocksHtml(lesson.introBlocks) +
+      '<p class="muted">' + lesson.steps.length + ' question' + (lesson.steps.length === 1 ? '' : 's') + ' · ' + lesson.points + ' points · ' +
+      lesson.attempts + ' attempts, the better score counts' + (lesson.category ? ' · ' + esc(lesson.category) : '') + '</p></section>';
+    lesson.steps.forEach(function (step, index) { html += readAnswerHtml(step, 'Question ' + (index + 1)); });
+    return html;
+  }
+
+  function readLabHtml(lesson) {
+    var checker = checkerFor(lesson.lang);
+    function highlight(code) { return checker.highlight(code); }
+    var tool = toolOf(lesson);
+    var file = COURSE.files[lesson.fileId];
+    var html = '<div class="intro">' + (lesson.intro ? '<p>' + rich(lesson.intro) + '</p>' : '') +
+      '<p>Project <strong>' + esc(lesson.project) + '</strong>, file <code>' + esc(lesson.path) + '</code>' +
+      (lesson.parts > 1 ? ', part ' + lesson.part + ' of ' + lesson.parts : '') + '. ' +
+      (lesson.typed ? 'The student types each step on the site, where it is checked, then runs the file in ' + tool + '.'
+        : 'The student types each step in Visual Studio, then pastes the whole file here to be checked.') +
+      (lesson.points ? ' Finishing it is worth ' + lesson.points + ' points.' : '') + '</p></div>';
+
+    lesson.steps.forEach(function (step, index) {
+      var label = 'Step ' + (index + 1) + ' · ';
+      function open(kind, name) {
+        return '<section class="stepcard read-step"><div class="kind kind-' + kind + '">' + label + name + '</div>';
+      }
+      if (step.setup) {
+        html += open('check', 'Set up your starter project') + setupHtml(lesson) + '</section>';
+        return;
+      }
+      var body = '<p class="explain">' + rich(step.explain) + '</p>' + pictureHtml(step.img);
+      if (step.kind === 'check') {
+        html += open('check', lesson.typed ? 'Do this in ' + tool : 'Checkpoint') + body;
+      } else if (step.kind === 'task') {
+        html += open('task', 'Your turn') + body +
+          '<p>No code is given for this one. The student plans the change, writes it in ' + tool + ', then pastes the file and what it printed.</p>';
+        if (step.needs.length) {
+          html += '<p class="read-label">The pasted file must contain</p><ul class="read-list">' + step.needs.map(function (need) {
+            return '<li>' + rich(need.label) + '<pre class="code sample">' + highlight(need.code) + '</pre></li>';
+          }).join('') + '</ul>';
+        }
+        if (step.expects.length) {
+          html += '<p class="read-label">The pasted output must show</p><ul class="read-list">' + step.expects.map(function (expect) {
+            return '<li>' + rich(expect.label) + '<pre class="code sample">' + esc(expect.text) + '</pre></li>';
+          }).join('') + '</ul>';
+        }
+        html += KEY_NOTE;
+      } else {
+        html += open(step.kind === 'given' ? 'given' : 'type',
+          step.kind === 'given' ? 'Copy this in' : step.faded ? 'Write this yourself (the student does not see this code)' : lesson.typed ? 'Type this' : 'Type this in Visual Studio') +
+          body + '<pre class="code sample">' + highlight(stepCode(lesson, step)) + '</pre>' +
+          (step.hint ? '<p class="hint"><strong>Hint:</strong> ' + rich(step.hint) + '</p>' : '');
+      }
+      html += '</section>';
+    });
+
+    // The file as it stands when this lab is finished.
+    var lines = file.lines.slice(0, lesson.steps[lesson.steps.length - 1].to);
+    while (lines.length && lines[lines.length - 1].trim() === '') lines.pop();
+    if (lines.length) {
+      html += '<details class="stepcard read-step read-file"><summary>The finished file: <code>' + esc(lesson.path) + '</code> ' +
+        '<span class="muted">(' + lines.length + ' lines' + (lesson.parts > 1 && lesson.part < lesson.parts ? ', as it stands after this part' : '') + ')</span></summary>' +
+        '<pre class="code sample">' + highlight(lines.join('\n')) + '</pre></details>';
+    }
+    return html;
+  }
+
+  var FIELD_KINDS = { text: 'a written answer', code: 'a pasted file', output: 'pasted output' };
+
+  function readBuildHtml(lesson) {
+    var html = '<section class="stepcard read-step buildcard"><div class="kind kind-task">What the student is asked to do</div>' +
+      (lesson.intro ? '<div class="intro"><p>' + rich(lesson.intro) + '</p></div>' : '') + blocksHtml(lesson.blocks) + '</section>';
+
+    html += '<section class="stepcard read-step"><div class="kind kind-task">What the student hands in</div><ol class="read-list">' +
+      lesson.fields.map(function (field) {
+        var checks = field.needs.map(function (need) {
+          return '<li>' + rich(need.label) + '<pre class="code sample">' + checkerFor(lesson.lang).highlight(need.code) + '</pre></li>';
+        }).concat(field.expects.map(function (text) {
+          return '<li>The output shows<pre class="code sample">' + esc(text) + '</pre></li>';
+        }));
+        return '<li>' + rich(field.label) + ' <span class="muted">(' + FIELD_KINDS[field.kind] + ')</span>' +
+          (checks.length ? '<p class="read-label">Checked automatically, for the student and for you. It does not set the grade.</p><ul class="read-list">' + checks.join('') + '</ul>' : '') + '</li>';
+      }).join('') + '</ol></section>';
+
+    return html + '<section class="stepcard read-step"><div class="kind kind-check">How it is scored · ' + lesson.points + ' points' +
+      (lesson.category ? ' · ' + esc(lesson.category) : '') + '</div>' + rubricHtml(lesson, null) + KEY_NOTE + '</section>';
+  }
+
+  function readLessonHtml(lesson) {
+    if (lesson.type === 'read') return readReadingHtml(lesson);
+    if (lesson.type === 'quiz') return readQuizHtml(lesson);
+    if (lesson.type === 'build') return readBuildHtml(lesson);
+    return readLabHtml(lesson);
+  }
+
+  function safeDecode(text) {
+    try { return decodeURIComponent(text); } catch (e) { return text; }
+  }
+
+  // kind is 'lesson' or 'module'. again is true when the page is only being redrawn in place.
+  function renderRead(kind, id, again) {
+    var modules = COURSE.quests.filter(function (quest) { return !quest.soon && quest.lessons.length; });
+    var quest = kind === 'module' ? modules.filter(function (q) { return q.id === id; })[0] : null;
+    var lesson = kind === 'lesson' ? COURSE.lessons[id] : null;
+    if (!quest && !lesson) { location.replace('#/'); return; }
+    var lessons = quest ? quest.lessons.map(function (lessonId) { return COURSE.lessons[lessonId]; }) : [lesson];
+    var home = quest || modules.filter(function (q) { return q.lessons.indexOf(id) !== -1; })[0];
+
+    // The knowledge check answers, the first time a page needs them.
+    if (readKeyState === 'idle' && lessons.some(function (l) { return l.type === 'quiz' && l.remote; })) {
+      readKeyState = 'loading';
+      var who = account;
+      var hash = location.hash;
+      Cloud.loadKey().then(function (key) {
+        if (account !== who) return;
+        readKey = key;
+        readKeyState = 'ready';
+      }, function () {
+        if (account === who) readKeyState = 'error';
+      }).then(function () {
+        if (account === who && location.hash === hash && COURSE && canRead()) renderRead(kind, id, true);
+      });
+    }
+
+    var address = function (target) { return target.steps ? '#/read/' + target.id : '#/read-module/' + encodeURIComponent(target.id); };
+    var list = quest ? modules : ORDER.map(function (lessonId) { return COURSE.lessons[lessonId]; });
+    var at = list.indexOf(quest || lesson);
+    var before = at > 0 ? list[at - 1] : null;
+    var after = at >= 0 && at < list.length - 1 ? list[at + 1] : null;
+    var nav = '<nav class="read-nav" aria-label="Move through the read-through">' +
+      (before ? '<a class="btn small" href="' + address(before) + '">← ' + esc(before.title) + '</a>' : '<span></span>') +
+      '<select class="read-pick" aria-label="Choose a module or an activity">' + modules.map(function (q) {
+        return '<optgroup label="' + escAttr(q.title) + '"><option value="' + escAttr(address(q)) + '"' + (q === quest ? ' selected' : '') + '>Whole module: ' + esc(q.title) + '</option>' +
+          q.lessons.map(function (lessonId) {
+            var other = COURSE.lessons[lessonId];
+            return '<option value="' + escAttr(address(other)) + '"' + (other === lesson ? ' selected' : '') + '>' + TYPE_NAMES[other.type] + ': ' + esc(other.title) + '</option>';
+          }).join('') + '</optgroup>';
+      }).join('') + '</select>' +
+      (after ? '<a class="btn small" href="' + address(after) + '">' + esc(after.title) + ' →</a>' : '<span></span>') + '</nav>';
+
+    var title = quest ? quest.title : lesson.title;
+    document.title = 'Read: ' + title + ' · ' + SITE;
+    var html = '<div class="lesson-head"><a class="back" href="#/">← Map</a>' +
+      '<div class="lesson-title"><h1>' + esc(title) + '</h1><span class="muted">' +
+        (quest ? 'Read-through · whole module · ' + lessons.length + ' activit' + (lessons.length === 1 ? 'y' : 'ies')
+          : typeChip(lesson.type) + ' Read-through · ' + (lesson.points ? lesson.points + ' points' : 'not graded')) + '</span></div>' +
+      (lesson && home ? '<a class="btn small" href="' + address(home) + '">Read the whole module</a>' : '') +
+      '<a class="btn small" href="' + (lesson ? '#/lesson/' + lesson.id : '#/') + '">Open as a student</a></div>' +
+      '<p class="read-banner">Teacher read-through. Every answer the site holds is showing. Nothing here is typed, answered or handed in, and reading it does not change anyone\'s progress or grades.</p>' +
+      nav;
+
+    if (quest) {
+      html += (quest.blurb ? '<p class="blurb">' + esc(quest.blurb) + '</p>' : '') +
+        (quest.waiting ? '<p class="muted">' + quest.waiting + ' more in this module could not be loaded.</p>' : '');
+      lessons.forEach(function (one, index) {
+        html += '<section class="read-lesson"><header class="read-lesson-head"><h2>' + (index + 1) + '. ' + esc(one.title) + '</h2>' +
+          typeChip(one.type) + '<span class="muted">' + (one.points ? one.points + ' points' : 'Not graded') + '</span>' +
+          '<a class="btn small ghost" href="#/lesson/' + one.id + '">Open as a student</a></header>' + readLessonHtml(one) + '</section>';
+      });
+    } else {
+      html += readLessonHtml(lesson);
+    }
+
+    app.className = 'lesson readall';
+    app.innerHTML = html + nav;
+    Array.prototype.forEach.call(app.querySelectorAll('.read-pick'), function (pick) {
+      pick.addEventListener('change', function () { location.hash = pick.value; });
+    });
+    if (!again) window.scrollTo(0, 0);
+  }
+
   // ---------- Grades ----------
 
   function renderGrades() {
@@ -2094,6 +2479,7 @@
     button.className = account ? 'btn ghost' : 'btn primary';
     document.getElementById('open-class').hidden = !isTeacher;
     renderViewSwitch();
+    renderCalendarLink();
   }
 
   function refreshAll() {
@@ -2111,6 +2497,9 @@
     denied = false;
     official = null;
     gradesCheckedAt = 0;
+    calendar = localCalendar();
+    readKey = null;
+    readKeyState = 'idle';
     clearTimeout(cloudTimer);
     courseState = user ? 'loading' : 'idle';
     if (!localCourse) setCourse(null);
@@ -2140,6 +2529,16 @@
     var early = localCourse ? null : settled(Cloud.loadCourse(guess));
     var earlyRecord = settled(Cloud.load(user.uid));
     var unwrap = function (result) { if (result.error) throw result.error; return result.value; };
+    // The calendar is asked for on its own. Everyone in the course can read it, even before any
+    // work is assigned or published. An account that is not in the course is refused, and gets none.
+    if (!calendar) {
+      Cloud.loadCalendar().then(function (found) {
+        if (account !== user || !found) return;
+        calendar = found;
+        renderCalendarLink();
+        if (location.hash === '#/calendar') route();
+      }, function () { /* not in the course, or no connection: no Calendar page */ });
+    }
 
     Promise.all([Cloud.isTeacher(user.uid), Cloud.isAllowed(user.email)]).then(function (answers) {
       if (account !== user) return null;   // signed out while this was loading
@@ -2211,7 +2610,8 @@
     } else if (courseState === 'missing') {
       body = '<h1>Nothing published yet</h1><p>' + (isTeacher
         ? 'Publish it from the computer that has the content files: <code>node tools/publish.mjs</code> followed by the course id.'
-        : 'Your teacher has not published the course yet. Check back soon.') + '</p>';
+        : 'Your teacher has not published the course yet. Check back soon.') + '</p>' +
+        (calendar ? '<p>The calendar is ready. <a href="#/calendar">Open the calendar</a></p>' : '');
     } else if (courseState === 'error') {
       body = '<h1>Could not load the course</h1><p>Check the internet connection and reload the page.</p>';
     } else {
@@ -2595,8 +2995,27 @@
 
   function route() {
     if (denied) { renderDenied(); return; }
+    // The calendar does not need the course: it can be read before anything is published.
+    if (location.hash === '#/calendar' && calendar) {
+      run = null;
+      renderCalendar();
+      window.scrollTo(0, 0);
+      return;
+    }
     if (!COURSE) { renderGate(); return; }
     C = DEFAULT_CHECKER;
+    var reading = location.hash.match(/^#\/read\/([\w-]+)$/);
+    var readingModule = location.hash.match(/^#\/read-module\/([^\/]+)$/);
+    if (reading || readingModule) {
+      if (canRead()) {
+        run = null;
+        renderRead(reading ? 'lesson' : 'module', reading ? reading[1] : safeDecode(readingModule[1]), false);
+        return;
+      }
+      // The read-through is the teacher's. Anyone else who types its address gets the normal view.
+      location.replace(reading && COURSE.lessons[reading[1]] ? '#/lesson/' + reading[1] : '#/');
+      return;
+    }
     var match = location.hash.match(/^#\/lesson\/([\w-]+)$/);
     if (match) {
       renderLesson(match[1]);

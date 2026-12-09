@@ -164,6 +164,28 @@
       });
     },
 
+    // The student calendar, as { md, publishedAt }, or null when the course has none. It is one
+    // document of its own, so everyone in the course can read it whether or not any work is
+    // assigned. Only courses on the shared project have one.
+    loadCalendar: function () {
+      if (!courseId()) return Promise.resolve(null);
+      return col('calendar').doc('student').get().then(function (snapshot) {
+        var data = snapshot.exists ? snapshot.data() : null;
+        return data && typeof data.md === 'string' && data.md.trim() !== '' ? data : null;
+      });
+    },
+
+    // The knowledge check answers, by activity id: [{ answer or accept, answerText, explain }].
+    // Teachers only (see firestore.rules). The teacher's read-through uses it.
+    loadKey: function () {
+      return col('keys').doc('course').get().then(function (snapshot) {
+        var out = {};
+        if (!snapshot.exists) return out;
+        (JSON.parse(snapshot.data().json).activities || []).forEach(function (activity) { out[activity.id] = activity.key || []; });
+        return out;
+      });
+    },
+
     // Just the summary: when the published course was built and published.
     loadCourseMeta: function () {
       return course().doc('meta').get().then(function (snapshot) {
