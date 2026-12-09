@@ -1884,14 +1884,26 @@
         var head = rows.length > 1 && isRule(rows[1]) ? rows[0] : null;
         var body = rows.slice(head ? 2 : 0).filter(function (row) { return !isRule(row); });
         var width = Math.max.apply(null, rows.map(function (row) { return row.length; }));
+        // Colour coding: a cell that carries one of the calendar's square markers is tinted, and a
+        // column whose heading carries one is tinted lightly all the way down.
+        var marks = [['\u2B1B', 'black'], ['\uD83D\uDFE8', 'gold'], ['\uD83D\uDFE6', 'elearn'], ['\u2B1C', 'off'], ['\uD83D\uDFE9', 'due'], ['\uD83D\uDFE5', 'exam']];
+        var markOf = function (text) {
+          for (var k = 0; k < marks.length; k++) if (String(text || '').indexOf(marks[k][0]) >= 0) return marks[k][1];
+          return '';
+        };
+        var columnMark = head ? head.map(markOf) : [];
         var cellsHtml = function (row, tag) {
           var out = '';
-          for (var c = 0; c < width; c++) out += '<' + tag + (tag === 'th' ? ' scope="col"' : '') + '>' + rich(row[c] || '') + '</' + tag + '>';
+          for (var c = 0; c < width; c++) {
+            var mark = markOf(row[c]);
+            var cls = mark ? 'cal-' + mark : (tag === 'td' && columnMark[c] ? 'cal-col-' + columnMark[c] : '');
+            out += '<' + tag + (tag === 'th' ? ' scope="col"' : '') + (cls ? ' class="' + cls + '"' : '') + '>' + rich(row[c] || '') + '</' + tag + '>';
+          }
           return out;
         };
         // The table scrolls sideways inside its own box, so a wide one never widens the page.
         html += '<div class="tablewrap" tabindex="0" role="region" aria-label="' + escAttr((heading || 'Table').replace(/[*`]/g, '')) + '">' +
-          '<table class="doc' + (width > 4 ? ' wide' : '') + '">' + (head ? '<thead><tr>' + cellsHtml(head, 'th') + '</tr></thead>' : '') +
+          '<table class="doc' + (width > 4 ? ' wide' : '') + (head && head[0] === 'Mon' ? ' month' : '') + '">' + (head ? '<thead><tr>' + cellsHtml(head, 'th') + '</tr></thead>' : '') +
           '<tbody>' + body.map(function (row) { return '<tr>' + cellsHtml(row, 'td') + '</tr>'; }).join('') + '</tbody></table></div>';
       } else if ((m = listItem(line))) {
         var tag = /^\d/.test(m[1]) ? 'ol' : 'ul';

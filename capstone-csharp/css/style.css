@@ -547,3 +547,17 @@ main.lesson.readall { max-width: 900px; }
   .caldoc h2, .read-lesson-head { break-after: avoid; }
   .read-file:not([open]) { display: none; }
 }
+
+/* Calendar colour coding. Each has its own text colour, so it reads the same in light and dark mode. */
+.caldoc table.doc .cal-black { background: #1f2430; color: #fff; }
+.caldoc table.doc .cal-black code { background: rgba(255,255,255,0.16); color: #fff; }
+.caldoc table.doc .cal-gold { background: #f6c945; color: #1b1b1b; }
+.caldoc table.doc .cal-elearn { background: #bcd7ff; color: #10233f; }
+.caldoc table.doc .cal-off { background: #e3e5ea; color: #444; }
+.caldoc table.doc .cal-due { background: #c9efd6; color: #0f3d22; }
+.caldoc table.doc .cal-exam { background: #f8c9c9; color: #5a1010; }
+.caldoc table.doc td.cal-col-black { background: rgba(31,36,48,0.10); }
+.caldoc table.doc td.cal-col-gold { background: rgba(246,201,69,0.22); }
+@media print { .caldoc table.doc [class^="cal-"] { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+.caldoc table.doc.month { table-layout: fixed; }
+.caldoc table.doc.month td { height: 3.4em; }
