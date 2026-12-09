@@ -6,6 +6,7 @@ rules_version = '2';
 //   teachers/<account ID>      who teaches. { all: true } for every course, or { courses: [ids] }.
 //   students/<email>           who is enrolled. { courses: [ids] }. The email is in lower case.
 //   courses/<course id>/...    everything that belongs to one course.
+//   records/<account ID>/...   an admin's own private records. Nobody else can read them.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -77,6 +78,13 @@ service cloud.firestore {
       allow list: if isAnyTeacher();
       allow create, update: if email == email.lower() && validStudent() && (isAdmin() || teachesAllChanged());
       allow delete: if isAdmin();
+    }
+
+    // Private records, kept by an admin for themselves: students, cohorts, grades, dual credit.
+    // Only the admin whose account ID names the area can read or write it. Not other teachers,
+    // not other admins, not students.
+    match /records/{uid}/{document=**} {
+      allow read, write: if isAdmin() && request.auth.uid == uid;
     }
 
     match /courses/{course} {
