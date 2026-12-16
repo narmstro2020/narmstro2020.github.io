@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 215" width="500" height="215" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="500" height="215" fill="#ffffff"/>
+<rect x="30" y="15" width="60" height="36" rx="0" fill="#dbeafe" stroke="#1f2937" stroke-width="1.5"/>
+<text x="60.0" y="39" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">trip</text>
+<rect x="90" y="15" width="120" height="36" rx="0" fill="#dbeafe" stroke="#1f2937" stroke-width="1.5"/>
+<text x="150.0" y="39" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">n at start</text>
+<rect x="210" y="15" width="140" height="36" rx="0" fill="#dbeafe" stroke="#1f2937" stroke-width="1.5"/>
+<text x="280.0" y="39" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">n % 2 == 0</text>
+<rect x="350" y="15" width="130" height="36" rx="0" fill="#dbeafe" stroke="#1f2937" stroke-width="1.5"/>
+<text x="415.0" y="39" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">total after</text>
+<rect x="30" y="51" width="60" height="36" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="60.0" y="75" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">1</text>
+<rect x="90" y="51" width="120" height="36" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="150.0" y="75" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">1</text>
+<rect x="210" y="51" width="140" height="36" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="280.0" y="75" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace"></text>
+<rect x="350" y="51" width="130" height="36" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="415.0" y="75" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace"></text>
+<rect x="30" y="87" width="60" height="36" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="60.0" y="111" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">2</text>
+<rect x="90" y="87" width="120" height="36" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="150.0" y="111" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace"></text>
+<rect x="210" y="87" width="140" height="36" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="280.0" y="111" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace"></text>
+<rect x="350" y="87" width="130" height="36" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="415.0" y="111" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace"></text>
+<rect x="30" y="123" width="60" height="36" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="60.0" y="147" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">3</text>
+<rect x="90" y="123" width="120" height="36" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="150.0" y="147" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace"></text>
+<rect x="210" y="123" width="140" height="36" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="280.0" y="147" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace"></text>
+<rect x="350" y="123" width="130" height="36" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="415.0" y="147" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace"></text>
+<rect x="30" y="159" width="60" height="36" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="60.0" y="183" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">4</text>
+<rect x="90" y="159" width="120" height="36" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="150.0" y="183" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace"></text>
+<rect x="210" y="159" width="140" height="36" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="280.0" y="183" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace"></text>
+<rect x="350" y="159" width="130" height="36" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="415.0" y="183" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace"></text>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 220" width="500" height="220" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="500" height="220" fill="#ffffff"/>
+<rect x="230" y="15" width="130" height="190" rx="8" fill="#ede9fe" stroke="#1f2937" stroke-width="2"/>
+<text x="295" y="115" text-anchor="middle" font-size="18" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">Number()</text>
+<text x="170" y="48" text-anchor="end" font-size="18" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">&quot;7&quot;</text>
+<line x1="180" y1="42" x2="228" y2="42" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<line x1="360" y1="42" x2="408" y2="42" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="420" y="48" text-anchor="start" font-size="18" font-weight="700" fill="#15803d" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">7</text>
+<text x="170" y="92" text-anchor="end" font-size="18" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">&quot;3.5&quot;</text>
+<line x1="180" y1="86" x2="228" y2="86" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<line x1="360" y1="86" x2="408" y2="86" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="420" y="92" text-anchor="start" font-size="18" font-weight="700" fill="#15803d" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">3.5</text>
+<text x="170" y="136" text-anchor="end" font-size="18" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">&quot;cat&quot;</text>
+<line x1="180" y1="130" x2="228" y2="130" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<line x1="360" y1="130" x2="408" y2="130" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="420" y="136" text-anchor="start" font-size="18" font-weight="700" fill="#b91c1c" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">NaN</text>
+<text x="170" y="180" text-anchor="end" font-size="18" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">&quot;&quot;</text>
+<line x1="180" y1="174" x2="228" y2="174" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<line x1="360" y1="174" x2="408" y2="174" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="420" y="180" text-anchor="start" font-size="18" font-weight="700" fill="#b45309" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">0</text>
+</svg>

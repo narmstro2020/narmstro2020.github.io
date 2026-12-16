@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 255" width="520" height="255" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="520" height="255" fill="#ffffff"/>
+<line x1="260" y1="10" x2="260" y2="38" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<path d="M260 40.0 L390.0 80 L260 120.0 L130.0 80 Z" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/>
+<text x="260" y="85" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937" xml:space="preserve">password is unicorn?</text>
+<path d="M130 80 H90 V138" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="108" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#15803d" xml:space="preserve">true</text>
+<path d="M390 80 H430 V138" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="412" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#b91c1c" xml:space="preserve">false</text>
+<rect x="20" y="140" width="140" height="44" rx="8" fill="#dcfce7" stroke="#1f2937" stroke-width="2"/>
+<text x="90" y="167" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve">Welcome</text>
+<rect x="355" y="140" width="150" height="44" rx="8" fill="#fee2e2" stroke="#1f2937" stroke-width="2"/>
+<text x="430" y="167" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve">Wrong password</text>
+<path d="M90 184 V215 H258" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<path d="M430 184 V215 H262" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<line x1="260" y1="215" x2="260" y2="245" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 220" width="680" height="220" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="15">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="680" height="220" fill="#ffffff"/>
+<text x="130" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#4b5563">the calls</text>
+<text x="490" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#4b5563">the methods</text>
+<rect x="20" y="50" width="220" height="48" rx="8" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/>
+<text x="130" y="80" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" font-family="ui-monospace, Menlo, Consolas, monospace">GetCost(20, 3)</text>
+<rect x="20" y="140" width="220" height="48" rx="8" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/>
+<text x="130" y="170" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" font-family="ui-monospace, Menlo, Consolas, monospace">GetCost(20, 3, 10)</text>
+<rect x="320" y="45" width="340" height="58" rx="8" fill="#dcfce7" stroke="#1f2937" stroke-width="2"/>
+<text x="490" y="69" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" font-family="ui-monospace, Menlo, Consolas, monospace">GetCost(price, quantity)</text>
+<text x="490" y="91" text-anchor="middle" font-size="13" font-weight="400" fill="#4b5563">2 parameters</text>
+<rect x="320" y="135" width="340" height="58" rx="8" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/>
+<text x="490" y="159" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" font-family="ui-monospace, Menlo, Consolas, monospace">GetCost(price, quantity, discount)</text>
+<text x="490" y="181" text-anchor="middle" font-size="13" font-weight="400" fill="#4b5563">3 parameters</text>
+<polyline points="240,74 318,74" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="240,164 318,164" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+</svg>

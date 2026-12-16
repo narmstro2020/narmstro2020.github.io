@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 270" width="600" height="270" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="600" height="270" fill="#ffffff"/>
+<path d="M180 10V36" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<path d="M180 38.0L295.0 80L180 122.0L65.0 80z" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/><text x="180" y="85" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937" xml:space="preserve">go again?</text>
+<path d="M180 122V168" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="190" y="150" text-anchor="start" font-size="14" font-weight="700" fill="#15803d" xml:space="preserve">True</text>
+<rect x="70" y="170" width="220" height="70" rx="8" fill="#dcfce7" stroke="#1f2937" stroke-width="2"/>
+<text x="180" y="200" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">the body:</text>
+<text x="180" y="222" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">what happens each time</text>
+<path d="M70 205H30V80H63" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="22" y="262" text-anchor="start" font-size="13" font-weight="700" fill="#2563eb" xml:space="preserve">back to the question</text>
+<path d="M295 80H418" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="350" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#b91c1c" xml:space="preserve">False</text>
+<rect x="420" y="55" width="150" height="50" rx="8" fill="#f3f4f6" stroke="#1f2937" stroke-width="2"/>
+<text x="495" y="85" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve">after the loop</text>
+</svg>

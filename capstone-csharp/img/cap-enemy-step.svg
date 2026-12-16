@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 290" width="580" height="290" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="15">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="580" height="290" fill="#ffffff"/>
+<rect x="40" y="30" width="190" height="70" rx="8" fill="#dcfce7" stroke="#1f2937" stroke-width="2"/>
+<text x="135" y="61" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937">Where is the</text>
+<text x="135" y="81" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937">next waypoint?</text>
+<rect x="320" y="30" width="190" height="70" rx="8" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/>
+<text x="415" y="61" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937">Take one small</text>
+<text x="415" y="81" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937">step toward it</text>
+<rect x="320" y="170" width="190" height="70" rx="8" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/>
+<text x="415" y="201" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937">Have we</text>
+<text x="415" y="221" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937">arrived?</text>
+<rect x="40" y="170" width="190" height="70" rx="8" fill="#fee2e2" stroke="#1f2937" stroke-width="2"/>
+<text x="135" y="201" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937">Choose the</text>
+<text x="135" y="221" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937">next waypoint</text>
+<polyline points="230,65 318,65" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="415,100 415,168" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="320,205 232,205" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="275" y="195" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2937">yes</text>
+<polyline points="135,170 135,102" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="510,205 550,205 550,14 135,14 135,28" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="528" y="196" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2937">no</text>
+<text x="290" y="272" text-anchor="middle" font-size="14" font-weight="400" fill="#4b5563">Once around for every picture, about 60 times a second</text>
+</svg>

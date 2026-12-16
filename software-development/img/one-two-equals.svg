@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 170" width="600" height="170" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="600" height="170" fill="#ffffff"/>
+<rect x="20" y="20" width="265" height="130" rx="8" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/>
+<text x="152" y="62" text-anchor="middle" font-size="24" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">score = 10</text>
+<text x="152" y="97" text-anchor="middle" font-size="15" font-weight="700" fill="#2563eb" xml:space="preserve">an instruction</text>
+<text x="152" y="122" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve">store 10 under the name score</text>
+<rect x="315" y="20" width="265" height="130" rx="8" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/>
+<text x="447" y="62" text-anchor="middle" font-size="24" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">score == 10</text>
+<text x="447" y="97" text-anchor="middle" font-size="15" font-weight="700" fill="#b91c1c" xml:space="preserve">a question</text>
+<text x="447" y="122" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve">is score equal to 10?</text>
+</svg>

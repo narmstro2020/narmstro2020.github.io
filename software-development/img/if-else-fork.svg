@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 300" width="620" height="300" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="620" height="300" fill="#ffffff"/>
+<path d="M310 15.0L415.0 55L310 95.0L205.0 55z" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/><text x="310" y="60" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">age &gt;= 16?</text>
+<path d="M205 55H130V118" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<path d="M415 55H490V118" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="165" y="45" text-anchor="middle" font-size="14" font-weight="700" fill="#15803d" xml:space="preserve">True</text>
+<text x="455" y="45" text-anchor="middle" font-size="14" font-weight="700" fill="#b91c1c" xml:space="preserve">False</text>
+<rect x="30" y="120" width="200" height="46" rx="8" fill="#dcfce7" stroke="#1f2937" stroke-width="2"/>
+<text x="130" y="148" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve">You can apply.</text>
+<rect x="390" y="120" width="200" height="46" rx="8" fill="#fee2e2" stroke="#1f2937" stroke-width="2"/>
+<text x="490" y="148" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve">You have to wait.</text>
+<path d="M130 166V210H310V236" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<path d="M490 166V210H310" fill="none" stroke="#1f2937" stroke-width="2"/>
+<rect x="220" y="238" width="180" height="44" rx="8" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/>
+<text x="310" y="265" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve">Thank you.</text>
+</svg>

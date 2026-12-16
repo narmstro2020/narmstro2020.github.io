@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 170" width="640" height="170" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="640" height="170" fill="#ffffff"/>
+<rect x="85" y="60" width="405" height="26" fill="#bbf7d0"/>
+<rect x="25" y="60" width="60" height="26" fill="#fecaca"/>
+<rect x="490" y="60" width="105" height="26" fill="#fecaca"/>
+<path d="M25 86H600" fill="none" stroke="#1f2937" stroke-width="2"/>
+<text x="40" y="106" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">0</text>
+<text x="85" y="106" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2937" xml:space="preserve">1</text>
+<text x="130" y="106" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">2</text>
+<text x="175" y="106" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">3</text>
+<text x="220" y="106" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">4</text>
+<text x="265" y="106" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">5</text>
+<text x="310" y="106" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">6</text>
+<text x="355" y="106" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">7</text>
+<text x="400" y="106" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">8</text>
+<text x="445" y="106" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">9</text>
+<text x="490" y="106" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2937" xml:space="preserve">10</text>
+<text x="535" y="106" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">11</text>
+<text x="580" y="106" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">12</text>
+<text x="287.5" y="44" text-anchor="middle" font-size="15" font-weight="700" fill="#15803d" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">number &gt;= 1 and number &lt;= 10</text>
+<text x="320" y="145" text-anchor="middle" font-size="15" font-weight="700" fill="#b91c1c" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">outside: number &lt; 1 or number &gt; 10</text>
+</svg>

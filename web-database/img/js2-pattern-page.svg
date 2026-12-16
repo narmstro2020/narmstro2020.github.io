@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 559" width="500" height="559" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="500" height="559" fill="#ffffff"/>
+<rect x="15" y="15" width="470" height="240" rx="8" fill="#f8fafc" stroke="#9ca3af" stroke-width="1.5"/>
+<rect x="16" y="16" width="468" height="28" rx="7" fill="#e5e7eb"/>
+<circle cx="31" cy="30" r="4" fill="#9ca3af"/>
+<circle cx="45" cy="30" r="4" fill="#9ca3af"/>
+<circle cx="59" cy="30" r="4" fill="#9ca3af"/>
+<text x="250.0" y="35" text-anchor="middle" font-size="13" font-weight="400" fill="#6b7280" xml:space="preserve">Pattern printer</text>
+<text x="45" y="82" text-anchor="start" font-size="24" font-weight="700" fill="#1f2937" xml:space="preserve">Pattern printer</text>
+<text x="45" y="118" text-anchor="start" font-size="26" font-weight="700" fill="#15803d" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">*</text>
+<text x="45" y="144" text-anchor="start" font-size="26" font-weight="700" fill="#15803d" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">**</text>
+<text x="45" y="170" text-anchor="start" font-size="26" font-weight="700" fill="#15803d" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">***</text>
+<text x="45" y="196" text-anchor="start" font-size="26" font-weight="700" fill="#15803d" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">****</text>
+<text x="45" y="222" text-anchor="start" font-size="26" font-weight="700" fill="#15803d" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">*****</text>
+<rect x="15" y="270" width="470" height="274" rx="6" fill="#fff" stroke="#9ca3af" stroke-width="1.5"/>
+<rect x="16" y="271" width="468" height="32" rx="5" fill="#f3f4f6"/>
+<text x="35" y="292" text-anchor="start" font-size="13" font-weight="400" fill="#6b7280" xml:space="preserve">Inspector</text>
+<text x="115" y="292" text-anchor="start" font-size="13" font-weight="700" fill="#2563eb" xml:space="preserve">Console</text>
+<rect x="107" y="300" width="70" height="3" fill="#2563eb"/>
+<text x="195" y="292" text-anchor="start" font-size="13" font-weight="400" fill="#6b7280" xml:space="preserve">Debugger</text>
+<text x="33" y="330" text-anchor="start" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">Starting in 3</text>
+<text x="471" y="330" text-anchor="end" font-size="13" font-weight="400" fill="#2563eb" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">pattern.js:4:11</text>
+<text x="33" y="356" text-anchor="start" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">Starting in 2</text>
+<text x="471" y="356" text-anchor="end" font-size="13" font-weight="400" fill="#2563eb" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">pattern.js:4:11</text>
+<text x="33" y="382" text-anchor="start" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">Starting in 1</text>
+<text x="471" y="382" text-anchor="end" font-size="13" font-weight="400" fill="#2563eb" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">pattern.js:4:11</text>
+<text x="33" y="408" text-anchor="start" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">1 *</text>
+<text x="471" y="408" text-anchor="end" font-size="13" font-weight="400" fill="#2563eb" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">pattern.js:10:11</text>
+<text x="33" y="434" text-anchor="start" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">2 **</text>
+<text x="471" y="434" text-anchor="end" font-size="13" font-weight="400" fill="#2563eb" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">pattern.js:10:11</text>
+<text x="33" y="460" text-anchor="start" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">3 ***</text>
+<text x="471" y="460" text-anchor="end" font-size="13" font-weight="400" fill="#2563eb" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">pattern.js:10:11</text>
+<text x="33" y="486" text-anchor="start" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">4 ****</text>
+<text x="471" y="486" text-anchor="end" font-size="13" font-weight="400" fill="#2563eb" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">pattern.js:10:11</text>
+<text x="33" y="512" text-anchor="start" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">5 *****</text>
+<text x="471" y="512" text-anchor="end" font-size="13" font-weight="400" fill="#2563eb" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">pattern.js:10:11</text>
+</svg>

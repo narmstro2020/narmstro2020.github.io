@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 190" width="600" height="190" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="15">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="600" height="190" fill="#ffffff"/>
+<rect x="40" y="40" width="78" height="40" rx="6" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/>
+<text x="79.0" y="66" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937" font-family="ui-monospace, Menlo, Consolas, monospace">static</text>
+<polyline points="70,128 70,84" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="70" y="148" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937">modifier</text>
+<text x="70" y="168" text-anchor="middle" font-size="12" font-weight="400" fill="#4b5563">belongs to the class</text>
+<rect x="128" y="40" width="44" height="40" rx="6" fill="#dcfce7" stroke="#1f2937" stroke-width="2"/>
+<text x="150.0" y="66" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937" font-family="ui-monospace, Menlo, Consolas, monospace">int</text>
+<polyline points="185,128 160,84" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="185" y="148" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937">return type</text>
+<text x="185" y="168" text-anchor="middle" font-size="12" font-weight="400" fill="#4b5563">what comes back</text>
+<rect x="182" y="40" width="98" height="40" rx="6" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/>
+<text x="231.0" y="66" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937" font-family="ui-monospace, Menlo, Consolas, monospace">AddBonus</text>
+<polyline points="310,128 268,84" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="310" y="148" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937">name</text>
+<text x="310" y="168" text-anchor="middle" font-size="12" font-weight="400" fill="#4b5563">starts with a verb</text>
+<rect x="290" y="40" width="270" height="40" rx="6" fill="#fee2e2" stroke="#1f2937" stroke-width="2"/>
+<text x="425.0" y="66" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937" font-family="ui-monospace, Menlo, Consolas, monospace">(int score, int bonus)</text>
+<polyline points="490,128 490,84" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="490" y="148" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937">parameter list</text>
+<text x="490" y="168" text-anchor="middle" font-size="12" font-weight="400" fill="#4b5563">what it needs</text>
+</svg>

@@ -168,7 +168,8 @@
   // Text allows `code`, **bold** and [links](https://...) only.
   function rich(text) {
     return esc(text)
-      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      // Two backticks at each end let the code hold a backtick: `` `Hi ${name}` ``
+      .replace(/`` ?(.+?) ?``(?!`)|`([^`]+)`/g, function (all, long, short) { return '<code>' + (long || short) + '</code>'; })
       .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
       .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
   }

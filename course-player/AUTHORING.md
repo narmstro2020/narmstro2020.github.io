@@ -16,6 +16,7 @@ intro: One or two sentences shown at the top of the first page.
 ## Page title
 
 A paragraph. Use `code`, **bold** and [links](https://example.com).
+Code that has a backtick in it goes between double backticks: `` `Hi ${name}` ``.
 
 - A list item
 1. A numbered item

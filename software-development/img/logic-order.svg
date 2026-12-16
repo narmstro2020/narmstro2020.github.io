@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 235" width="550" height="235" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="550" height="235" fill="#ffffff"/>
+<rect x="20" y="15" width="400" height="36" rx="8" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/>
+<text x="40" y="38" text-anchor="start" font-size="16" font-weight="700" fill="#1f2937" xml:space="preserve">1</text>
+<text x="70" y="38" text-anchor="start" font-size="15" font-weight="700" fill="#1f2937" xml:space="preserve">arithmetic</text>
+<text x="400" y="38" text-anchor="end" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">+  -  *  /  //  %</text>
+<rect x="46" y="57" width="400" height="36" rx="8" fill="#e0e7ff" stroke="#1f2937" stroke-width="2"/>
+<text x="66" y="80" text-anchor="start" font-size="16" font-weight="700" fill="#1f2937" xml:space="preserve">2</text>
+<text x="96" y="80" text-anchor="start" font-size="15" font-weight="700" fill="#1f2937" xml:space="preserve">comparisons</text>
+<text x="426" y="80" text-anchor="end" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">==  !=  &lt;  &gt;  &lt;=  &gt;=</text>
+<rect x="72" y="99" width="400" height="36" rx="8" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/>
+<text x="92" y="122" text-anchor="start" font-size="16" font-weight="700" fill="#1f2937" xml:space="preserve">3</text>
+<text x="122" y="122" text-anchor="start" font-size="15" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">not</text>
+<text x="452" y="122" text-anchor="end" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace"></text>
+<rect x="98" y="141" width="400" height="36" rx="8" fill="#dcfce7" stroke="#1f2937" stroke-width="2"/>
+<text x="118" y="164" text-anchor="start" font-size="16" font-weight="700" fill="#1f2937" xml:space="preserve">4</text>
+<text x="148" y="164" text-anchor="start" font-size="15" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">and</text>
+<text x="478" y="164" text-anchor="end" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace"></text>
+<rect x="124" y="183" width="400" height="36" rx="8" fill="#fee2e2" stroke="#1f2937" stroke-width="2"/>
+<text x="144" y="206" text-anchor="start" font-size="16" font-weight="700" fill="#1f2937" xml:space="preserve">5</text>
+<text x="174" y="206" text-anchor="start" font-size="15" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">or</text>
+<text x="504" y="206" text-anchor="end" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace"></text>
+</svg>

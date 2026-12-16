@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 230" width="580" height="230" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="580" height="230" fill="#ffffff"/>
+<text x="145" y="28" text-anchor="middle" font-size="18" font-weight="700" fill="#2563eb" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">and</text>
+<rect x="25" y="42" width="80" height="34" rx="0" fill="#dbeafe" stroke="#1f2937" stroke-width="1.5"/>
+<text x="65" y="64" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2937" xml:space="preserve">left</text>
+<rect x="105" y="42" width="80" height="34" rx="0" fill="#dbeafe" stroke="#1f2937" stroke-width="1.5"/>
+<text x="145" y="64" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2937" xml:space="preserve">right</text>
+<rect x="185" y="42" width="80" height="34" rx="0" fill="#dbeafe" stroke="#1f2937" stroke-width="1.5"/>
+<text x="225" y="64" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2937" xml:space="preserve">answer</text>
+<rect x="25" y="76" width="80" height="34" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="65" y="98" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">True</text>
+<rect x="105" y="76" width="80" height="34" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="145" y="98" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">True</text>
+<rect x="185" y="76" width="80" height="34" rx="0" fill="#dcfce7" stroke="#1f2937" stroke-width="1.5"/>
+<text x="225" y="98" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2937" xml:space="preserve">True</text>
+<rect x="25" y="110" width="80" height="34" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="65" y="132" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">True</text>
+<rect x="105" y="110" width="80" height="34" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="145" y="132" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">False</text>
+<rect x="185" y="110" width="80" height="34" rx="0" fill="#fee2e2" stroke="#1f2937" stroke-width="1.5"/>
+<text x="225" y="132" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2937" xml:space="preserve">False</text>
+<rect x="25" y="144" width="80" height="34" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="65" y="166" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">False</text>
+<rect x="105" y="144" width="80" height="34" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="145" y="166" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">True</text>
+<rect x="185" y="144" width="80" height="34" rx="0" fill="#fee2e2" stroke="#1f2937" stroke-width="1.5"/>
+<text x="225" y="166" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2937" xml:space="preserve">False</text>
+<rect x="25" y="178" width="80" height="34" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="65" y="200" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">False</text>
+<rect x="105" y="178" width="80" height="34" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="145" y="200" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">False</text>
+<rect x="185" y="178" width="80" height="34" rx="0" fill="#fee2e2" stroke="#1f2937" stroke-width="1.5"/>
+<text x="225" y="200" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2937" xml:space="preserve">False</text>
+<text x="435" y="28" text-anchor="middle" font-size="18" font-weight="700" fill="#2563eb" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">or</text>
+<rect x="315" y="42" width="80" height="34" rx="0" fill="#dbeafe" stroke="#1f2937" stroke-width="1.5"/>
+<text x="355" y="64" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2937" xml:space="preserve">left</text>
+<rect x="395" y="42" width="80" height="34" rx="0" fill="#dbeafe" stroke="#1f2937" stroke-width="1.5"/>
+<text x="435" y="64" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2937" xml:space="preserve">right</text>
+<rect x="475" y="42" width="80" height="34" rx="0" fill="#dbeafe" stroke="#1f2937" stroke-width="1.5"/>
+<text x="515" y="64" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2937" xml:space="preserve">answer</text>
+<rect x="315" y="76" width="80" height="34" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="355" y="98" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">True</text>
+<rect x="395" y="76" width="80" height="34" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="435" y="98" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">True</text>
+<rect x="475" y="76" width="80" height="34" rx="0" fill="#dcfce7" stroke="#1f2937" stroke-width="1.5"/>
+<text x="515" y="98" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2937" xml:space="preserve">True</text>
+<rect x="315" y="110" width="80" height="34" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="355" y="132" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">True</text>
+<rect x="395" y="110" width="80" height="34" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="435" y="132" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">False</text>
+<rect x="475" y="110" width="80" height="34" rx="0" fill="#dcfce7" stroke="#1f2937" stroke-width="1.5"/>
+<text x="515" y="132" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2937" xml:space="preserve">True</text>
+<rect x="315" y="144" width="80" height="34" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="355" y="166" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">False</text>
+<rect x="395" y="144" width="80" height="34" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="435" y="166" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">True</text>
+<rect x="475" y="144" width="80" height="34" rx="0" fill="#dcfce7" stroke="#1f2937" stroke-width="1.5"/>
+<text x="515" y="166" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2937" xml:space="preserve">True</text>
+<rect x="315" y="178" width="80" height="34" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="355" y="200" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">False</text>
+<rect x="395" y="178" width="80" height="34" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.5"/>
+<text x="435" y="200" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">False</text>
+<rect x="475" y="178" width="80" height="34" rx="0" fill="#fee2e2" stroke="#1f2937" stroke-width="1.5"/>
+<text x="515" y="200" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2937" xml:space="preserve">False</text>
+</svg>

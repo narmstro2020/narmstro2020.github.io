@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 350" width="560" height="350" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="560" height="350" fill="#ffffff"/>
+<path d="M150 17.0L245.0 50L150 83.0L55.0 50z" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/><text x="150" y="55" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">green?</text>
+<path d="M245 50H348" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="295" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="#15803d" xml:space="preserve">True</text>
+<rect x="350" y="28" width="180" height="44" rx="8" fill="#dcfce7" stroke="#1f2937" stroke-width="2"/>
+<text x="440" y="55" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve">Go</text>
+<path d="M150 83V105" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="160" y="100" text-anchor="start" font-size="14" font-weight="700" fill="#b91c1c" xml:space="preserve">False</text>
+<path d="M150 107.0L245.0 140L150 173.0L55.0 140z" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/><text x="150" y="145" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">yellow?</text>
+<path d="M245 140H348" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="295" y="132" text-anchor="middle" font-size="14" font-weight="700" fill="#15803d" xml:space="preserve">True</text>
+<rect x="350" y="118" width="180" height="44" rx="8" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/>
+<text x="440" y="145" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve">Slow down</text>
+<path d="M150 173V195" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="160" y="190" text-anchor="start" font-size="14" font-weight="700" fill="#b91c1c" xml:space="preserve">False</text>
+<path d="M150 197.0L245.0 230L150 263.0L55.0 230z" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/><text x="150" y="235" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">red?</text>
+<path d="M245 230H348" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="295" y="222" text-anchor="middle" font-size="14" font-weight="700" fill="#15803d" xml:space="preserve">True</text>
+<rect x="350" y="208" width="180" height="44" rx="8" fill="#fee2e2" stroke="#1f2937" stroke-width="2"/>
+<text x="440" y="235" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve">Stop</text>
+<path d="M150 263V285" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="160" y="280" text-anchor="start" font-size="14" font-weight="700" fill="#b91c1c" xml:space="preserve">False</text>
+<rect x="60" y="287" width="180" height="44" rx="8" fill="#f3f4f6" stroke="#1f2937" stroke-width="2"/>
+<text x="150" y="314" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">else</text>
+<path d="M240 309H348" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<rect x="350" y="287" width="180" height="44" rx="8" fill="#f3f4f6" stroke="#1f2937" stroke-width="2"/>
+<text x="440" y="307" text-anchor="middle" font-size="13" font-weight="400" fill="#1f2937" xml:space="preserve">That is not a traffic</text>
+<text x="440" y="323" text-anchor="middle" font-size="13" font-weight="400" fill="#1f2937" xml:space="preserve">light color.</text>
+</svg>

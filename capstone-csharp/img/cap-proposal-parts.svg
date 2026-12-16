@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 345" width="500" height="345" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="15">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="500" height="345" fill="#ffffff"/>
+<rect x="20" y="15" width="460" height="52" rx="8" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/>
+<text x="38" y="38" text-anchor="start" font-size="15" font-weight="700" fill="#1f2937">1. Purpose</text>
+<text x="38" y="57" text-anchor="start" font-size="13" font-weight="400" fill="#4b5563">What is it, and who is it for?</text>
+<rect x="20" y="81" width="460" height="52" rx="8" fill="#dcfce7" stroke="#1f2937" stroke-width="2"/>
+<text x="38" y="104" text-anchor="start" font-size="15" font-weight="700" fill="#1f2937">2. What the user sees</text>
+<text x="38" y="123" text-anchor="start" font-size="13" font-weight="400" fill="#4b5563">Screens, buttons, keys</text>
+<rect x="20" y="147" width="460" height="52" rx="8" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/>
+<text x="38" y="170" text-anchor="start" font-size="15" font-weight="700" fill="#1f2937">3. Classes</text>
+<text x="38" y="189" text-anchor="start" font-size="13" font-weight="400" fill="#4b5563">At least three, with typed fields</text>
+<rect x="20" y="213" width="460" height="52" rx="8" fill="#fee2e2" stroke="#1f2937" stroke-width="2"/>
+<text x="38" y="236" text-anchor="start" font-size="15" font-weight="700" fill="#1f2937">4. Relationships</text>
+<text x="38" y="255" text-anchor="start" font-size="13" font-weight="400" fill="#4b5563">Parent and child, interface, holds a list</text>
+<rect x="20" y="279" width="460" height="52" rx="8" fill="#f3f4f6" stroke="#1f2937" stroke-width="2"/>
+<text x="38" y="302" text-anchor="start" font-size="15" font-weight="700" fill="#1f2937">5. Size and risks</text>
+<text x="38" y="321" text-anchor="start" font-size="13" font-weight="400" fill="#4b5563">The core, the extras, the hard part</text>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 260" width="430" height="260" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="430" height="260" fill="#ffffff"/>
+<rect x="15" y="15" width="400" height="230" rx="8" fill="#f8fafc" stroke="#9ca3af" stroke-width="1.5"/>
+<rect x="16" y="16" width="398" height="28" rx="7" fill="#e5e7eb"/>
+<circle cx="31" cy="30" r="4" fill="#9ca3af"/>
+<circle cx="45" cy="30" r="4" fill="#9ca3af"/>
+<circle cx="59" cy="30" r="4" fill="#9ca3af"/>
+<text x="215.0" y="35" text-anchor="middle" font-size="13" font-weight="400" fill="#6b7280" xml:space="preserve">Ticket price</text>
+<rect x="16" y="44" width="398" height="200" fill="#1e293b"/>
+<rect x="85" y="66" width="260" height="156" rx="12" fill="#fef9c3" stroke="#fef9c3" stroke-width="2"/>
+<text x="107" y="108" text-anchor="start" font-size="26" font-weight="700" fill="#1f2937" xml:space="preserve">Admit one</text>
+<text x="107" y="148" text-anchor="start" font-size="16" font-weight="400" fill="#1f2937" xml:space="preserve">Type: Child</text>
+<text x="107" y="184" text-anchor="start" font-size="16" font-weight="400" fill="#1f2937" xml:space="preserve">Price: $10.00</text>
+</svg>

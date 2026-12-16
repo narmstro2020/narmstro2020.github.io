@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 190" width="680" height="190" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="680" height="190" fill="#ffffff"/>
+<rect x="62" y="56" width="320" height="62" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<text x="25" y="42" text-anchor="start" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">if temperature &gt; 90:</text>
+<text x="70" y="80" text-anchor="start" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">print(&quot;It is hot.&quot;)</text>
+<text x="70" y="106" text-anchor="start" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">print(&quot;Drink some water.&quot;)</text>
+<text x="25" y="150" text-anchor="start" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">print(&quot;Have a good day.&quot;)</text>
+<path d="M382 87H410" fill="none" stroke="#1f2937" stroke-width="2"/>
+<text x="418" y="83" text-anchor="start" font-size="15" font-weight="700" fill="#15803d" xml:space="preserve">the block: runs only if</text>
+<text x="418" y="103" text-anchor="start" font-size="15" font-weight="700" fill="#15803d" xml:space="preserve">the condition is True</text>
+<path d="M275 145H410" fill="none" stroke="#1f2937" stroke-width="2"/>
+<text x="418" y="150" text-anchor="start" font-size="15" font-weight="700" fill="#2563eb" xml:space="preserve">left edge: always runs</text>
+</svg>

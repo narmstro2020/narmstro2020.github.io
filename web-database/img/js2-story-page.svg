@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 250" width="550" height="250" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="550" height="250" fill="#ffffff"/>
+<rect x="15" y="15" width="520" height="220" rx="8" fill="#f8fafc" stroke="#9ca3af" stroke-width="1.5"/>
+<rect x="16" y="16" width="518" height="28" rx="7" fill="#e5e7eb"/>
+<circle cx="31" cy="30" r="4" fill="#9ca3af"/>
+<circle cx="45" cy="30" r="4" fill="#9ca3af"/>
+<circle cx="59" cy="30" r="4" fill="#9ca3af"/>
+<text x="275.0" y="35" text-anchor="middle" font-size="13" font-weight="400" fill="#6b7280" xml:space="preserve">Silly story</text>
+<g font-family="Georgia, serif">
+<text x="45" y="90" text-anchor="start" font-size="28" font-weight="700" fill="#1f2937" xml:space="preserve">Maya and the goose</text>
+<text x="45" y="128" text-anchor="start" font-size="18" font-weight="400" fill="#1f2937" xml:space="preserve">One day, Maya went to the moon. A huge goose was</text>
+<text x="45" y="155" text-anchor="start" font-size="18" font-weight="400" fill="#1f2937" xml:space="preserve">eating Cold Pizza. &quot;GOOSE!&quot; it said. They shared it.</text>
+</g>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 610 130" width="610" height="130" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="610" height="130" fill="#ffffff"/>
+<rect x="30.0" y="45" width="46.0" height="46" fill="#f3f4f6" stroke="#1f2937" stroke-width="2"/>
+<text x="53.0" y="73" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937" xml:space="preserve"></text>
+<rect x="76.0" y="45" width="184.0" height="46" fill="#fed7aa" stroke="#1f2937" stroke-width="2"/>
+<text x="168.0" y="73" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937" xml:space="preserve">Bronze</text>
+<rect x="260.0" y="45" width="229.99999999999994" height="46" fill="#e5e7eb" stroke="#1f2937" stroke-width="2"/>
+<text x="375.0" y="73" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937" xml:space="preserve">Silver</text>
+<rect x="489.99999999999994" y="45" width="92.00000000000006" height="46" fill="#fde68a" stroke="#1f2937" stroke-width="2"/>
+<text x="536.0" y="73" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937" xml:space="preserve">Gold</text>
+<text x="30.0" y="112" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2937" xml:space="preserve">0</text>
+<text x="76.0" y="112" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2937" xml:space="preserve">10</text>
+<text x="260.0" y="112" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2937" xml:space="preserve">50</text>
+<text x="489.99999999999994" y="112" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2937" xml:space="preserve">100</text>
+<text x="582.0" y="112" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2937" xml:space="preserve">120</text>
+<path d="M53 24V43" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="24" y="18" text-anchor="start" font-size="14" font-weight="700" fill="#1f2937" xml:space="preserve">Keep trying</text>
+</svg>

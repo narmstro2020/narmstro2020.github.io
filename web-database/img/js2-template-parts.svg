@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 130" width="400" height="130" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="400" height="130" fill="#ffffff"/>
+<text x="30" y="50" text-anchor="start" font-size="24" font-weight="700" fill="#b91c1c" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">`</text>
+<line x1="37" y1="95" x2="37" y2="58" stroke="#b91c1c" stroke-width="2" marker-end="url(#a)"/>
+<text x="44.45" y="50" text-anchor="start" font-size="24" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">Nice work, </text>
+<text x="203.39999999999998" y="50" text-anchor="start" font-size="24" font-weight="700" fill="#b45309" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">${</text>
+<text x="232.29999999999998" y="50" text-anchor="start" font-size="24" font-weight="700" fill="#2563eb" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">player</text>
+<line x1="275.65" y1="95" x2="275.65" y2="60" stroke="#2563eb" stroke-width="2" marker-end="url(#a)"/>
+<text x="275.65" y="114" text-anchor="middle" font-size="14" font-weight="700" fill="#2563eb" xml:space="preserve">a value</text>
+<text x="319.0" y="50" text-anchor="start" font-size="24" font-weight="700" fill="#b45309" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">}</text>
+<text x="333.45" y="50" text-anchor="start" font-size="24" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">!</text>
+<text x="347.9" y="50" text-anchor="start" font-size="24" font-weight="700" fill="#b91c1c" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">`</text>
+<line x1="354.9" y1="95" x2="354.9" y2="58" stroke="#b91c1c" stroke-width="2" marker-end="url(#a)"/>
+<text x="30" y="114" text-anchor="start" font-size="14" font-weight="700" fill="#b91c1c" xml:space="preserve">start</text>
+<text x="366.34999999999997" y="114" text-anchor="end" font-size="14" font-weight="700" fill="#b91c1c" xml:space="preserve">end</text>
+</svg>

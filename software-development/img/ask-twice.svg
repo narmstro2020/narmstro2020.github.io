@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 215" width="690" height="215" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="690" height="215" fill="#ffffff"/>
+<rect x="14" y="46" width="262" height="28" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<rect x="50" y="136" width="262" height="28" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+<text x="20" y="35" text-anchor="start" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">total = 0</text>
+<text x="20" y="65" text-anchor="start" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">number = int(input(...))</text>
+<text x="20" y="95" text-anchor="start" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">while number != 0:</text>
+<text x="20" y="125" text-anchor="start" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">    total += number</text>
+<text x="20" y="155" text-anchor="start" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">    number = int(input(...))</text>
+<text x="20" y="185" text-anchor="start" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">print(&quot;Total:&quot;, total)</text>
+<path d="M276 60H335" fill="none" stroke="#1f2937" stroke-width="2"/>
+<text x="343" y="65" text-anchor="start" font-size="14" font-weight="700" fill="#2563eb" xml:space="preserve">ask once, to have something to test</text>
+<path d="M312 150H335" fill="none" stroke="#1f2937" stroke-width="2"/>
+<text x="343" y="147" text-anchor="start" font-size="14" font-weight="700" fill="#b45309" xml:space="preserve">ask again at the bottom,</text>
+<text x="343" y="166" text-anchor="start" font-size="14" font-weight="700" fill="#b45309" xml:space="preserve">then go back to the question</text>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 125" width="500" height="125" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="500" height="125" fill="#ffffff"/>
+<text x="30" y="50" text-anchor="start" font-size="24" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">for (</text>
+<text x="102.25" y="50" text-anchor="start" font-size="24" font-weight="700" fill="#2563eb" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">let i = 1</text>
+<line x1="102.25" y1="62" x2="232.29999999999998" y2="62" stroke="#2563eb" stroke-width="4"/>
+<text x="167.27499999999998" y="88" text-anchor="middle" font-size="15" font-weight="700" fill="#2563eb" xml:space="preserve">start</text>
+<text x="167.27499999999998" y="108" text-anchor="middle" font-size="13" font-weight="400" fill="#6b7280" xml:space="preserve">once</text>
+<text x="232.29999999999998" y="50" text-anchor="start" font-size="24" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">; </text>
+<text x="261.2" y="50" text-anchor="start" font-size="24" font-weight="700" fill="#b45309" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">i &lt;= 3</text>
+<line x1="261.2" y1="62" x2="347.9" y2="62" stroke="#b45309" stroke-width="4"/>
+<text x="304.54999999999995" y="88" text-anchor="middle" font-size="15" font-weight="700" fill="#b45309" xml:space="preserve">question</text>
+<text x="304.54999999999995" y="108" text-anchor="middle" font-size="13" font-weight="400" fill="#6b7280" xml:space="preserve">before a lap</text>
+<text x="347.9" y="50" text-anchor="start" font-size="24" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">; </text>
+<text x="376.79999999999995" y="50" text-anchor="start" font-size="24" font-weight="700" fill="#15803d" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">i++</text>
+<line x1="376.79999999999995" y1="62" x2="420.15" y2="62" stroke="#15803d" stroke-width="4"/>
+<text x="398.47499999999997" y="88" text-anchor="middle" font-size="15" font-weight="700" fill="#15803d" xml:space="preserve">change</text>
+<text x="398.47499999999997" y="108" text-anchor="middle" font-size="13" font-weight="400" fill="#6b7280" xml:space="preserve">after a lap</text>
+<text x="420.15" y="50" text-anchor="start" font-size="24" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">) {</text>
+</svg>
