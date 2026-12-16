@@ -1,0 +1,77 @@
+import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
+import fs from 'node:fs';
+const env = await initializeTestEnvironment({ projectId: 'walker-cs', firestore: { rules: fs.readFileSync(process.argv[2], 'utf8'), host: '127.0.0.1', port: 8085 } });
+await env.clearFirestore();
+await env.withSecurityRulesDisabled(async (ctx) => {
+  const db = ctx.firestore();
+  await db.doc('teachers/admin1').set({ all: true });
+  await db.doc('teachers/teach2').set({ courses: ['capstone'] });
+  await db.doc('students/amy@school.org').set({ courses: ['principles'] });
+  await db.doc('students/ben@school.org').set({ courses: ['principles', 'capstone'] });
+  await db.doc('courses/principles/content/meta').set({ title: 'P', open: true });
+  await db.doc('courses/capstone/content/meta').set({ title: 'C', open: true });
+  await db.doc('courses/principles/keys/course').set({ json: '{}' });
+  await db.doc('courses/principles/users/ben').set({ xp: 5 });
+  await db.doc('courses/principles/grades/amy').set({ total: 1 });
+  await db.doc('courses/principles/grades/ben').set({ total: 2 });
+  await db.doc('courses/principles/scores/ben__x').set({ uid: 'ben', activity: 'x' });
+});
+const as = (uid, email) => env.authenticatedContext(uid, { email }).firestore();
+const amy = as('amy', 'amy@school.org'), ben = as('ben', 'ben@school.org'), out = as('zed', 'zed@elsewhere.com');
+const amyCaps = as('amy', 'Amy@School.org');
+const admin = as('admin1', 'teacher@school.org'), t2 = as('teach2', 'other@school.org'), anon = env.unauthenticatedContext().firestore();
+let n = 0, bad = 0;
+async function t(name, p) { n++; try { await p; } catch (e) { bad++; console.error('FAIL ' + name + ': ' + String(e.message).slice(0, 140)); } }
+const sub = (uid, email, attempt = 1) => ({ uid, email, quiz: 'q1', attempt, answers: {}, t: 1, graded: false });
+
+await t('student reads own course content', assertSucceeds(amy.doc('courses/principles/content/meta').get()));
+await t('email capitals still match', assertSucceeds(amyCaps.doc('courses/principles/content/meta').get()));
+await t('student cannot read another course', assertFails(amy.doc('courses/capstone/content/meta').get()));
+await t('student in two courses reads both', assertSucceeds(ben.doc('courses/capstone/content/meta').get()));
+await t('outsider cannot read content', assertFails(out.doc('courses/principles/content/meta').get()));
+await t('signed-out cannot read content', assertFails(anon.doc('courses/principles/content/meta').get()));
+await t('student cannot read answer keys', assertFails(amy.doc('courses/principles/keys/course').get()));
+await t('student cannot write content', assertFails(amy.doc('courses/principles/content/meta').set({ title: 'x' })));
+await t('student writes own progress', assertSucceeds(amy.doc('courses/principles/users/amy').set({ xp: 1 })));
+await t('student cannot read another student progress', assertFails(amy.doc('courses/principles/users/ben').get()));
+await t('student cannot write another student progress', assertFails(amy.doc('courses/principles/users/ben').set({ xp: 9 })));
+await t('student cannot write progress in a course they are not in', assertFails(amy.doc('courses/capstone/users/amy').set({ xp: 1 })));
+await t('student cannot list progress', assertFails(amy.collection('courses/principles/users').get()));
+await t('student reads own grade', assertSucceeds(amy.doc('courses/principles/grades/amy').get()));
+await t('student cannot read another grade', assertFails(amy.doc('courses/principles/grades/ben').get()));
+await t('student cannot write a grade', assertFails(amy.doc('courses/principles/grades/amy').set({ total: 99 })));
+await t('student hands in an attempt', assertSucceeds(amy.doc('courses/principles/submissions/amy__q1__1').set(sub('amy', 'amy@school.org'))));
+await t('student cannot change an attempt', assertFails(amy.doc('courses/principles/submissions/amy__q1__1').set(sub('amy', 'amy@school.org'))));
+await t('student cannot hand in as someone else', assertFails(amy.doc('courses/principles/submissions/ben__q1__1').set(sub('ben', 'ben@school.org'))));
+await t('student cannot mark an attempt graded', assertFails(amy.doc('courses/principles/submissions/amy__q1__2').set({ ...sub('amy', 'amy@school.org', 2), graded: true })));
+await t('student cannot read another attempt', assertFails(ben.doc('courses/principles/submissions/amy__q1__1').get()));
+await t('student hands in work', assertSucceeds(amy.doc('courses/principles/handins/amy__a1').set({ uid: 'amy', email: 'amy@school.org', activity: 'a1', fields: {}, auto: {}, t: 1 })));
+await t('student cannot score own work', assertFails(amy.doc('courses/principles/scores/amy__a1').set({ uid: 'amy', activity: 'a1', total: 10 })));
+await t('student reads own score', assertSucceeds(ben.doc('courses/principles/scores/ben__x').get()));
+await t('student cannot read another score', assertFails(amy.doc('courses/principles/scores/ben__x').get()));
+await t('student reads own enrollment', assertSucceeds(amy.doc('students/amy@school.org').get()));
+await t('student cannot read another enrollment', assertFails(amy.doc('students/ben@school.org').get()));
+await t('student cannot enrol themselves', assertFails(amy.doc('students/amy@school.org').set({ courses: ['principles', 'capstone'] })));
+await t('outsider cannot enrol themselves', assertFails(out.doc('students/zed@elsewhere.com').set({ courses: ['principles'] })));
+await t('nobody can make themselves a teacher', assertFails(amy.doc('teachers/amy').set({ all: true })));
+await t('student cannot list students', assertFails(amy.collection('students').get()));
+
+await t('admin enrols a student in two courses', assertSucceeds(admin.doc('students/cal@school.org').set({ courses: ['principles', 'capstone'] })));
+await t('admin lists students of a course', assertSucceeds(admin.collection('students').where('courses', 'array-contains', 'principles').get()));
+await t('admin publishes content and keys', assertSucceeds(admin.doc('courses/principles/keys/course').set({ json: '{}' })));
+await t('admin reads all progress', assertSucceeds(admin.collection('courses/principles/users').get()));
+await t('admin scores work', assertSucceeds(admin.doc('courses/principles/scores/amy__a1').set({ uid: 'amy', activity: 'a1', total: 8 })));
+await t('admin cannot write a grade (grading job only)', assertFails(admin.doc('courses/principles/grades/amy').set({ total: 5 })));
+await t('student ids must be lower case', assertFails(admin.doc('students/Dee@school.org').set({ courses: ['principles'] })));
+
+await t('course teacher reads own course keys', assertSucceeds(t2.doc('courses/capstone/keys/course').get()));
+await t('course teacher cannot read another course keys', assertFails(t2.doc('courses/principles/keys/course').get()));
+await t('course teacher cannot read another course progress', assertFails(t2.collection('courses/principles/users').get()));
+await t('course teacher adds a student to own course', assertSucceeds(t2.doc('students/amy@school.org').update({ courses: ['principles', 'capstone'] })));
+await t('course teacher cannot add a student to another course', assertFails(t2.doc('students/eve@school.org').set({ courses: ['principles'] })));
+await t('course teacher cannot remove a student from another course', assertFails(t2.doc('students/ben@school.org').update({ courses: ['capstone'] })));
+await t('course teacher cannot delete a student', assertFails(t2.doc('students/ben@school.org').delete()));
+
+console.log(bad ? `${bad} of ${n} rules tests FAILED` : `${n} rules tests passed.`);
+await env.cleanup();
+process.exit(bad ? 1 : 0);

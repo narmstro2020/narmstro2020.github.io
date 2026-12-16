@@ -108,14 +108,14 @@ if (hasContent) {
     // The calendar goes into the built file too, so the site run from this computer shows it.
     if (calendarFile) extra.push('--calendar=' + calendarFile);
     if (own) execFileSync('node', [ownBuilder, '--content=' + content, ...extra], { cwd: path.join(root, pageFolder), stdio: 'inherit' });
-    else execFileSync('node', [path.join(root, 'capstone-csharp/tools/build-course.mjs'), '--content=' + content, '--out=' + outFile, ...extra],
-      { cwd: path.join(root, 'capstone-csharp'), stdio: 'inherit' });
+    else execFileSync('node', [path.join(root, 'course-player/tools/build-course.mjs'), '--content=' + content, '--out=' + outFile, ...extra],
+      { cwd: path.join(root, 'course-player'), stdio: 'inherit' });
   } catch (error) {
     fail('The build failed, so nothing was published. Fix what it reported and run this again.');
   }
 
   const built = loadInSandbox(outFile, { window: {} }).COURSE;
-  const cloud = loadInSandbox(path.join(root, own ? pageFolder : 'capstone-csharp', 'js/cloud.js'), { window: {} }).Cloud;
+  const cloud = loadInSandbox(path.join(root, own ? pageFolder : 'course-player', 'js/cloud.js'), { window: {} }).Cloud;
   ({ docs, key, follow } = cloud.courseDocs(built));
   ids = Object.keys(docs);
   console.log(own ? Object.keys(built.lessons).length + ' lessons in ' + (ids.length - 1) + ' files.'

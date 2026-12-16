@@ -1,0 +1,31 @@
+import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
+import fs from 'node:fs';
+const env = await initializeTestEnvironment({ projectId: 'walker-cs', firestore: { rules: fs.readFileSync(process.argv[2], 'utf8'), host: '127.0.0.1', port: 8085 } });
+await env.clearFirestore();
+await env.withSecurityRulesDisabled(async (ctx) => {
+  const db = ctx.firestore();
+  await db.doc('teachers/admin1').set({ all: true });
+  await db.doc('teachers/admin2').set({ all: true });
+  await db.doc('teachers/teach2').set({ courses: ['capstone'] });
+  await db.doc('students/amy@school.org').set({ courses: ['principles'] });
+  await db.doc('records/admin1/students/s1').set({ name: 'X', cohort: '2025–2029' });
+});
+const as = (uid, email) => env.authenticatedContext(uid, { email }).firestore();
+const admin = as('admin1', 'a@s.org'), admin2 = as('admin2', 'b@s.org'), t2 = as('teach2', 'c@s.org'), amy = as('amy', 'amy@school.org'), anon = env.unauthenticatedContext().firestore();
+let n = 0, bad = 0;
+async function t(name, p) { n++; try { await p; } catch (e) { bad++; console.error('FAIL ' + name + ': ' + String(e.message).slice(0, 140)); } }
+await t('owner reads own record', assertSucceeds(admin.doc('records/admin1/students/s1').get()));
+await t('owner lists own records', assertSucceeds(admin.collection('records/admin1/students').get()));
+await t('owner writes own record', assertSucceeds(admin.doc('records/admin1/students/s2').set({ name: 'Y' })));
+await t('owner deletes own record', assertSucceeds(admin.doc('records/admin1/students/s2').delete()));
+await t('another admin cannot read', assertFails(admin2.doc('records/admin1/students/s1').get()));
+await t('another admin cannot list', assertFails(admin2.collection('records/admin1/students').get()));
+await t('another admin cannot write', assertFails(admin2.doc('records/admin1/students/s1').set({ name: 'Z' })));
+await t('course teacher cannot read', assertFails(t2.doc('records/admin1/students/s1').get()));
+await t('course teacher has no area of their own', assertFails(t2.doc('records/teach2/students/s1').set({ name: 'Z' })));
+await t('student cannot read', assertFails(amy.doc('records/admin1/students/s1').get()));
+await t('student has no area of their own', assertFails(amy.doc('records/amy/students/s1').set({ name: 'Z' })));
+await t('signed-out cannot read', assertFails(anon.doc('records/admin1/students/s1').get()));
+await t('signed-out cannot list', assertFails(anon.collection('records/admin1/students').get()));
+console.log(`${n - bad} of ${n} rule checks passed`);
+await env.cleanup(); process.exit(bad ? 1 : 0);

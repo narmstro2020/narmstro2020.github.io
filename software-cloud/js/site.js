@@ -1,5 +1,5 @@
 // What makes this course different from Capstone C#. The player itself is shared: it is loaded
-// from ../capstone-csharp/js/app.js.
+// from ../course-player/js/app.js.
 //
 // Each semester is a course of its own (see ../js/courses.js). The address says which one with
 // ?term=fall or ?term=spring. Without it, the page opens the semester for today's date.
