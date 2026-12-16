@@ -8,7 +8,7 @@ const owner = { Authorization: 'Bearer owner', 'Content-Type': 'application/json
 let fails = 0;
 const ok = (cond, what) => { console.log((cond ? 'ok   ' : 'FAIL ') + what); if (!cond) fails++; };
 const pub = (...a) => execFileSync('node', ['tools/publish.mjs', ...a], { cwd: R, encoding: 'utf8' });
-const lessons = Number(/(\d+) lessons in/.exec(pub('digilib-mastery'))[1]);
+const lessons = Number(/(\d+) activities,/.exec(pub('digilib-mastery'))[1]);
 const activities = Number(/(\d+) activities,/.exec(pub('software-cloud-fall'))[1]);
 const browser = await chromium.launch({ channel: 'chrome' });
 const ctx = await browser.newContext();

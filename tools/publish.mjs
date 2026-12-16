@@ -87,19 +87,16 @@ if (calendarFile) {
 
 // ---------- Build ----------
 
-// A course folder with a builder of its own (DigiLib Mastery) uses it, with its own player's rules
-// for what gets stored. Every other course uses the shared player's builder.
-const ownBuilder = path.join(root, pageFolder, 'tools/build-lessons.mjs');
-const own = fs.existsSync(ownBuilder);
-// The Calendar page belongs to the shared player. A course with a player of its own has none.
-if (own && calendarFile) fail(course.name + ' has its own player, which has no Calendar page. Take "calendar" out of tools/publish.local.json for "' + courseId + '".');
+// A folder with a campaign.json holds code walkthroughs: annotated source files (DigiLib Mastery).
+// Every other course has a course.json, with readings, labs and knowledge checks.
+const builder = content && fs.existsSync(path.join(content, 'campaign.json')) ? 'build-walkthrough.mjs' : 'build-course.mjs';
 
 let docs = {};
 let key = null;
 let follow = null;
 let ids = [];
 if (hasContent) {
-  const outFile = path.join(root, pageFolder, own ? 'js/lessons.js' : 'js/course.js');
+  const outFile = path.join(root, pageFolder, 'js/course.js');
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   console.log('Building ' + course.name + ' from ' + content);
   try {
@@ -107,19 +104,17 @@ if (hasContent) {
     const extra = (local && local.args) || [];
     // The calendar goes into the built file too, so the site run from this computer shows it.
     if (calendarFile) extra.push('--calendar=' + calendarFile);
-    if (own) execFileSync('node', [ownBuilder, '--content=' + content, ...extra], { cwd: path.join(root, pageFolder), stdio: 'inherit' });
-    else execFileSync('node', [path.join(root, 'course-player/tools/build-course.mjs'), '--content=' + content, '--out=' + outFile, ...extra],
+    execFileSync('node', [path.join(root, 'course-player/tools', builder), '--content=' + content, '--out=' + outFile, ...extra],
       { cwd: path.join(root, 'course-player'), stdio: 'inherit' });
   } catch (error) {
     fail('The build failed, so nothing was published. Fix what it reported and run this again.');
   }
 
   const built = loadInSandbox(outFile, { window: {} }).COURSE;
-  const cloud = loadInSandbox(path.join(root, own ? pageFolder : 'course-player', 'js/cloud.js'), { window: {} }).Cloud;
+  const cloud = loadInSandbox(path.join(root, 'course-player/js/cloud.js'), { window: {} }).Cloud;
   ({ docs, key, follow } = cloud.courseDocs(built));
   ids = Object.keys(docs);
-  console.log(own ? Object.keys(built.lessons).length + ' lessons in ' + (ids.length - 1) + ' files.'
-    : ids.filter(id => id.startsWith('a_')).length + ' activities, ' + ids.filter(id => id.startsWith('f_')).length + ' lab files.');
+  console.log(ids.filter(id => id.startsWith('a_')).length + ' activities, ' + ids.filter(id => id.startsWith('f_')).length + ' code files.');
 
   for (const id of ids) {
     const size = Buffer.byteLength(JSON.stringify(docs[id]));
@@ -133,7 +128,7 @@ const calendarPath = 'courses/' + courseId + '/calendar/student';
 if (calendar) {
   console.log('Calendar: ' + calendarFile + ' (' + calendar.split('\n').length + ' lines, ' +
     (Buffer.byteLength(calendar) / 1024).toFixed(1) + ' KB) ' + (dryRun ? 'would go' : 'goes') + ' to ' + calendarPath + ', for every student in the course.');
-} else if (!own) {
+} else {
   console.log('Calendar: none listed for "' + courseId + '" in tools/publish.local.json, so none is published.');
 }
 

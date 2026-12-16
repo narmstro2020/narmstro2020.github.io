@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Tests for js/checker.js. Run with: node tools/test-checker.mjs
+// Tests for the Java side of js/checker.js. Run with: node tools/test-checker-java.mjs
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const { tokenize, check, describeUnfinished, highlight } = require(path.join(root, 'js/checker.js'));
+const { tokenize, check, describeUnfinished, highlight } = require(path.join(root, 'js/checker.js')).java;
 
 const texts = (src) => tokenize(src).map((t) => t.t);
 const run = (expected, typed) => check(tokenize(expected), typed);

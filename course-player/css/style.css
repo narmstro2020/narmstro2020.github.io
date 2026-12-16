@@ -1,4 +1,4 @@
-/* DigiLib Mastery. Colours are tokens so light and dark share one set of rules. */
+/* The course player and the home page. Colours are tokens so light and dark share one set of rules. */
 
 :root {
   --bg: #f4f5f8;
@@ -120,6 +120,8 @@ kbd { border: 1px solid currentColor; border-radius: 4px; padding: 0 0.35em; opa
 .chip-read { color: var(--robot); }
 .chip-lab { color: var(--digilib); }
 .chip-quiz { color: var(--gold); }
+.chip-digilib { color: var(--digilib); }
+.chip-robot { color: var(--robot); }
 
 .stars { letter-spacing: 2px; white-space: nowrap; }
 .stars .on { color: var(--gold); }
@@ -561,3 +563,72 @@ main.lesson.readall { max-width: 900px; }
 @media print { .caldoc table.doc [class^="cal-"] { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 .caldoc table.doc.month { table-layout: fixed; }
 .caldoc table.doc.month td { height: 3.4em; }
+
+/* ---------- Code walkthroughs (DigiLib Mastery) ---------- */
+
+/* A walkthrough's panel is there to be copied from. */
+.file.copyable { user-select: text; -webkit-user-select: text; }
+.trace.playing [data-trace="play"] { border-color: var(--accent); color: var(--accent); }
+.trace-count { margin-left: auto; font-variant-numeric: tabular-nums; }
+.trace-bar { flex-wrap: wrap; }
+
+.stepcard .concept h2 { font-size: 1.35rem; margin: 0 0 12px; }
+.concept > p { font-size: 1.05rem; max-width: 70ch; }
+/* The white backing keeps a see-through diagram readable in dark mode. */
+.concept .shot img { background: #fff; }
+.concept .trace { margin: 0 0 16px; }
+
+/* Questions inside a concept */
+.ask { margin: 0 0 16px; padding: 14px 16px; border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; background: var(--bg); }
+.ask.right { border-left-color: var(--good); }
+.ask.revealed { border-left-color: var(--gold); }
+.ask-kind { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 4px; }
+.ask-q { font-weight: 600; font-size: 1.05rem; margin-bottom: 10px; }
+.ask .actions { margin-top: 10px; }
+.ask .feedback:empty { display: none; }
+.ask .feedback { min-height: 0; margin-top: 10px; }
+.ask .feedback.shown { color: var(--gold); }
+.ask .feedback code { color: var(--text); }
+.ask-why { font-weight: 400; color: var(--text); }
+
+.ask-options { display: grid; gap: 8px; }
+.ask-option {
+  font: inherit; text-align: left; display: flex; gap: 10px; align-items: flex-start;
+  padding: 9px 12px; border: 2px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); cursor: pointer;
+}
+.ask-option:hover { border-color: var(--accent); }
+.ask-option:disabled, .ask-option[aria-disabled="true"] { cursor: default; opacity: 1; }
+.ask-option:disabled:hover { border-color: var(--border); }
+.ask-mark { flex: none; width: 1.3em; height: 1.3em; margin-top: 0.1em; border: 2px solid var(--border); border-radius: 50%; display: grid; place-items: center; font-size: 0.8rem; font-weight: 700; line-height: 1; }
+.ask-option.right, .ask-option.right:hover { border-color: var(--good); background: var(--good-soft); }
+.ask-option.right .ask-mark { border-color: var(--good); color: var(--good); }
+.ask-option.right .ask-mark::before { content: "\2713"; }
+.ask-option.wrong, .ask-option.wrong:hover { border-color: var(--bad); background: var(--bad-soft); }
+.ask-option.wrong .ask-mark { border-color: var(--bad); color: var(--bad); }
+.ask-option.wrong .ask-mark::before { content: "\2715"; }
+
+.ask-typed { display: flex; gap: 8px; flex-wrap: wrap; }
+.ask-input {
+  font-family: var(--mono); font-size: 0.95rem; flex: 1; min-width: 0; width: 16em; max-width: 100%;
+  padding: 9px 12px; border-radius: 8px; border: 2px solid var(--border); background: var(--surface); color: var(--text);
+}
+.ask-input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.ask-input.wrong { border-color: var(--bad); }
+.ask-input.right { border-color: var(--good); }
+.ask-input:disabled { opacity: 1; }
+
+.stepcard .ask .arrange-text { margin: 0; font-weight: 400; overflow-wrap: anywhere; }
+.ask .arrange { margin: 0; }
+.arrange select:disabled { opacity: 1; }
+
+/* The table that says what each piece of a line means. */
+.pieces { width: 100%; border-collapse: collapse; margin: 4px 0 14px; font-size: 0.95em; }
+.pieces th, .pieces td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--border); }
+.pieces thead th { font-size: 0.75em; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.pieces tbody th { font-weight: 600; white-space: nowrap; width: 1%; }
+@media (max-width: 560px) {
+  .pieces thead { display: none; }
+  .pieces tr, .pieces tbody th, .pieces td { display: block; width: auto; }
+  .pieces tbody th { white-space: normal; border-bottom: 0; padding: 8px 0 0; overflow-wrap: anywhere; }
+  .pieces td { padding: 2px 0 8px; }
+}

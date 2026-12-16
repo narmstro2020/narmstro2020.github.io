@@ -1,5 +1,5 @@
-// Capstone C#: the map, the activity players (readings, labs, knowledge checks), grades and
-// progress tracking. Course content comes from js/course.js (generated), checking from js/checker.js.
+// The course player: the map, the activity players (readings, labs, knowledge checks, build
+// activities and code walkthroughs), grades and progress tracking. Every course page loads this file. Course content comes from js/course.js (generated), checking from js/checker.js.
 // Also the Calendar page, and the teacher's read-through of an activity or a whole module.
 (function () {
   'use strict';
@@ -11,7 +11,7 @@
   function checkerFor(lang) {
     var all = window.Checkers || {};
     if (lang === 'py' || lang === 'gd') return all.indent || DEFAULT_CHECKER;
-    if (lang === 'cs' || lang === 'java') return all.cs || DEFAULT_CHECKER;
+    if (lang === 'cs' || lang === 'java') return all[lang] || DEFAULT_CHECKER;
     return DEFAULT_CHECKER;
   }
   // On the teacher's own computer the course comes from js/course.js. On the public site that file
@@ -20,8 +20,13 @@
   var localCourse = !!COURSE;
   var courseState = 'idle';   // idle, loading, ready, missing or error
   var Cloud = window.Cloud || { configured: false, init: function () { return Promise.resolve(); } };
-  // A second course can reuse this engine: its page sets window.SITE_CONFIG before this file loads.
+  // What makes a course different is in its page's js/site.js, which sets window.SITE_CONFIG before
+  // this file loads. The settings are listed in course-player/README.md.
   var CONFIG = window.SITE_CONFIG || {};
+  if (CONFIG.lang) C = DEFAULT_CHECKER = checkerFor(CONFIG.lang);
+  // What this course calls its activities and the groups they come in.
+  var WORDS = Object.assign({ item: 'activity', items: 'activities', group: 'module', groups: 'modules' }, CONFIG.words);
+  var GRADED = CONFIG.graded !== false;
   var STORAGE_KEY = CONFIG.storageKey || 'capstone-csharp-v1';
   var SITE = CONFIG.name || 'Capstone C#';
   var AUDIENCE = CONFIG.audience || 'Software Development Capstone';
@@ -30,12 +35,12 @@
 
   // ---------- Game rules ----------
 
-  var LEVELS = [
+  var LEVELS = CONFIG.levels || [
     [0, 'New Hire'], [200, 'Intern'], [500, 'Code Cadet'], [1000, 'Line Writer'],
     [1800, 'Junior Developer'], [3000, 'Builder'], [4500, 'Debugger'], [6500, 'Developer'],
     [9000, 'Designer'], [12000, 'Senior Developer'], [16000, 'Architect'], [21000, 'Tech Lead']
   ];
-  var BADGES = [
+  var BADGES = CONFIG.badges || [
     { id: 'first-line', name: 'First Program', how: 'Get your first lab file to match.' },
     { id: 'lines-100', name: '100 Lines', how: 'Type 100 lines of code.' },
     { id: 'lines-500', name: '500 Lines', how: 'Type 500 lines of code.' },
@@ -51,13 +56,19 @@
     BADGES = BASE_BADGES.slice();
     ORDER = [];
     if (!course) return;
+    Object.keys(course.lessons).forEach(function (id) {
+      var lesson = course.lessons[id];
+      // DigiLib lessons published before December 2026 do not say what type they are.
+      if (!lesson.type) lesson.type = CONFIG.lessonType || 'lab';
+      if (lesson.type === 'walk') { lesson.typed = true; lesson.lang = lesson.lang || 'java'; }
+    });
     course.quests.forEach(function (quest) {
       if (quest.soon) return;
       // A student is sent only the activities that are assigned. The rest are counted, not shown.
       var all = quest.lessons;
       quest.lessons = all.filter(function (id) { return !!course.lessons[id]; });
       quest.waiting = all.length - quest.lessons.length;
-      BADGES.push({ id: 'quest:' + quest.id, name: quest.title, how: 'Finish every activity in this module.' });
+      BADGES.push({ id: 'quest:' + quest.id, name: quest.title, how: 'Finish every ' + WORDS.item + ' in this ' + WORDS.group + '.' });
       ORDER = ORDER.concat(quest.lessons);
     });
   }
@@ -146,6 +157,10 @@
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
 
+  function capital(text) {
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
   function escAttr(s) {
     return esc(s).replace(/"/g, '&quot;');
   }
@@ -167,8 +182,20 @@
       '<figcaption>' + rich(block.alt) + '</figcaption></figure>';
   }
 
+  function picturesHtml(list) {
+    return (list || []).map(pictureHtml).join('');
+  }
+
+  // The table that says what each piece of a line of code means.
+  function piecesHtml(rows) {
+    if (!rows || !rows.length) return '';
+    return '<table class="pieces"><thead><tr><th scope="col">Piece</th><th scope="col">What it means</th></tr></thead><tbody>' +
+      rows.map(function (row) { return '<tr><th scope="row">' + rich(row[0]) + '</th><td>' + rich(row[1]) + '</td></tr>'; }).join('') +
+      '</tbody></table>';
+  }
+
   // Which program a lab's code is run in.
-  var TOOLS = { cs: 'Visual Studio', py: 'PyCharm', gd: 'Godot' };
+  var TOOLS = { cs: 'Visual Studio', py: 'PyCharm', gd: 'Godot', java: 'IntelliJ' };
   function toolOf(lesson) {
     return TOOLS[lesson.lang] || TOOLS.cs;
   }
@@ -177,9 +204,10 @@
   // up front and one click handler for the whole page shows the right one.
   function traceHtml(block) {
     var steps = block.steps;
+    var lang = block.lang || CONFIG.lang;
     var lines = steps.map(function (step, i) {
       return '<span class="trace-line" data-line="' + i + '">' +
-        (block.lang ? checkerFor(block.lang).highlight(step.code) : esc(step.code)) + '</span>';
+        (lang ? checkerFor(lang).highlight(step.code) : esc(step.code)) + '</span>';
     }).join('');
     var states = steps.map(function (step, i) {
       var before = {};
@@ -196,10 +224,36 @@
     }).join('');
     return '<div class="trace" data-at="-1" data-steps="' + steps.length + '">' +
       '<div class="trace-main"><pre class="code sample trace-code">' + lines + '</pre>' +
-      '<div class="trace-side" aria-live="polite"><div class="trace-state" data-state="-1"><p class="muted">Nothing has run yet, so memory is empty. Press <strong>Run the next line</strong>.</p></div>' + states + '</div></div>' +
+      '<div class="trace-side" aria-live="polite"><div class="trace-state" data-state="-1"><p class="muted">Nothing has run yet, so memory is empty. Press <strong>Run the next line</strong>, or <strong>Play</strong> to watch.</p></div>' + states + '</div></div>' +
       '<div class="trace-bar"><button type="button" class="btn small ghost" data-trace="back" disabled>Back</button>' +
+      '<button type="button" class="btn small ghost" data-trace="play">Play</button>' +
       '<span class="trace-count">Line 0 of ' + steps.length + '</span>' +
       '<button type="button" class="btn small" data-trace="next">Run the next line</button></div></div>';
+  }
+
+  var TRACE_PLAY_MS = 1500;
+
+  function traceShow(trace, at) {
+    var total = Number(trace.getAttribute('data-steps'));
+    trace.setAttribute('data-at', at);
+    Array.prototype.forEach.call(trace.querySelectorAll('.trace-line'), function (line) {
+      var i = Number(line.getAttribute('data-line'));
+      line.classList.toggle('now', i === at);
+      line.classList.toggle('ran', i < at);
+    });
+    Array.prototype.forEach.call(trace.querySelectorAll('.trace-state'), function (shown) {
+      shown.hidden = Number(shown.getAttribute('data-state')) !== at;
+    });
+    trace.querySelector('.trace-count').textContent = 'Line ' + (at + 1) + ' of ' + total;
+    trace.querySelector('[data-trace="back"]').disabled = at < 0;
+    trace.querySelector('[data-trace="next"]').textContent = at >= total - 1 ? 'Start again' : 'Run the next line';
+  }
+
+  function traceStop(trace) {
+    if (trace.playTimer) clearInterval(trace.playTimer);
+    trace.playTimer = null;
+    trace.classList.remove('playing');
+    trace.querySelector('[data-trace="play"]').textContent = 'Play';
   }
 
   document.addEventListener('click', function (event) {
@@ -209,23 +263,29 @@
     var total = Number(trace.getAttribute('data-steps'));
     var at = Number(trace.getAttribute('data-at'));
     var kind = button.getAttribute('data-trace');
-    at = kind === 'back' ? Math.max(-1, at - 1) : at >= total - 1 ? -1 : at + 1;
-    trace.setAttribute('data-at', at);
-    Array.prototype.forEach.call(trace.querySelectorAll('.trace-line'), function (line) {
-      var i = Number(line.getAttribute('data-line'));
-      line.classList.toggle('now', i === at);
-      line.classList.toggle('ran', i < at);
-    });
-    Array.prototype.forEach.call(trace.querySelectorAll('.trace-state'), function (state) {
-      state.hidden = Number(state.getAttribute('data-state')) !== at;
-    });
-    trace.querySelector('.trace-count').textContent = 'Line ' + (at + 1) + ' of ' + total;
-    trace.querySelector('[data-trace="back"]').disabled = at < 0;
-    trace.querySelector('[data-trace="next"]').textContent = at >= total - 1 ? 'Start again' : 'Run the next line';
+    var playing = !!trace.playTimer;
+    traceStop(trace);
+    if (kind === 'back') { traceShow(trace, Math.max(-1, at - 1)); return; }
+    if (kind === 'next') { traceShow(trace, at >= total - 1 ? -1 : at + 1); return; }
+    if (playing) return;   // the button said Pause
+    // Play: run a line now, then one more every second and a half, and stop on the last line.
+    // From the last line it starts again from the top.
+    traceShow(trace, at >= total - 1 ? 0 : at + 1);
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still || Number(trace.getAttribute('data-at')) >= total - 1) return;
+    button.textContent = 'Pause';
+    trace.classList.add('playing');
+    trace.playTimer = setInterval(function () {
+      if (!document.contains(trace)) { clearInterval(trace.playTimer); trace.playTimer = null; return; }
+      var now = Number(trace.getAttribute('data-at')) + 1;
+      traceShow(trace, now);
+      if (now >= total - 1) traceStop(trace);
+    }, TRACE_PLAY_MS);
   });
 
   // Readings and questions are stored as a list of blocks, never as HTML.
   function blocksHtml(blocks) {
+    var asks = 0;
     return (blocks || []).map(function (block) {
       if (block.t === 'img') return pictureHtml(block);
       if (block.t === 'p') return '<p>' + rich(block.text) + '</p>';
@@ -233,6 +293,7 @@
       if (block.t === 'note') return '<div class="note">' + rich(block.text) + '</div>';
       if (block.t === 'code') return '<pre class="code sample">' + (block.plain ? esc(block.code) : checkerFor(block.lang).highlight(block.code)) + '</pre>';
       if (block.t === 'trace') return traceHtml(block);
+      if (block.t === 'ask') return askHtml(block, asks++);
       if (block.t === 'ul' || block.t === 'ol') {
         return '<' + block.t + '>' + block.items.map(function (item) { return '<li>' + rich(item) + '</li>'; }).join('') + '</' + block.t + '>';
       }
@@ -247,10 +308,23 @@
     }).join('');
   }
 
-  var TYPE_NAMES = { read: 'Reading', lab: 'Coding lab', quiz: 'Knowledge check', build: 'Build it' };
+  var TYPE_NAMES = { read: 'Reading', lab: 'Coding lab', quiz: 'Knowledge check', build: 'Build it', walk: 'Lesson' };
 
   function typeChip(type) {
     return '<span class="chip chip-' + type + '">' + TYPE_NAMES[type] + '</span>';
+  }
+
+  // A walkthrough says which project its code belongs to. Everything else says what kind of activity it is.
+  function repoChip(repo) {
+    return repo ? '<span class="chip chip-' + escAttr(repo.toLowerCase()) + '">' + esc(repo) + '</span>' : '';
+  }
+  function lessonChip(lesson) {
+    return lesson.type === 'walk' ? repoChip(lesson.repo) : typeChip(lesson.type);
+  }
+
+  // Labs and walkthroughs earn stars.
+  function hasStars(lesson) {
+    return lesson.type === 'lab' || lesson.type === 'walk';
   }
 
   // Points earned on a graded activity, or null if there is nothing to grade yet.
@@ -354,8 +428,16 @@
       (info.ceiling ? ' <span class="muted">/ ' + info.ceiling.toLocaleString() + '</span>' : '') + '</span>';
   }
 
+  // The commits the walkthroughs were built from, or '' when that is not known.
+  function sourcesText(sources) {
+    return Object.keys(sources || {}).filter(function (repo) { return sources[repo]; })
+      .map(function (repo) { return esc(repo) + ' <code>' + esc(sources[repo]) + '</code>'; }).join(' and ');
+  }
+
   function renderFooter() {
+    var from = COURSE ? sourcesText(COURSE.sources) : '';
     document.getElementById('footer').innerHTML =
+      (from ? 'Lessons match ' + from + '. ' : '') +
       (COURSE && COURSE.builtAt ? 'Course content built ' + esc(COURSE.builtAt) + '. ' : '') +
       (account ? 'Progress is saved to your account (' + esc(account.email) + ').'
         : 'Progress is saved in this browser on this computer.' + (Cloud.configured ? ' Sign in to save it to your account.' : ''));
@@ -366,14 +448,16 @@
   function renderMap() {
     document.title = SITE;
     var labs = ORDER.filter(function (id) { return COURSE.lessons[id].type === 'lab'; });
+    var walks = ORDER.some(function (id) { return COURSE.lessons[id].type === 'walk'; });
     var totalStars = 0;
+    var starred = 0;
     var doneCount = 0;
     var earned = 0;
     var possible = 0;
     ORDER.forEach(function (id) {
       var p = peekProgress(id);
       var lesson = COURSE.lessons[id];
-      if (lesson.type === 'lab') totalStars += p.stars;
+      if (hasStars(lesson)) { totalStars += p.stars; starred++; }
       if (p.done) doneCount++;
       possible += lesson.points || 0;
       earned += earnedPoints(lesson, p) || 0;
@@ -382,7 +466,7 @@
     var firstModule = COURSE.quests.filter(function (quest) { return !quest.soon && quest.lessons.length; })[0];
     var html = (canRead() && firstModule
       ? '<p class="read-entry"><a class="btn" href="#/read-module/' + encodeURIComponent(firstModule.id) + '">Teacher: read the course straight through</a>' +
-        '<span class="muted">Every reading, lab, assignment and knowledge check on one page, with the answers. Nothing to type or unlock.</span></p>'
+        '<span class="muted">' + (GRADED ? 'Every reading, lab, assignment and knowledge check' : 'Every ' + WORDS.item + ' in a ' + WORDS.group) + ' on one page, with the answers. Nothing to type or unlock.</span></p>'
       : '') + '<section class="hero">';
     if (!state.name) {
       html += '<form class="namebox" id="name-form"><label for="name-input">What is your name?</label>' +
@@ -393,20 +477,21 @@
       html += '<h1>' + esc(state.name) + '</h1>';
     }
     html += '<dl class="stats">' +
-      '<div><dt>Activities</dt><dd>' + doneCount + '<span class="muted"> / ' + ORDER.length + '</span></dd></div>' +
-      '<div><dt>Site points</dt><dd>' + fmtPoints(earned) + '<span class="muted"> / ' + possible + '</span></dd></div>' +
-      '<div><dt>Lab stars</dt><dd>' + totalStars + '<span class="muted"> / ' + labs.length * 3 + '</span></dd></div>' +
+      '<div><dt>' + capital(WORDS.items) + '</dt><dd>' + doneCount + '<span class="muted"> / ' + ORDER.length + '</span></dd></div>' +
+      (GRADED ? '<div><dt>Site points</dt><dd>' + fmtPoints(earned) + '<span class="muted"> / ' + possible + '</span></dd></div>' : '') +
+      '<div><dt>' + (GRADED ? 'Lab stars' : 'Stars') + '</dt><dd>' + totalStars + '<span class="muted"> / ' + starred * 3 + '</span></dd></div>' +
       '<div><dt>Lines typed</dt><dd>' + state.lines.toLocaleString() + '</dd></div>' +
+      (walks ? '<div><dt>Best combo</dt><dd>' + state.bestCombo + '</dd></div>' : '') +
       '</dl></section>';
 
-    html += '<section class="howto"><h2>How it works</h2><ol>' +
+    html += '<section class="howto"><h2>How it works</h2><ol>' + (CONFIG.howto ? CONFIG.howto.map(function (line) { return '<li>' + rich(line) + '</li>'; }).join('') :
       '<li><strong>Readings</strong> teach each chapter. Read a page, answer the practice questions, move on. They are not graded.</li>' +
       (!labs.length ? '' : labs.some(function (lab) { return lab.typed; })
         ? '<li><strong>Coding labs</strong> build a real program one step at a time. You type each step here and the site checks it as you type. Then you copy the file into ' + toolOf(labs.filter(function (lab) { return lab.typed; })[0]) + ' and run it. Finishing a lab earns its points. Stars are for practice: three when nine steps in ten are right the first time.</li>'
         : '<li><strong>Coding labs</strong> build a real C# program one step at a time. Set up the starter project in Visual Studio, type each step there, then paste your finished file here to be checked. Finishing a lab earns its points. Stars are for practice: three when your file matches on the first check.</li>') +
       '<li><strong>Build it</strong> activities give you a goal and no code. You plan it, write it, and hand it in for your teacher to score.</li>' +
       '<li><strong>Knowledge checks</strong> are graded. You get two attempts and the better score counts.</li>' +
-      '<li>Work through each module in order. <strong>Next up</strong> marks where you are.</li>' +
+      '<li>Work through each module in order. <strong>Next up</strong> marks where you are.</li>') +
       '</ol></section>';
 
     html += '<section class="badges"><h2>Badges</h2><ul>';
@@ -419,14 +504,16 @@
     html += '</ul></section>';
 
     var upNext = nextUp();
+    var groupNumber = 0;
     COURSE.quests.forEach(function (quest) {
       if (quest.soon) return;
+      groupNumber++;
       var finished = quest.lessons.filter(function (id) { return peekProgress(id).done; }).length;
-      html += '<section class="quest"><header><h2>' + esc(quest.title) + '</h2>' +
+      html += '<section class="quest"><header><h2>' + (CONFIG.numbered ? '<span class="qnum">' + groupNumber + '</span>' : '') + esc(quest.title) + '</h2>' + repoChip(quest.repo) +
         '<span class="qcount">' + finished + ' / ' + quest.lessons.length + '</span>' +
         (canRead() && quest.lessons.length ? '<a class="btn small" href="#/read-module/' + encodeURIComponent(quest.id) + '">Read it all</a>' : '') + '</header>' +
         '<p class="blurb">' + esc(quest.blurb) + '</p>' +
-        (quest.waiting ? '<p class="muted">' + (quest.lessons.length ? quest.waiting + ' more ' + (quest.waiting === 1 ? 'activity has' : 'activities have') + ' not been assigned yet.' : 'Nothing in this module has been assigned yet.') + '</p>' : '') +
+        (quest.waiting ? '<p class="muted">' + (quest.lessons.length ? quest.waiting + ' more ' + (quest.waiting === 1 ? WORDS.item + ' has' : WORDS.items + ' have') + ' not been assigned yet.' : 'Nothing in this ' + WORDS.group + ' has been assigned yet.') + '</p>' : '') +
         '<div class="cards">';
       quest.lessons.forEach(function (id) {
         var lesson = COURSE.lessons[id];
@@ -437,14 +524,16 @@
         var status = p.done ? 'done' : (started ? 'started' : (id === upNext ? 'next' : 'ready'));
         var got = earnedPoints(lesson, p);
         var left;
-        if (lesson.type === 'lab') left = starsHtml(p.stars);
+        if (hasStars(lesson)) left = starsHtml(p.stars);
         else if (lesson.type === 'quiz') left = '<span class="score">' + (waiting(lesson, p) ? 'Waiting for score' : got === null ? 'Not taken' : fmtPoints(got) + ' / ' + lesson.points) + '</span>';
         else if (lesson.type === 'build') left = '<span class="score">' + (p.handedAt || p.score ? buildStatus(lesson, p).replace(/^./, function (c) { return c.toUpperCase(); }) : started ? 'Started' : '') + '</span>';
         else left = '<span class="score">' + (p.done ? 'Read' : started ? 'Started' : '') + '</span>';
         var right = (id === upNext && !p.done ? '<strong class="nexttag">Next up</strong> · ' : '') +
-          (lesson.points ? lesson.points + ' pts' : 'Not graded');
+          (lesson.type === 'walk' ? lesson.steps.length + ' steps' : lesson.points ? lesson.points + ' pts' : 'Not graded');
         html += '<a class="card ' + status + '" href="#/lesson/' + id + '">' +
-          '<span class="card-top">' + typeChip(lesson.type) +
+          '<span class="card-top">' + lessonChip(lesson) +
+            (lesson.type === 'walk' ? '<span class="cardfile">' + esc(lesson.path.split('/').pop()) +
+              (lesson.parts > 1 ? ' · part ' + lesson.part + ' of ' + lesson.parts : '') + '</span>' : '') +
             (lesson.type === 'lab' && lesson.parts > 1 ? '<span>part ' + lesson.part + ' of ' + lesson.parts + '</span>' : '') + '</span>' +
           '<span class="card-title">' + esc(lesson.title) + '</span>' +
           '<span class="card-bottom">' + left + '<span class="muted">' + right + '</span></span>' +
@@ -485,8 +574,8 @@
     return '<div class="lesson-head">' +
       '<a class="back" href="#/">← Map</a>' +
       '<div class="lesson-title"><h1>' + esc(lesson.title) + '</h1>' +
-        '<span class="muted">' + typeChip(lesson.type) + ' ' + sub + '</span></div>' + (extra || '') +
-        (canRead() ? '<a class="btn small" href="#/read/' + lesson.id + '">Read it all</a>' : '') +
+        '<span class="muted">' + lessonChip(lesson) + ' ' + sub + '</span></div>' +
+        (canRead() ? '<a class="btn small" href="#/read/' + lesson.id + '">Read it all</a>' : '') + (extra || '') +
       '</div>';
   }
 
@@ -513,6 +602,8 @@
   }
 
   // Labs: the student types each step in Visual Studio, then pastes the file here to be checked.
+  // Walkthroughs (DigiLib Mastery) use the same page. The student types every step here, the code
+  // stays covered until they peek, and ideas are taught in concept steps between the code.
 
   // The last step that adds code. The file is checked once the student is past it.
   function lastCodeStep(lesson) {
@@ -538,19 +629,42 @@
 
     app.className = 'lesson';
     app.innerHTML =
-      lessonHead(lesson, atEnd ? 'Finished' : gate ? 'Check your file' : 'Step ' + (p.step + 1) + ' of ' + total) +
+      lessonHead(lesson, atEnd ? 'Finished' : gate ? 'Check your file' : 'Step ' + (p.step + 1) + ' of ' + total, lesson.type === 'walk' ? walkControls(p) : '') +
       '<div class="progressbar"><span style="width:' + pct + '%"></span></div>' +
       '<div class="lesson-body"><section class="stepcard" id="stepcard"></section>' +
       '<aside class="filepanel" id="filepanel"></aside></div>';
 
+    app.querySelectorAll('.mode button').forEach(function (button) {
+      button.addEventListener('click', function () { changeMode(lesson, button.dataset.mode); });
+    });
+
     renderFilePanel(lesson, p);
     if (gate) renderFileCheck(lesson, p);
+    else if (atEnd && lesson.type === 'walk') renderWalkFinished(lesson, p);
     else if (atEnd) renderFinished(lesson, p);
     else renderStep(lesson, p);
   }
 
-  function restart(lesson) {
+  // A walkthrough is played Guided, or in Memory mode, where a peek counts as a miss.
+  function walkControls(p) {
+    return '<div class="mode" role="group" aria-label="Mode">' +
+        '<button type="button" data-mode="guided" class="' + (p.mode === 'guided' ? 'on' : '') + '" aria-pressed="' + (p.mode === 'guided') + '" title="Peeking at the code is free.">Guided</button>' +
+        '<button type="button" data-mode="memory" class="' + (p.mode === 'memory' ? 'on' : '') + '" aria-pressed="' + (p.mode === 'memory') + '" title="Peeking counts as a miss. Needed for three stars.">Memory</button>' +
+      '</div>' +
+      '<div class="combo' + (state.combo >= 3 ? ' hot' : '') + '" title="Clean steps in a row">Combo <strong>' + state.combo + '</strong></div>';
+  }
+
+  function changeMode(lesson, mode) {
     var p = progress(lesson.id);
+    if (p.mode === mode) return;
+    if (p.step > 0 && p.step < lesson.steps.length &&
+        !confirm('Changing mode starts this lesson again from step 1. Change it?')) return;
+    restart(lesson, mode);
+  }
+
+  function restart(lesson, mode) {
+    var p = progress(lesson.id);
+    if (mode) p.mode = mode;
     p.step = 0;
     p.missed = [];
     p.fails = 0;
@@ -599,18 +713,22 @@
         shown.push({ text: hide[index] || text, fresh: index >= freshFrom && index < freshTo });
       });
       var highlighted = C.highlight(shown.map(function (line) { return line.text; }).join('\n')).split('\n');
-      body = '<pre class="code file" id="filecode">' + highlighted.map(function (lineHtml, index) {
+      body = '<pre class="code file' + (lesson.type === 'walk' ? ' copyable' : '') + '" id="filecode">' + highlighted.map(function (lineHtml, index) {
         return '<span class="line' + (shown[index].fresh ? ' fresh' : '') + '">' + (lineHtml || ' ') + '</span>';
       }).join('') + '</pre>';
     }
 
     var tool = toolOf(lesson);
+    var walk = lesson.type === 'walk';
     panel.innerHTML =
-      '<header><div class="filepath"><span class="chip chip-lab">' + esc(lesson.project) + '</span>' +
+      '<header><div class="filepath">' + (walk ? repoChip(lesson.repo) : '<span class="chip chip-lab">' + esc(lesson.project) + '</span>') +
         '<span class="path" title="' + escAttr(lesson.path) + '">' + esc(lesson.path) + '</span></div>' +
-        (lesson.typed && lines.join('').trim() !== '' ? '<button type="button" class="btn small" id="copy-file">Copy the file so far</button>' : '') +
+        (walk ? '<div class="row"><button type="button" class="btn small" id="copy-new"' + (range ? '' : ' disabled') + '>Copy new lines</button>' +
+            '<button type="button" class="btn small ghost" id="copy-all"' + (lines.length ? '' : ' disabled') + '>Copy file so far</button></div>'
+          : lesson.typed && lines.join('').trim() !== '' ? '<button type="button" class="btn small" id="copy-file">Copy the file so far</button>' : '') +
       '</header>' + body +
-      '<p class="panel-note">' + (lesson.typed
+      '<p class="panel-note">' + (walk ? 'This is what your file in ' + tool + ' should look like so far. New lines are highlighted.'
+        : lesson.typed
         ? 'Every step you finish is added here. Copy it into <code>' + esc(lesson.path.split('/').pop()) + '</code> in ' + tool + ' when a step tells you to run it.'
         : 'This is what your file in Visual Studio should look like so far. New lines are highlighted.') +
       (Object.keys(hide).length ? ' Steps you wrote yourself are shown as a comment until your file has been checked.' : '') + '</p>';
@@ -618,6 +736,15 @@
     if (copyFile) {
       copyFile.addEventListener('click', function () {
         copyText(lines.join('\n').replace(/\n+$/, '') + '\n', 'Copied. In ' + tool + ', select everything in the file and paste over it.');
+      });
+    }
+
+    if (walk) {
+      document.getElementById('copy-new').addEventListener('click', function () {
+        copyText(file.lines.slice(range[0], range[1]).join('\n') + '\n', 'New lines copied. Paste them into ' + tool + '.');
+      });
+      document.getElementById('copy-all').addEventListener('click', function () {
+        copyText(lines.join('\n') + '\n', 'File so far copied.');
       });
     }
 
@@ -629,7 +756,24 @@
     }
   }
 
+  function walkIntroHtml(lesson) {
+    var where = lesson.part === 1
+      ? 'In ' + toolOf(lesson) + ', open the <strong>' + esc(lesson.repo) + '</strong> project and create or open <code>' + esc(lesson.path) + '</code>.'
+      : 'Keep going in <code>' + esc(lesson.path.split('/').pop()) + '</code>, right where part ' + (lesson.part - 1) + ' stopped.';
+    var missing = missingBefore(lesson.id);
+    var warning = '';
+    if (missing.length) {
+      var first = COURSE.lessons[missing[0]];
+      warning = '<div class="jumpnote"><strong>You are jumping ahead.</strong> This code builds on ' +
+        (missing.length === 1 ? 'a lesson' : missing.length + ' lessons') + ' you have not finished, starting with ' +
+        '<a href="#/lesson/' + first.id + '">' + esc(first.title) + '</a>. You can do this one now, but your project will not ' +
+        'build until ' + (missing.length === 1 ? 'that is' : 'those are') + ' done.</div>';
+    }
+    return warning + '<div class="intro">' + (lesson.intro ? '<p>' + rich(lesson.intro) + '</p>' : '') + '<p>' + where + '</p></div>';
+  }
+
   function introHtml(lesson) {
+    if (lesson.type === 'walk') return walkIntroHtml(lesson);
     var where = lesson.part > 1
       ? '<p>Keep going in <code>' + esc(lesson.path.split('/').pop()) + '</code>, right where part ' + (lesson.part - 1) + ' stopped.</p>'
       : lesson.steps[0].setup ? ''
@@ -665,12 +809,14 @@
       return;
     }
 
-    html += '<p class="explain">' + rich(step.explain) + '</p>' + pictureHtml(step.img);
+    if (step.kind === 'concept') { renderConcept(lesson, step, html); return; }
+
+    html += '<p class="explain">' + rich(step.explain) + '</p>' + piecesHtml(step.rows) + pictureHtml(step.img) + picturesHtml(step.imgs);
     var tool = toolOf(lesson);
 
     if (step.kind === 'check') {
       html += '<div class="actions"><button type="button" class="btn primary" id="next">Done, keep going</button></div>';
-      card.innerHTML = '<div class="kind kind-check">' + (lesson.typed ? 'Do this in ' + tool : 'Checkpoint') + '</div>' + html;
+      card.innerHTML = '<div class="kind kind-check">' + (lesson.typed && lesson.type !== 'walk' ? 'Do this in ' + tool : 'Checkpoint') + '</div>' + html;
       bindNext(lesson, step);
       return;
     }
@@ -739,15 +885,26 @@
     button.focus();
   }
 
-  // A step of a lab typed on the site (Python and GDScript). The student types the code in the box,
+  // A step typed on the site: labs in Python and GDScript, and every walkthrough. The student types the code in the box,
   // it is checked as they type, and Enter moves on once it matches.
   function renderTypedStep(lesson, p, step, code, html) {
     var card = document.getElementById('stepcard');
-    var hidden = step.faded && !(p.shown && p.shown[p.step]);
+    var walk = lesson.type === 'walk';
+    var memory = walk && p.mode === 'memory';
+    // A walkthrough's code is covered until the student asks for it. A "recall" step is something
+    // they have typed before, and an "apply" step is an idea they have met, used in a new place.
+    var own = walk ? step.recall || '' : '';
+    var hidden = walk ? !run.peeked : step.faded && !(p.shown && p.shown[p.step]);
+    var cover = !walk ? 'Write this one yourself, from the description.'
+      : own === 'recall' ? 'You have written this before. Write it from the description.'
+      : own === 'apply' ? 'You know the idea. Work out the code from the description.'
+      : memory ? 'Hidden. Type it from memory.' : 'Work it out from the description, then type it.';
+    // Python and GDScript count indentation, so the box helps with it.
+    var indents = lesson.lang === 'py' || lesson.lang === 'gd';
     html +=
       '<div class="targetwrap' + (hidden ? ' hidden' : '') + '" id="targetwrap"><pre class="code target" id="target">' + C.highlight(code) + '</pre>' +
-        '<div class="veil"><span>Write this one yourself, from the description.</span>' +
-        '<button type="button" class="btn small" id="peek">Show me the code</button></div></div>' +
+        '<div class="veil"><span>' + cover + '</span>' +
+        '<button type="button" class="btn small" id="peek">' + (!walk ? 'Show me the code' : own ? 'Show the code' : 'Peek') + '</button></div></div>' +
       '<label class="visually-hidden" for="input">Type the code for this step</label>' +
       '<div class="editor" id="editor"><pre class="code mirror" id="mirror" aria-hidden="true"></pre>' +
         '<textarea id="input" rows="1" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" ' +
@@ -759,8 +916,10 @@
         (step.hint ? '<button type="button" class="btn" id="show-hint">Hint</button>' : '') +
         '<button type="button" class="btn ghost" id="fill">Stuck? Fill it in</button>' +
       '</div>' +
-      '<p class="tip muted">Spaces inside a line do not matter. New lines and indentation do: press <kbd>Tab</kbd> to indent a line.</p>';
-    card.innerHTML = '<div class="kind kind-type">' + (step.faded ? 'Write this' : 'Type this') + '</div>' + html;
+      (indents ? '<p class="tip muted">Spaces inside a line do not matter. New lines and indentation do: press <kbd>Tab</kbd> to indent a line.</p>'
+        : memory ? '' : '<p class="tip muted">Spacing and line breaks do not matter here. ' + toolOf(lesson) + ' can tidy them (Reformat Code).</p>');
+    card.innerHTML = '<div class="kind kind-type">' + (own === 'recall' ? 'Write this yourself' : own === 'apply' ? 'Use what you know' : step.faded ? 'Write this' : 'Type this') +
+      (memory && !own ? ' · Memory mode' : '') + '</div>' + html;
 
     var expected = C.tokenize(code);
     var expectedLines = code.split('\n').length;
@@ -828,13 +987,14 @@
       var lineStart = input.value.lastIndexOf('\n', start - 1) + 1;
       var before = input.value.slice(lineStart, start);
       if (event.key === 'Tab' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        if (event.shiftKey && !indents) return;   // leaves the box, as Shift+Tab does anywhere else
         event.preventDefault();
         if (!event.shiftKey) replaceRange(start, end, unit);
         else if (before.slice(-unit.length) === unit && before.trim() === '') replaceRange(start - unit.length, end, '');
         return;
       }
       // Backspace in the indentation removes one whole level, the way a code editor does.
-      if (event.key === 'Backspace' && start === end && unit.length > 1 && before !== '' && before.trim() === '' && before.slice(-unit.length) === unit) {
+      if (event.key === 'Backspace' && indents && start === end && unit.length > 1 && before !== '' && before.trim() === '' && before.slice(-unit.length) === unit) {
         event.preventDefault();
         replaceRange(start - unit.length, end, '');
         return;
@@ -849,7 +1009,7 @@
         // one level deeper after a line that ends with a colon.
         var line = input.value.slice(lineStart, start);
         var indent = line.match(/^[ \t]*/)[0];
-        if (/:\s*(#.*)?$/.test(line)) indent += unit;
+        if (indents && /:\s*(#.*)?$/.test(line)) indent += unit;
         replaceRange(start, end, '\n' + indent);
         return;
       }
@@ -861,10 +1021,16 @@
       finishStep(lesson, step, { typed: true, clean: false, filled: true, code: code });
     });
     document.getElementById('peek').addEventListener('click', function () {
-      if (!p.shown) p.shown = {};
-      p.shown[p.step] = true;
-      run.missedThisStep = true;
-      save();
+      if (walk) {
+        run.peeked = true;
+        // Peeking is free on an ordinary step. It counts against a recall, apply or memory step.
+        if (own || memory) run.missedThisStep = true;
+      } else {
+        if (!p.shown) p.shown = {};
+        p.shown[p.step] = true;
+        run.missedThisStep = true;
+        save();
+      }
       wrap.classList.remove('hidden');
       input.focus();
     });
@@ -887,29 +1053,44 @@
     var index = p.step;
     var typed = outcome && outcome.typed;
 
-    // A little XP for each step, paid once. In a pasted lab the typing is paid for when the file
-    // checks out. In a lab typed on the site it is paid for here, line by line.
+    var walk = lesson.type === 'walk';
+    var mode = walk ? p.mode : 'guided';
+
+    // A little XP for each step, paid once (once per mode in a walkthrough). In a pasted lab the
+    // typing is paid for when the file checks out. Code typed on the site is paid for here, line by line.
     var xp = 0;
-    var first = index >= p.earned.guided;
+    var first = index >= p.earned[mode];
     if (first) {
-      p.earned.guided = index + 1;
+      p.earned[mode] = index + 1;
       xp = step.kind === 'task' ? 30 : step.kind === 'check' ? 5 : 3;
     }
     if (typed) {
       var lines = typedLineCount(outcome.code);
       if (!outcome.clean && p.missed.indexOf(index) === -1) p.missed.push(index);
-      if (first && !outcome.filled) {
+      if (walk) {
+        state.combo = outcome.clean ? state.combo + 1 : 0;
+        state.bestCombo = Math.max(state.bestCombo, state.combo);
+        if (state.combo >= 10) awardBadge('combo-10');
+        if (state.combo >= 25) awardBadge('combo-25');
+        if (outcome.filled) xp = 0;
+      }
+      if (!outcome.filled && first) {
         xp = 10 * Math.min(lines, 4);
         if (outcome.clean) xp = Math.round(xp * 1.5);
+        if (mode === 'memory') xp = Math.round(xp * 1.5);
+      }
+      // Typing a walkthrough again is practice too, so its lines count each time.
+      if (!outcome.filled && (first || walk)) {
         state.lines += lines;
         awardBadge('first-line');
         if (state.lines >= 100) awardBadge('lines-100');
         if (state.lines >= 500) awardBadge('lines-500');
         if (state.lines >= 1000) awardBadge('lines-1000');
       }
-      if (xp > 0) toast('+' + xp + ' XP');
-      run.missedThisStep = false;
+      if (xp > 0) toast('+' + xp + ' XP' + (walk && outcome.clean && state.combo >= 3 ? ' · combo ' + state.combo : ''));
     }
+    run.missedThisStep = false;
+    run.peeked = false;
     addXp(xp);
     run.runXp += xp;
 
@@ -1034,9 +1215,18 @@
     return lesson.steps.filter(function (step, index) { return step.faded && !(p.shown && p.shown[index]); }).length;
   }
 
+  // The share of a walkthrough's typed steps that were right the first time.
+  var CLEAN_TARGET = 0.9;
+  function cleanShare(lesson, p) {
+    var typed = lesson.steps.filter(function (s) { return s.kind === 'type'; }).length;
+    return typed === 0 ? 1 : 1 - p.missed.length / typed;
+  }
+
   // Three stars for a file that matched on the first check with no code looked up.
   // Two for up to two misses and two looks. One after that.
   function labStars(p, lesson) {
+    // A walkthrough: one star for finishing, two for nine typed steps in ten clean, three for that in Memory mode.
+    if (lesson && lesson.type === 'walk') return cleanShare(lesson, p) < CLEAN_TARGET ? 1 : p.mode === 'memory' ? 3 : 2;
     if (lesson && lesson.typed) {
       // Typed on the site: three stars when at least nine steps in ten were right the first time.
       var typedSteps = lesson.steps.filter(function (step) { return step.kind === 'type'; }).length;
@@ -1158,6 +1348,240 @@
     });
     var next = document.getElementById('next-lesson');
     if (next) next.focus();
+  }
+
+  function renderWalkFinished(lesson, p) {
+    var card = document.getElementById('stepcard');
+    var stars = run.finishedStars || p.stars;
+    var clean = cleanShare(lesson, p);
+    var nextId = ORDER[ORDER.indexOf(lesson.id) + 1];
+    var advice = '';
+    if (p.stars < 2) advice = 'For two stars, replay it with at least ' + Math.round(CLEAN_TARGET * 100) + '% of the typed steps clean: no wrong Enter, no fill-in.';
+    else if (p.stars < 3) advice = 'For three stars, do the same in Memory mode.';
+
+    card.innerHTML =
+      '<div class="kind kind-done">Lesson complete</div>' +
+      '<div class="finish">' + starsHtml(stars) +
+      '<h2>' + esc(lesson.title) + '</h2>' +
+      '<dl class="stats">' +
+        '<div><dt>Clean steps</dt><dd>' + Math.round(clean * 100) + '%</dd></div>' +
+        '<div><dt>XP this run</dt><dd>' + (run.runXp || 0) + '</dd></div>' +
+        '<div><dt>Best</dt><dd>' + starsHtml(p.stars) + '</dd></div>' +
+      '</dl>' +
+      '<p>Check that your file in ' + toolOf(lesson) + ' matches the panel on the right before moving on.</p>' +
+      (advice ? '<p class="muted">' + advice + '</p>' : '') +
+      '<div class="actions">' +
+        (nextId ? '<a class="btn primary" id="next-lesson" href="#/lesson/' + nextId + '">Next lesson</a>' : '<a class="btn primary" href="#/">Back to the map</a>') +
+        '<button type="button" class="btn" id="replay-memory">Replay in Memory mode</button>' +
+        '<button type="button" class="btn ghost" id="replay-guided">Replay guided</button>' +
+      '</div></div>';
+    document.getElementById('replay-memory').addEventListener('click', function () { restart(lesson, 'memory'); });
+    document.getElementById('replay-guided').addEventListener('click', function () { restart(lesson, 'guided'); });
+    var next = document.getElementById('next-lesson');
+    if (next) next.focus();
+  }
+
+  // ---------- Concept steps: an idea taught with text, pictures, samples and questions ----------
+
+  var ASK_TRIES = 2;   // wrong tries on a question before its answer is shown
+
+  function squashAnswer(text) {
+    return String(text).replace(/\s+/g, '');
+  }
+
+  function typedRight(block, value) {
+    var typed = squashAnswer(value);
+    return block.accept.some(function (answer) {
+      var want = squashAnswer(answer.text);
+      return answer.ci ? want.toLowerCase() === typed.toLowerCase() : want === typed;
+    });
+  }
+
+  function askHtml(block, n) {
+    var label = 'ask-' + n + '-q';
+    var html = '<section class="ask" data-ask="' + n + '"><div class="ask-kind">' +
+      (block.options ? 'Question' : block.accept ? 'Type the answer' : block.order ? 'Put in order' : 'Match them up') + '</div>' +
+      '<p class="ask-q" id="' + label + '">' + rich(block.q) + '</p>';
+    if (block.options) {
+      html += '<div class="ask-options" role="group" aria-labelledby="' + label + '">' + block.options.map(function (option, at) {
+        return '<button type="button" class="ask-option" data-option="' + at + '"><span class="ask-mark" aria-hidden="true"></span>' +
+          '<span>' + rich(option) + '</span></button>';
+      }).join('') + '</div>';
+    } else if (block.accept) {
+      html += '<div class="ask-typed"><input type="text" class="ask-input" aria-labelledby="' + label + '" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">' +
+        '<button type="button" class="btn" data-ask-check>Check</button></div>';
+    } else {
+      html += '<div class="ask-body" role="group" aria-labelledby="' + label + '"></div>' +
+        '<div class="actions"><button type="button" class="btn" data-ask-check>Check</button></div>';
+    }
+    return html + '<p class="feedback" role="status"></p></section>';
+  }
+
+  // Makes one question work. settled() is called once, when it is answered right or its answer
+  // has been shown after too many wrong tries.
+  function bindAsk(section, block, settled) {
+    var feedback = section.querySelector('.feedback');
+    var tries = 0;
+    var done = false;
+
+    function say(kind, lead, more) {
+      feedback.className = 'feedback ' + kind;
+      feedback.innerHTML = '<strong>' + lead + '</strong>' + (more ? ' <span class="ask-why">' + more + '</span>' : '');
+    }
+
+    function finish(right, shownAnswer) {
+      done = true;
+      section.classList.add(right ? 'right' : 'revealed');
+      Array.prototype.forEach.call(section.querySelectorAll('button, input, select'), function (control) { control.disabled = true; });
+      var why = block.explain ? rich(block.explain) : '';
+      if (right) say('good', tries ? 'That is it.' : 'Correct.', why);
+      else say('shown', shownAnswer, why);
+      settled();
+    }
+
+    // A wrong try. After the last one, reveal() shows the answer and returns the words for it.
+    function wrong(message, reveal) {
+      tries++;
+      if (tries >= ASK_TRIES) finish(false, reveal());
+      else say('bad', message);
+    }
+
+    if (block.options) {
+      var buttons = section.querySelectorAll('.ask-option');
+      Array.prototype.forEach.call(buttons, function (button) {
+        button.addEventListener('click', function () {
+          if (done || button.getAttribute('aria-disabled') === 'true') return;
+          var at = Number(button.getAttribute('data-option'));
+          if (at === block.answer) {
+            button.classList.add('right');
+            finish(true);
+            return;
+          }
+          button.classList.add('wrong');
+          button.setAttribute('aria-disabled', 'true');
+          wrong('Not that one. Try again.', function () {
+            buttons[block.answer].classList.add('right');
+            return 'Not that one. The answer is marked.';
+          });
+        });
+      });
+      return;
+    }
+
+    if (block.accept) {
+      var input = section.querySelector('.ask-input');
+      var checkTyped = function () {
+        if (done) return;
+        if (input.value.trim() === '') { say('ok', 'Type an answer first.'); return; }
+        if (typedRight(block, input.value)) { input.classList.add('right'); finish(true); return; }
+        input.classList.add('wrong');
+        wrong('Not quite. Check the spelling and punctuation, then try again.', function () {
+          return 'The answer is <code>' + esc(block.accept[0].text) + '</code>.';
+        });
+      };
+      input.addEventListener('input', function () { input.classList.remove('wrong'); });
+      input.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); checkTyped(); }
+      });
+      section.querySelector('[data-ask-check]').addEventListener('click', checkTyped);
+      return;
+    }
+
+    // Put in order, or match. Both work with the keyboard and on a touch screen: buttons and
+    // menus, no dragging.
+    var body = section.querySelector('.ask-body');
+    var ordering = !!block.order;
+    var items = ordering ? shuffled(block.order) : null;
+    var choices = ordering ? null : shuffled(block.pairs.map(function (pair) { return pair[1]; }));
+    var picked = ordering ? null : block.pairs.map(function () { return ''; });
+    var marks = null;   // after a check: which rows are right
+    var n = section.getAttribute('data-ask');
+
+    function draw() {
+      if (ordering) {
+        body.innerHTML = '<ol class="arrange">' + items.map(function (item, at) {
+          return '<li class="' + (marks ? (marks[at] ? 'right' : 'wrong') : '') + '"><span class="arrange-text">' + rich(item) + '</span>' +
+            '<span class="arrange-move">' +
+            '<button type="button" class="btn small" data-up="' + at + '"' + (at === 0 || done ? ' disabled' : '') + ' aria-label="Move up: ' + escAttr(item) + '">▲</button>' +
+            '<button type="button" class="btn small" data-down="' + at + '"' + (at === items.length - 1 || done ? ' disabled' : '') + ' aria-label="Move down: ' + escAttr(item) + '">▼</button>' +
+            '</span></li>';
+        }).join('') + '</ol>';
+      } else {
+        body.innerHTML = '<ul class="arrange match">' + block.pairs.map(function (pair, at) {
+          var id = 'match-' + n + '-' + at;
+          return '<li class="' + (marks ? (marks[at] ? 'right' : 'wrong') : '') + '"><label for="' + id + '" class="arrange-text">' + rich(pair[0]) + '</label>' +
+            '<select id="' + id + '" data-match="' + at + '"' + (done ? ' disabled' : '') + '><option value="">Choose…</option>' +
+            choices.map(function (choice) {
+              return '<option' + (picked[at] === choice ? ' selected' : '') + '>' + esc(choice) + '</option>';
+            }).join('') + '</select></li>';
+        }).join('') + '</ul>';
+      }
+      Array.prototype.forEach.call(body.querySelectorAll('[data-up], [data-down]'), function (button) {
+        button.addEventListener('click', function () {
+          var up = button.hasAttribute('data-up');
+          var at = Number(button.getAttribute(up ? 'data-up' : 'data-down'));
+          var to = up ? at - 1 : at + 1;
+          var keep = items[at]; items[at] = items[to]; items[to] = keep;
+          marks = null;
+          draw();
+          var again = body.querySelector('[data-' + (up ? 'up' : 'down') + '="' + to + '"]');
+          if (again && !again.disabled) again.focus();
+          else body.querySelector('[data-' + (up ? 'down' : 'up') + '="' + to + '"]').focus();
+        });
+      });
+      Array.prototype.forEach.call(body.querySelectorAll('[data-match]'), function (select) {
+        select.addEventListener('change', function () { picked[Number(select.getAttribute('data-match'))] = select.value; });
+      });
+    }
+
+    section.querySelector('[data-ask-check]').addEventListener('click', function () {
+      if (done) return;
+      if (!ordering && picked.some(function (choice) { return choice === ''; })) {
+        say('ok', 'Choose a match for every row first.');
+        return;
+      }
+      marks = ordering
+        ? items.map(function (item, at) { return item === block.order[at]; })
+        : block.pairs.map(function (pair, at) { return picked[at] === pair[1]; });
+      var right = marks.filter(Boolean).length;
+      if (right === marks.length) { done = true; draw(); finish(true); return; }
+      draw();
+      wrong(right + ' of ' + marks.length + ' ' + (ordering ? 'are in the right place' : 'are matched correctly') + '. Fix the ones marked and check again.', function () {
+        if (ordering) items = block.order.slice();
+        else picked = block.pairs.map(function (pair) { return pair[1]; });
+        marks = null;
+        done = true;
+        draw();
+        return ordering ? 'Not quite. This is the right order.' : 'Not quite. These are the right matches.';
+      });
+    });
+    draw();
+  }
+
+  function renderConcept(lesson, step, introPart) {
+    var card = document.getElementById('stepcard');
+    var asks = step.blocks.filter(function (block) { return block.t === 'ask'; });
+    card.innerHTML = '<div class="kind kind-concept">New idea</div>' + introPart +
+      '<article class="concept"><h2>' + rich(step.title) + '</h2>' + blocksHtml(step.blocks) + '</article>' +
+      '<div class="actions"><button type="button" class="btn primary" id="next"' + (asks.length ? ' disabled' : '') + '>Continue</button></div>' +
+      (asks.length ? '<p class="tip muted" id="concept-wait">' + (asks.length === 1 ? 'Answer the question to continue.' : 'Answer all ' + asks.length + ' questions to continue.') + '</p>' : '');
+
+    var next = document.getElementById('next');
+    var left = asks.length;
+    next.addEventListener('click', function () { finishStep(lesson, step); });
+    Array.prototype.forEach.call(card.querySelectorAll('.ask'), function (section, at) {
+      bindAsk(section, asks[at], function () {
+        left--;
+        if (left > 0) return;
+        next.disabled = false;
+        document.getElementById('concept-wait').hidden = true;
+        // The controls of the question just answered are switched off, so move the keyboard on.
+        next.focus({ preventScroll: true });
+      });
+    });
+    // A new concept starts at its top, even when the last step was left by a button far down the page.
+    if (card.getBoundingClientRect().top < 0) window.scrollTo(0, 0);
+    if (!asks.length) next.focus({ preventScroll: true });
   }
 
   // ---------- Shared by readings and knowledge checks ----------
@@ -1477,7 +1901,7 @@
   }
 
   function refreshGrades(force) {
-    if (!remoteScoring()) return Promise.resolve();
+    if (!GRADED || !remoteScoring()) return Promise.resolve();
     if (!force && Date.now() - gradesCheckedAt < 30000) return Promise.resolve();
     gradesCheckedAt = Date.now();
     var uid = account.uid;
@@ -2126,7 +2550,29 @@
       (lesson.category ? ' · ' + esc(lesson.category) : '') + '</div>' + rubricHtml(lesson, null) + KEY_NOTE + '</section>';
   }
 
+  // Every step of a walkthrough, with its code and the answers to its questions showing.
+  function readWalkHtml(lesson) {
+    var html = lesson.intro ? '<div class="intro"><p>' + rich(lesson.intro) + '</p></div>' : '';
+    lesson.steps.forEach(function (step, index) {
+      var name = step.kind === 'concept' ? 'New idea' : step.kind === 'check' ? 'Checkpoint' : step.kind === 'given' ? 'Copy this in'
+        : step.recall === 'recall' ? 'Write this yourself' : step.recall === 'apply' ? 'Use what you know' : 'Type this';
+      html += '<section class="stepcard read-step"><div class="kind kind-' + step.kind + '">Step ' + (index + 1) + ' · ' + name + '</div>';
+      if (step.kind === 'concept') {
+        html += '<article class="concept"><h2>' + rich(step.title) + '</h2>' + step.blocks.map(function (block) {
+          return block.t === 'ask' ? readAnswerHtml(Object.assign({}, block, { q: [{ t: 'p', text: block.q }] }), 'Question') : blocksHtml([block]);
+        }).join('') + '</article>';
+      } else {
+        html += '<p class="explain">' + rich(step.explain) + '</p>' + piecesHtml(step.rows) + picturesHtml(step.imgs) +
+          (step.kind === 'check' ? '' : '<pre class="code sample">' + checkerFor(lesson.lang).highlight(stepCode(lesson, step)) + '</pre>') +
+          (step.hint ? '<p class="hint"><strong>Hint:</strong> ' + rich(step.hint) + '</p>' : '');
+      }
+      html += '</section>';
+    });
+    return html;
+  }
+
   function readLessonHtml(lesson) {
+    if (lesson.type === 'walk') return readWalkHtml(lesson);
     if (lesson.type === 'read') return readReadingHtml(lesson);
     if (lesson.type === 'quiz') return readQuizHtml(lesson);
     if (lesson.type === 'build') return readBuildHtml(lesson);
@@ -2169,11 +2615,11 @@
     var after = at >= 0 && at < list.length - 1 ? list[at + 1] : null;
     var nav = '<nav class="read-nav" aria-label="Move through the read-through">' +
       (before ? '<a class="btn small" href="' + address(before) + '">← ' + esc(before.title) + '</a>' : '<span></span>') +
-      '<select class="read-pick" aria-label="Choose a module or an activity">' + modules.map(function (q) {
-        return '<optgroup label="' + escAttr(q.title) + '"><option value="' + escAttr(address(q)) + '"' + (q === quest ? ' selected' : '') + '>Whole module: ' + esc(q.title) + '</option>' +
+      '<select class="read-pick" aria-label="Choose what to read">' + modules.map(function (q) {
+        return '<optgroup label="' + escAttr(q.title) + '"><option value="' + escAttr(address(q)) + '"' + (q === quest ? ' selected' : '') + '>Whole ' + WORDS.group + ': ' + esc(q.title) + '</option>' +
           q.lessons.map(function (lessonId) {
             var other = COURSE.lessons[lessonId];
-            return '<option value="' + escAttr(address(other)) + '"' + (other === lesson ? ' selected' : '') + '>' + TYPE_NAMES[other.type] + ': ' + esc(other.title) + '</option>';
+            return '<option value="' + escAttr(address(other)) + '"' + (other === lesson ? ' selected' : '') + '>' + (other.type === 'walk' ? '' : TYPE_NAMES[other.type] + ': ') + esc(other.title) + '</option>';
           }).join('') + '</optgroup>';
       }).join('') + '</select>' +
       (after ? '<a class="btn small" href="' + address(after) + '">' + esc(after.title) + ' →</a>' : '<span></span>') + '</nav>';
@@ -2182,19 +2628,19 @@
     document.title = 'Read: ' + title + ' · ' + SITE;
     var html = '<div class="lesson-head"><a class="back" href="#/">← Map</a>' +
       '<div class="lesson-title"><h1>' + esc(title) + '</h1><span class="muted">' +
-        (quest ? 'Read-through · whole module · ' + lessons.length + ' activit' + (lessons.length === 1 ? 'y' : 'ies')
-          : typeChip(lesson.type) + ' Read-through · ' + (lesson.points ? lesson.points + ' points' : 'not graded')) + '</span></div>' +
-      (lesson && home ? '<a class="btn small" href="' + address(home) + '">Read the whole module</a>' : '') +
+        (quest ? 'Read-through · whole ' + WORDS.group + ' · ' + lessons.length + ' ' + (lessons.length === 1 ? WORDS.item : WORDS.items)
+          : lessonChip(lesson) + ' Read-through · ' + (lesson.type === 'walk' ? lesson.steps.length + ' steps · ' + esc(lesson.path) : lesson.points ? lesson.points + ' points' : 'not graded')) + '</span></div>' +
+      (lesson && home ? '<a class="btn small" href="' + address(home) + '">Read the whole ' + WORDS.group + '</a>' : '') +
       '<a class="btn small" href="' + (lesson ? '#/lesson/' + lesson.id : '#/') + '">Open as a student</a></div>' +
       '<p class="read-banner">Teacher read-through. Every answer the site holds is showing. Nothing here is typed, answered or handed in, and reading it does not change anyone\'s progress or grades.</p>' +
       nav;
 
     if (quest) {
       html += (quest.blurb ? '<p class="blurb">' + esc(quest.blurb) + '</p>' : '') +
-        (quest.waiting ? '<p class="muted">' + quest.waiting + ' more in this module could not be loaded.</p>' : '');
+        (quest.waiting ? '<p class="muted">' + quest.waiting + ' more in this ' + WORDS.group + ' could not be loaded.</p>' : '');
       lessons.forEach(function (one, index) {
         html += '<section class="read-lesson"><header class="read-lesson-head"><h2>' + (index + 1) + '. ' + esc(one.title) + '</h2>' +
-          typeChip(one.type) + '<span class="muted">' + (one.points ? one.points + ' points' : 'Not graded') + '</span>' +
+          lessonChip(one) + '<span class="muted">' + (one.type === 'walk' ? one.steps.length + ' steps' : one.points ? one.points + ' points' : 'Not graded') + '</span>' +
           '<a class="btn small ghost" href="#/lesson/' + one.id + '">Open as a student</a></header>' + readLessonHtml(one) + '</section>';
       });
     } else {
@@ -2266,28 +2712,28 @@
       SITE + ' progress report',
       'Name: ' + (state.name || '(not set)'),
       'Date: ' + today(),
-      'Level ' + info.number + ' (' + info.name + '), ' + state.xp + ' XP, ' + state.lines + ' lines typed',
+      'Level ' + info.number + ' (' + info.name + '), ' + state.xp + ' XP, ' + state.lines + ' lines typed' + (state.bestCombo ? ', best combo ' + state.bestCombo : ''),
       ''
     ];
     COURSE.quests.forEach(function (quest) {
       if (quest.soon) return;
       var done = quest.lessons.filter(function (id) { return peekProgress(id).done; }).length;
-      lines.push(quest.title + ': ' + done + '/' + quest.lessons.length + ' activities');
+      lines.push(quest.title + ': ' + done + '/' + quest.lessons.length + ' ' + WORDS.items);
       quest.lessons.forEach(function (id) {
         var p = peekProgress(id);
         var lesson = COURSE.lessons[id];
         var got = earnedPoints(lesson, p);
         var status = lesson.type === 'quiz' ? (got === null ? 'not taken' : fmtPoints(got) + '/' + lesson.points + ' points, ' + p.attempts.length + ' attempt' + (p.attempts.length === 1 ? '' : 's'))
           : lesson.type === 'build' ? buildStatus(lesson, p)
-          : p.done ? (lesson.type === 'lab' ? 'finished, ' + p.stars + '/3 stars' : 'read')
+          : p.done ? (hasStars(lesson) ? 'finished, ' + p.stars + '/3 stars' : 'read')
           : (p.step > 0 ? 'step ' + p.step + ' of ' + lesson.steps.length : 'not started');
-        lines.push('  ' + TYPE_NAMES[lesson.type] + ' - ' + lesson.title + ': ' + status);
+        lines.push('  ' + (lesson.type === 'walk' ? '' : TYPE_NAMES[lesson.type] + ' - ') + lesson.title + ': ' + status);
       });
     });
     var badges = BADGES.filter(function (b) { return state.badges[b.id]; }).map(function (b) { return b.name; });
     lines.push('', 'Badges: ' + (badges.length ? badges.join(', ') : 'none yet'));
     var body = lines.join('\n');
-    return body + '\nCheck code: ' + checksum(body + '|7253');
+    return body + '\nCheck code: ' + checksum(body + '|' + (CONFIG.reportCode || '7253'));
   }
 
   var dialog = document.getElementById('dialog');
@@ -2462,7 +2908,7 @@
     ORDER.forEach(function (id) {
       var p = peekProgress(id);
       if (p.done) done++;
-      if (COURSE.lessons[id].type === 'lab') stars += p.stars;
+      if (hasStars(COURSE.lessons[id])) stars += p.stars;
     });
     return {
       uid: account.uid, name: state.name || account.name, email: account.email,
@@ -2680,10 +3126,11 @@
 
       var html = '<section class="classview"><header><h1>Class progress</h1>' +
         '<span class="muted">' + records.length + ' student' + (records.length === 1 ? '' : 's') + '</span>' +
-        '<a class="btn small" href="#/handins">Hand-ins to score</a>' +
+        (GRADED ? '<a class="btn small" href="#/handins">Hand-ins to score</a>' : '') +
         '<button type="button" class="btn small" id="class-refresh">Refresh</button></header>' +
         '<div class="tablewrap"><table><thead><tr><th scope="col">Student</th><th scope="col">Level</th>' +
-        '<th scope="col" class="num">XP</th><th scope="col" class="num">Activities</th><th scope="col" class="num" title="Points recorded by the grading job">Graded points</th><th scope="col" class="num">Lab stars</th>';
+        '<th scope="col" class="num">XP</th><th scope="col" class="num">' + capital(WORDS.items) + '</th>' +
+        (GRADED ? '<th scope="col" class="num" title="Points recorded by the grading job">Graded points</th>' : '') + '<th scope="col" class="num">' + (GRADED ? 'Lab stars' : 'Stars') + '</th>';
       quests.forEach(function (quest, index) {
         html += '<th scope="col" class="num" title="' + escAttr(quest.title) + '">Q' + (index + 1) + '</th>';
       });
@@ -2698,7 +3145,7 @@
           '<td>' + info.number + ' ' + esc(info.name) + '</td>' +
           '<td class="num">' + (record.xp || 0).toLocaleString() + '</td>' +
           '<td class="num">' + (record.lessonsDone || 0) + ' / ' + ORDER.length + '</td>' +
-          '<td class="num">' + gradedPoints(results[3][record.uid]) + '</td>' +
+          (GRADED ? '<td class="num">' + gradedPoints(results[3][record.uid]) + '</td>' : '') +
           '<td class="num">' + (record.stars || 0) + '</td>';
         quests.forEach(function (quest) {
           var done = quest.lessons.filter(function (id) { return lessons[id] && lessons[id].done; }).length;
@@ -2707,7 +3154,7 @@
         html += '<td class="num">' + (record.lines || 0).toLocaleString() + '</td>' +
           '<td>' + (seen ? esc(seen.toLocaleDateString() + ' ' + seen.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })) : '') + '</td></tr>';
 
-        html += '<tr class="detail" id="detail-' + row + '" hidden><td colspan="' + (8 + quests.length) + '">';
+        html += '<tr class="detail" id="detail-' + row + '" hidden><td colspan="' + ((GRADED ? 8 : 7) + quests.length) + '">';
         quests.forEach(function (quest) {
           html += '<h3>' + esc(quest.title) + '</h3><ul>';
           quest.lessons.forEach(function (id) {
@@ -2717,18 +3164,18 @@
             var status = !p ? '<span class="muted">not started</span>'
               : lesson.type === 'quiz' ? (got === null ? '<span class="muted">started</span>' : fmtPoints(got) + ' / ' + lesson.points + ' <span class="muted">(' + p.attempts.length + ' attempt' + (p.attempts.length === 1 ? '' : 's') + ')</span>')
               : lesson.type === 'build' ? '<span class="muted">' + buildStatus(lesson, p) + '</span>'
-              : p.done ? (lesson.type === 'lab' ? starsHtml(p.stars || 0) : '<span class="muted">read</span>')
+              : p.done ? (hasStars(lesson) ? starsHtml(p.stars || 0) : '<span class="muted">read</span>')
               : '<span class="muted">step ' + p.step + ' of ' + lesson.steps.length + '</span>';
-            html += '<li>' + TYPE_NAMES[lesson.type] + ': ' + esc(lesson.title) + ' ' + status + '</li>';
+            html += '<li>' + (lesson.type === 'walk' ? '' : TYPE_NAMES[lesson.type] + ': ') + esc(lesson.title) + ' ' + status + '</li>';
           });
           html += '</ul>';
         });
         html += '</td></tr>';
       });
       html += '</tbody></table></div>' +
-        '<p class="muted">Q1 to Q' + quests.length + ' are the modules in map order: ' +
+        '<p class="muted">Q1 to Q' + quests.length + ' are the ' + WORDS.groups + ' in map order: ' +
         quests.map(function (quest, index) { return 'Q' + (index + 1) + ' ' + esc(quest.title); }).join(', ') +
-        '. Select a name for the activity-by-activity view.</p></section>';
+        '. Select a name to see every ' + WORDS.item + '.</p></section>';
       if (records.length === 0) html = '<p class="empty">No students have signed in yet.</p>';
 
       var signedIn = {};
@@ -2752,10 +3199,11 @@
 
       var published = results[2];
       html += '<section class="classlist"><h2>Course content</h2><p>' + (published
-        ? 'Students currently get the content published ' + esc(new Date(published.publishedAt).toLocaleString()) + '.'
+        ? 'Students currently get the content published ' + esc(new Date(published.publishedAt).toLocaleString()) +
+          (sourcesText(published.sources) ? ', built from ' + sourcesText(published.sources) : '') + '.'
         : 'Nothing is published yet, so students see an empty site.') + '</p>';
       if (localCourse) {
-        html += '<p>This computer has the content built ' + esc(COURSE.builtAt || '') + '.</p>' +
+        html += '<p>This computer has the content built ' + esc(COURSE.builtAt || '') + (sourcesText(COURSE.sources) ? ' from ' + sourcesText(COURSE.sources) : '') + '.</p>' +
           '<div class="actions"><button type="button" class="btn primary" id="publish-course">Publish to the class</button></div>';
       } else {
         html += '<p class="muted">To publish new content, run <code>node tools/publish.mjs</code> followed by the course id on the computer that has the content files.</p>';
@@ -2766,7 +3214,7 @@
       var assigned = results[4];
       if (assigned) {
         html += '<section class="classlist assign"><h2>Assign work</h2>' +
-          '<p>Students see only what is ticked here. A change is saved as soon as you make it, and students get it the next time they load the page. Taking an activity back hides it but keeps any work already done on it.</p>';
+          '<p>Students see only what is ticked here. A change is saved as soon as you make it, and students get it the next time they load the page. Taking work back hides it but keeps any work already done on it.</p>';
         COURSE.quests.forEach(function (quest) {
           if (quest.soon) return;
           var known = quest.lessons.filter(function (id) { return id in assigned; });
@@ -2774,14 +3222,14 @@
           html += '<details' + (on > 0 && on < known.length ? ' open' : '') + '><summary><strong>' + esc(quest.title) + '</strong> ' +
             '<span class="muted">' + on + ' of ' + known.length + ' assigned</span></summary>';
           if (!known.length) {
-            html += '<p class="muted">Nothing in this module is published yet.</p>';
+            html += '<p class="muted">Nothing in this ' + WORDS.group + ' is published yet.</p>';
           } else {
             html += '<div class="actions"><button type="button" class="btn small" data-assign-all="' + escAttr(quest.id) + '">Assign all</button>' +
               '<button type="button" class="btn small ghost" data-assign-none="' + escAttr(quest.id) + '">Take all back</button></div><ul>';
             known.forEach(function (id) {
               var lesson = COURSE.lessons[id];
               html += '<li><label><input type="checkbox" data-assign="' + escAttr(id) + '"' + (assigned[id] ? ' checked' : '') + '> ' +
-                typeChip(lesson.type) + ' ' + esc(lesson.title) + '</label></li>';
+                lessonChip(lesson) + ' ' + esc(lesson.title) + '</label></li>';
             });
             html += '</ul>';
           }
@@ -2794,8 +3242,17 @@
 
       function assign(ids, open) {
         if (!ids.length) return;
-        Cloud.setAssigned(ids, open).then(function () {
-          toast(open ? (ids.length === 1 ? 'Assigned.' : 'Assigned ' + ids.length + ' activities.') : (ids.length === 1 ? 'Taken back.' : 'Took back ' + ids.length + ' activities.'));
+        // A walkthrough's source file goes to students while any of its lessons is assigned.
+        var fileOpen = {};
+        ids.forEach(function (id) {
+          var fileId = COURSE.lessons[id].fileId;
+          if (COURSE.lessons[id].type !== 'walk') return;
+          fileOpen[fileId] = open || Object.keys(assigned).some(function (other) {
+            return assigned[other] && ids.indexOf(other) === -1 && COURSE.lessons[other] && COURSE.lessons[other].fileId === fileId;
+          });
+        });
+        Cloud.setAssigned(ids, open, fileOpen).then(function () {
+          toast(open ? (ids.length === 1 ? 'Assigned.' : 'Assigned ' + ids.length + ' ' + WORDS.items + '.') : (ids.length === 1 ? 'Taken back.' : 'Took back ' + ids.length + ' ' + WORDS.items + '.'));
           ids.forEach(function (id) { assigned[id] = open; });
           var openNow = Array.prototype.map.call(app.querySelectorAll('.assign details[open] [data-assign-all]'), function (b) { return b.getAttribute('data-assign-all'); });
           var top = window.scrollY;
@@ -3055,6 +3512,8 @@
     if (!img || img.tagName !== 'IMG' || !img.parentNode || !img.parentNode.classList.contains('shot')) return;
     var box = document.createElement('div');
     box.className = 'shot-todo';
+    box.setAttribute('role', 'img');
+    box.setAttribute('aria-label', 'Picture not added yet: ' + img.getAttribute('alt'));
     box.innerHTML = '<strong>Picture to add: ' + esc(img.getAttribute('src').split('/').pop()) + '</strong>' +
       (img.dataset.todo ? '<span>' + rich(img.dataset.todo) + '</span>' : '');
     img.parentNode.replaceChild(box, img);

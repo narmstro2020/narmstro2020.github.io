@@ -155,7 +155,11 @@
         query.docs.forEach(function (doc) {
           if (doc.id === 'meta') out = doc.data();
           else if (doc.id.indexOf('a_') === 0) { var lesson = JSON.parse(doc.data().json); lessons[lesson.id] = lesson; }
-          else if (doc.id.indexOf('f_') === 0) files[doc.id.slice(2)] = JSON.parse(doc.data().json);
+          else if (doc.id.indexOf('f_') === 0) {
+            // DigiLib lessons published before December 2026 wrapped each file with its id.
+            var file = JSON.parse(doc.data().json);
+            files[doc.id.slice(2)] = file.fileId && file.file ? file.file : file;
+          }
         });
         if (!out) return null;
         out.lessons = lessons;
@@ -196,9 +200,13 @@
     // Turns a built course (what js/course.js defines) into the documents that get stored.
     // Students get the knowledge checks without their answers. The answers go in a separate
     // "key" document that only teachers and the grading job can read.
+    // "follow" names the files that are kept back until one of their lessons is assigned: the
+    // source files of code walkthroughs. A course with nothing but walkthroughs has no key.
     // The publish command (tools/publish.mjs) calls this too, so there is one copy of the logic.
     courseDocs: function (data) {
       var graded = [];
+      var follow = {};
+      var onlyWalks = Object.keys(data.lessons).length > 0;
       var docs = {};
       Object.keys(data.lessons).forEach(function (id) {
         var lesson = data.lessons[id];
@@ -212,6 +220,8 @@
           });
         }
         docs['a_' + id] = { json: JSON.stringify(published) };
+        if (lesson.type === 'walk') (follow['f_' + lesson.fileId] = follow['f_' + lesson.fileId] || []).push('a_' + id);
+        else onlyWalks = false;
         if (lesson.points) {
           graded.push({
             id: id, type: lesson.type, title: lesson.title, points: lesson.points, category: lesson.category,
@@ -231,7 +241,8 @@
         title: data.title || '', categories: data.categories || [], builtAt: data.builtAt || '',
         quests: data.quests, publishedAt: Date.now()
       };
-      return { docs: docs, key: { json: JSON.stringify({ activities: graded }), publishedAt: Date.now() } };
+      if (data.sources) docs.meta.sources = data.sources;
+      return { docs: docs, follow: follow, key: onlyWalks ? null : { json: JSON.stringify({ activities: graded }), publishedAt: Date.now() } };
     },
 
     // Which activities are assigned, as { activity id: true or false }. Teachers only.
@@ -247,10 +258,12 @@
       });
     },
 
-    // Assigns activities to the class, or takes them back. Teachers only.
-    setAssigned: function (ids, open) {
+    // Assigns activities to the class, or takes them back. Teachers only. fileOpen is
+    // { file id: true or false } for the files that follow those activities (see courseDocs).
+    setAssigned: function (ids, open, fileOpen) {
       var batch = firebase.firestore().batch();
       ids.forEach(function (id) { batch.update(course().doc('a_' + id), { open: open }); });
+      Object.keys(fileOpen || {}).forEach(function (fileId) { batch.update(course().doc('f_' + fileId), { open: fileOpen[fileId] }); });
       return batch.commit();
     },
 
@@ -265,13 +278,17 @@
           var wasOpen = {};
           query.docs.forEach(function (doc) { wasOpen[doc.id] = doc.data().open === true; });
           Object.keys(docs).forEach(function (docId) {
-            docs[docId].open = docId.indexOf('a_') === 0 ? wasOpen[docId] === true : true;
+            if (docId.indexOf('a_') === 0) docs[docId].open = wasOpen[docId] === true;
+          });
+          Object.keys(docs).forEach(function (docId) {
+            if (docId.indexOf('a_') === 0) return;
+            docs[docId].open = built.follow[docId] ? built.follow[docId].some(function (id) { return docs[id].open; }) : true;
           });
         }
         var batch = firebase.firestore().batch();
         Object.keys(docs).forEach(function (docId) { batch.set(course().doc(docId), docs[docId]); });
         query.docs.forEach(function (doc) { if (!docs[doc.id]) batch.delete(doc.ref); });
-        batch.set(col('keys').doc('course'), built.key);
+        if (built.key) batch.set(col('keys').doc('course'), built.key);
         return batch.commit();
       });
     },
