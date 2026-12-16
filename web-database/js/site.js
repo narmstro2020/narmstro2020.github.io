@@ -16,7 +16,7 @@
     audience: 'Website and Database Development',
     // Code with no language of its own, such as a hand-in's checks, is read as JavaScript.
     lang: 'js',
-    tool: 'your code editor'
+    tool: 'WebStorm'
   };
 
   var brand = document.querySelector('.topbar .brand');

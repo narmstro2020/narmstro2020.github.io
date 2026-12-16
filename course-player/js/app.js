@@ -195,7 +195,7 @@
   }
 
   // Which program a lab's code is run in.
-  var TOOLS = { cs: 'Visual Studio', py: 'PyCharm', gd: 'Godot', java: 'IntelliJ', js: 'your code editor' };
+  var TOOLS = { cs: 'Visual Studio', py: 'PyCharm', gd: 'Godot', java: 'IntelliJ', js: 'WebStorm' };
   function toolOf(lesson) {
     return TOOLS[lesson.lang] || TOOLS.cs;
   }
