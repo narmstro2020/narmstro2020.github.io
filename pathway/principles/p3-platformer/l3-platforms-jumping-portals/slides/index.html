@@ -279,10 +279,10 @@
 <!-- ==================== 4 -->
 <section class="slide">
 <div class="eyebrow">Head bumps</div>
-<pre><code>while platform_hit() != null:
+<pre><code>while rect.intersects(t.rect):
 	pos.y += 1
 	set_bottom_left(pos)</code></pre>
-<p class="callout warn">A <code>while</code> that must end. It does, because every pass moves him down and the platform stays put. Leave out <code>set_bottom_left</code> and it never ends.</p>
+<p class="callout warn"><code>t</code> is the platform he hit. A <code>while</code> that must end. It does, because every pass moves him down and the platform stays put. Leave out <code>set_bottom_left</code> and it never ends.</p>
 </section>
 
 <!-- ==================== 5 -->
