@@ -74,7 +74,7 @@ Two more kinds work in readings only (a knowledge check cannot use them):
 ## Step through code
 
 In a reading, a `trace` block lets the student run code one line at a time and watch the
-variables change. Write the language after the word `trace` (`py`, `gd`, `cs`), or leave it off
+variables change. Write the language after the word `trace` (`py`, `gd`, `cs`, `js`), or leave it off
 for pseudocode.
 
     ```trace py
@@ -181,6 +181,25 @@ if lives > 0:
 - One course can mix C#, Python and GDScript labs. Each lab is checked by its own language's
   checker, and a code sample in a reading is colored by the language on its ``` line (`cs`, `py`
   or `gd`).
+
+## JavaScript labs: `name.lab.js`
+
+Typed on the site like a Python lab, then run in a browser. Directive lines start with `//:`, as in
+a C# lab. Indentation and line breaks are not checked. Text must use the same kind of quotation mark
+as the step shows.
+
+A JavaScript lab needs a page to run in. Put it straight after a `//:check` line. The student gets
+the page with a Copy button:
+
+```
+//:check Make a file named `hello.html`, copy this page into it and save.
+//:page hello.html
+//:line <body>
+//:line   <script src="hello.js"></script>
+//:line </body>
+```
+
+Samples in a reading can be marked `js` or `html`, and a trace can be `trace js`.
 
 ## Pictures
 

@@ -11,7 +11,7 @@
   function checkerFor(lang) {
     var all = window.Checkers || {};
     if (lang === 'py' || lang === 'gd') return all.indent || DEFAULT_CHECKER;
-    if (lang === 'cs' || lang === 'java') return all[lang] || DEFAULT_CHECKER;
+    if (lang === 'cs' || lang === 'java' || lang === 'js' || lang === 'html') return all[lang] || DEFAULT_CHECKER;
     return DEFAULT_CHECKER;
   }
   // On the teacher's own computer the course comes from js/course.js. On the public site that file
@@ -195,7 +195,7 @@
   }
 
   // Which program a lab's code is run in.
-  var TOOLS = { cs: 'Visual Studio', py: 'PyCharm', gd: 'Godot', java: 'IntelliJ' };
+  var TOOLS = { cs: 'Visual Studio', py: 'PyCharm', gd: 'Godot', java: 'IntelliJ', js: 'your code editor' };
   function toolOf(lesson) {
     return TOOLS[lesson.lang] || TOOLS.cs;
   }
@@ -756,6 +756,12 @@
     }
   }
 
+  // A whole file the student copies, such as the page a JavaScript lab belongs to.
+  function copyFileHtml(copy) {
+    if (!copy) return '';
+    return '<p><strong>' + esc(copy.name) + '</strong></p><pre class="code sample">' + checkerFor(copy.lang).highlight(copy.code) + '</pre>';
+  }
+
   function walkIntroHtml(lesson) {
     var where = lesson.part === 1
       ? 'In ' + toolOf(lesson) + ', open the <strong>' + esc(lesson.repo) + '</strong> project and create or open <code>' + esc(lesson.path) + '</code>.'
@@ -815,8 +821,14 @@
     var tool = toolOf(lesson);
 
     if (step.kind === 'check') {
-      html += '<div class="actions"><button type="button" class="btn primary" id="next">Done, keep going</button></div>';
+      html += copyFileHtml(step.copy) + '<div class="actions"><button type="button" class="btn primary" id="next">Done, keep going</button>' +
+        (step.copy ? '<button type="button" class="btn" id="copy-page">Copy ' + esc(step.copy.name) + '</button>' : '') + '</div>';
       card.innerHTML = '<div class="kind kind-check">' + (lesson.typed && lesson.type !== 'walk' ? 'Do this in ' + tool : 'Checkpoint') + '</div>' + html;
+      if (step.copy) {
+        document.getElementById('copy-page').addEventListener('click', function () {
+          copyText(step.copy.code + '\n', 'Copied. Paste it into ' + step.copy.name + '.');
+        });
+      }
       bindNext(lesson, step);
       return;
     }
@@ -885,7 +897,7 @@
     button.focus();
   }
 
-  // A step typed on the site: labs in Python and GDScript, and every walkthrough. The student types the code in the box,
+  // A step typed on the site: labs in Python, GDScript and JavaScript, and every walkthrough. The student types the code in the box,
   // it is checked as they type, and Enter moves on once it matches.
   function renderTypedStep(lesson, p, step, code, html) {
     var card = document.getElementById('stepcard');
@@ -917,13 +929,14 @@
         '<button type="button" class="btn ghost" id="fill">Stuck? Fill it in</button>' +
       '</div>' +
       (indents ? '<p class="tip muted">Spaces inside a line do not matter. New lines and indentation do: press <kbd>Tab</kbd> to indent a line.</p>'
+        : lesson.lang === 'js' ? '<p class="tip muted">Spacing and line breaks do not matter here. Capital letters and punctuation do.</p>'
         : memory ? '' : '<p class="tip muted">Spacing and line breaks do not matter here. ' + toolOf(lesson) + ' can tidy them (Reformat Code).</p>');
     card.innerHTML = '<div class="kind kind-type">' + (own === 'recall' ? 'Write this yourself' : own === 'apply' ? 'Use what you know' : step.faded ? 'Write this' : 'Type this') +
       (memory && !own ? ' · Memory mode' : '') + '</div>' + html;
 
     var expected = C.tokenize(code);
     var expectedLines = code.split('\n').length;
-    var unit = lesson.lang === 'gd' ? '\t' : '    ';
+    var unit = lesson.lang === 'gd' ? '\t' : lesson.lang === 'js' ? '  ' : '    ';
     var input = document.getElementById('input');
     var mirror = document.getElementById('mirror');
     var feedback = document.getElementById('feedback');
@@ -1273,7 +1286,7 @@
       '<label for="task-file">Copy all of <code>' + esc(fileName) + '</code> from ' + toolOf(lesson) + ' and paste it here.</label>' +
       '<textarea id="task-file" class="pastebox" rows="8" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>';
     step.expects.forEach(function (expect, index) {
-      html += '<label for="task-out-' + index + '">' + rich(expect.label) + ' Copy what the console window shows and paste it here.</label>' +
+      html += '<label for="task-out-' + index + '">' + rich(expect.label) + (lesson.lang === 'js' ? ' Copy what the browser\'s Console shows and paste it here.' : ' Copy what the console window shows and paste it here.') + '</label>' +
         '<textarea id="task-out-' + index + '" class="pastebox short" rows="4" spellcheck="false" autocomplete="off"></textarea>';
     });
     html += '<div class="feedback" id="feedback" role="status"></div>' +
@@ -2494,7 +2507,7 @@
       }
       var body = '<p class="explain">' + rich(step.explain) + '</p>' + pictureHtml(step.img);
       if (step.kind === 'check') {
-        html += open('check', lesson.typed ? 'Do this in ' + tool : 'Checkpoint') + body;
+        html += open('check', lesson.typed ? 'Do this in ' + tool : 'Checkpoint') + body + copyFileHtml(step.copy);
       } else if (step.kind === 'task') {
         html += open('task', 'Your turn') + body +
           '<p>No code is given for this one. The student plans the change, writes it in ' + tool + ', then pastes the file and what it printed.</p>';

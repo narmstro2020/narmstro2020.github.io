@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 175" width="500" height="175" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="500" height="175" fill="#ffffff"/>
+<rect x="20" y="30" width="150" height="60" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+<ellipse cx="45" cy="60" rx="11" ry="15" fill="#fde68a" stroke="#1f2937" stroke-width="1.5"/>
+<ellipse cx="78" cy="60" rx="11" ry="15" fill="#fde68a" stroke="#1f2937" stroke-width="1.5"/>
+<ellipse cx="111" cy="60" rx="11" ry="15" fill="#fde68a" stroke="#1f2937" stroke-width="1.5"/>
+<ellipse cx="144" cy="60" rx="11" ry="15" fill="#fde68a" stroke="#1f2937" stroke-width="1.5"/>
+<rect x="190" y="30" width="150" height="60" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+<ellipse cx="215" cy="60" rx="11" ry="15" fill="#fde68a" stroke="#1f2937" stroke-width="1.5"/>
+<ellipse cx="248" cy="60" rx="11" ry="15" fill="#fde68a" stroke="#1f2937" stroke-width="1.5"/>
+<ellipse cx="281" cy="60" rx="11" ry="15" fill="#fde68a" stroke="#1f2937" stroke-width="1.5"/>
+<ellipse cx="314" cy="60" rx="11" ry="15" fill="#fde68a" stroke="#1f2937" stroke-width="1.5"/>
+<ellipse cx="395" cy="60" rx="11" ry="15" fill="#fde68a" stroke="#1f2937" stroke-width="1.5"/>
+<text x="180" y="115" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve">2 full boxes of 4</text>
+<text x="395" y="115" text-anchor="middle" font-size="15" font-weight="700" fill="#b91c1c" xml:space="preserve">1 left over</text>
+<text x="250" y="155" text-anchor="middle" font-size="20" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">9 % 4 is 1</text>
+</svg>

@@ -14,6 +14,8 @@
     course: 'web-database-' + term,
     storageKey: 'web-database-' + term + '-v1',
     audience: 'Website and Database Development',
+    // Code with no language of its own, such as a hand-in's checks, is read as JavaScript.
+    lang: 'js',
     tool: 'your code editor'
   };
 

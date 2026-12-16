@@ -1,10 +1,11 @@
-// C# and Java line checker. Compares what a student typed against the expected code by
+// C#, Java and JavaScript line checker. Compares what a student typed against the expected code by
 // tokens, so spacing, line breaks and comments never count as mistakes.
-// Loaded in the browser as window.Checkers.cs and window.Checkers.java, and by Node for the tests.
+// Loaded in the browser as window.Checkers.cs, .java and .js, and by Node for the tests.
+// window.Checkers.html only colors HTML samples. It checks nothing.
 (function (root) {
   'use strict';
 
-  // What differs between the two languages. Everything below works from one of these.
+  // What differs between the languages. Everything below works from one of these.
   var CSHARP = {
     name: 'C#',
     operators: [
@@ -34,6 +35,21 @@
       'instanceof int interface long native new package private protected public record return ' +
       'short static strictfp super switch synchronized this throw throws transient try var void ' +
       'volatile while true false null').split(' '))
+  };
+
+  var JAVASCRIPT = {
+    name: 'JavaScript',
+    operators: [
+      '>>>=', '===', '!==', '**=', '...', '&&=', '||=', '??=', '<<=', '>>=', '>>>',
+      '=>', '??', '?.', '++', '--', '&&', '||', '==', '!=', '<=', '>=', '**',
+      '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^='
+    ],
+    stringPrefixes: false,
+    annotations: false,
+    templates: true,         // `Hello ${name}`, which may span lines
+    keywords: new Set(('async await break case catch class const continue debugger default delete do else ' +
+      'export extends false finally for function if import in instanceof let new null of return static super ' +
+      'switch this throw true try typeof undefined var void while yield').split(' '))
   };
 
   function checkerFor(LANG) {
@@ -89,6 +105,24 @@
           tokens.push({ t: src.slice(start, i), s: start, e: i, k: c === '"' ? 'str' : 'chr', open: !closed });
           continue;
         }
+        if (LANG.templates && c === '`') {
+          // A template string is one token, up to its closing backtick. Code inside ${ } may hold
+          // strings and braces of its own.
+          var depth = 0;
+          var done = false;
+          i++;
+          while (i < n) {
+            if (src[i] === '\\') { i += 2; continue; }
+            if (depth === 0 && src[i] === '`') { i++; done = true; break; }
+            if (depth === 0 && src[i] === '$' && src[i + 1] === '{') { depth = 1; i += 2; continue; }
+            if (depth > 0 && src[i] === '{') depth++;
+            if (depth > 0 && src[i] === '}') depth--;
+            i++;
+          }
+          if (i > n) i = n;
+          tokens.push({ t: src.slice(start, i), s: start, e: i, k: 'str', open: !done });
+          continue;
+        }
         if (/[A-Za-z_$]/.test(c)) {
           while (i < n && /[A-Za-z0-9_$]/.test(src[i])) i++;
           tokens.push({ t: src.slice(start, i), s: start, e: i, k: 'id' });
@@ -132,6 +166,9 @@
       var want = exp[i];
       var got = typed[i];
       var q = '`' + got.t + '`';
+      if (LANG.templates && want.k === 'str' && (got.k === 'chr' || got.k === 'str') && want.t[0] !== got.t[0]) {
+        return { kind: 'quotes', message: want.t[0] === '`' ? 'Use backticks here, the key to the left of the 1.' : 'Use double quotation marks here, to match the step.' };
+      }
       if (want.t.toLowerCase() === got.t.toLowerCase()) {
         return { kind: 'case', message: LANG.name + ' is case-sensitive. Check the capital letters in ' + q + '.' };
       }
@@ -147,6 +184,7 @@
         return { kind: 'string', message: 'The text inside the quotes has to match exactly, capitals and spaces included.' };
       }
       if (want.k === 'num' && got.k === 'num') {
+        if (LANG.templates) return { kind: 'number', message: 'Check the number ' + q + '.' };
         return { kind: 'number', message: 'Check the number ' + q + '. In ' + LANG.name + ' `0` is an int and `0.0` is a double, so they are not the same.' };
       }
       if (want.k === 'id' && got.k === 'id' && editDistance(want.t, got.t) <= 2) {
@@ -293,13 +331,34 @@
 
   var cs = checkerFor(CSHARP);
   var java = checkerFor(JAVA);
+  var js = checkerFor(JAVASCRIPT);
+
+  // HTML samples are only ever shown, so this colors them and nothing else.
+  var html = Object.assign({}, cs, {
+    highlight: function (src) {
+      return src.split(/(<!--[\s\S]*?-->|<\/?[A-Za-z!][^>]*>)/).map(function (piece) {
+        if (/^<!--/.test(piece)) {
+          return piece.split('\n').map(function (line) { return '<span class="tk-com">' + cs.escapeHtml(line) + '</span>'; }).join('\n');
+        }
+        if (!/^<\/?[A-Za-z!]/.test(piece)) return cs.escapeHtml(piece);
+        return piece.split(/("[^"]*")/).map(function (bit, index) {
+          if (index % 2) return '<span class="tk-str">' + cs.escapeHtml(bit) + '</span>';
+          return bit.split(/(<\/?!?[A-Za-z][A-Za-z0-9]*)/).map(function (part, k) {
+            return k % 2 ? '<span class="tk-kw">' + cs.escapeHtml(part) + '</span>' : cs.escapeHtml(part);
+          }).join('');
+        }).join('');
+      }).join('');
+    }
+  });
   // A page can load this checker and checker-indent.js together. Each lab then uses the one for its
   // language (window.Checkers), and the first one loaded is the course's default (window.Checker).
-  if (typeof module !== 'undefined' && module.exports) module.exports = Object.assign({ java: java }, cs);
+  if (typeof module !== 'undefined' && module.exports) module.exports = Object.assign({ java: java, js: js, html: html }, cs);
   else {
     root.Checkers = root.Checkers || {};
     root.Checkers.cs = cs;
     root.Checkers.java = java;
+    root.Checkers.js = js;
+    root.Checkers.html = html;
     if (!root.Checker) root.Checker = cs;
   }
 })(typeof window !== 'undefined' ? window : globalThis);

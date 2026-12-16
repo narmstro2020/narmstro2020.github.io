@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 280" width="580" height="280" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="580" height="280" fill="#ffffff"/>
+<rect x="40" y="15" width="300" height="250" rx="8" fill="#f8fafc" stroke="#9ca3af" stroke-width="1.5"/>
+<rect x="41" y="16" width="298" height="28" rx="7" fill="#e5e7eb"/>
+<circle cx="56" cy="30" r="4" fill="#9ca3af"/>
+<circle cx="70" cy="30" r="4" fill="#9ca3af"/>
+<circle cx="84" cy="30" r="4" fill="#9ca3af"/>
+<text x="190.0" y="35" text-anchor="middle" font-size="13" font-weight="400" fill="#6b7280" xml:space="preserve">hello.html</text>
+<rect x="60" y="58" width="260" height="38" rx="6" fill="#f3f4f6" stroke="#1f2937" stroke-width="1.5"/>
+<text x="190" y="82" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve">head</text>
+<rect x="60" y="107" width="260" height="38" rx="6" fill="#fef3c7" stroke="#1f2937" stroke-width="1.5"/>
+<text x="190" y="131" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve">heading</text>
+<rect x="60" y="156" width="260" height="38" rx="6" fill="#fef3c7" stroke="#1f2937" stroke-width="1.5"/>
+<text x="190" y="180" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937" xml:space="preserve">paragraph</text>
+<rect x="60" y="205" width="260" height="38" rx="6" fill="#dcfce7" stroke="#1f2937" stroke-width="1.5"/>
+<text x="190" y="229" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2937" xml:space="preserve">script</text>
+<line x1="375" y1="60" x2="375" y2="240" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="395" y="90" text-anchor="start" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">The browser reads</text>
+<text x="395" y="110" text-anchor="start" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">from top to bottom.</text>
+<text x="395" y="200" text-anchor="start" font-size="14" font-weight="700" fill="#15803d" xml:space="preserve">By now the heading and</text>
+<text x="395" y="220" text-anchor="start" font-size="14" font-weight="700" fill="#15803d" xml:space="preserve">the paragraph exist.</text>
+</svg>

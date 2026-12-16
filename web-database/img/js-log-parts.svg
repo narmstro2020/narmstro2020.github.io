@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 180" width="500" height="180" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="500" height="180" fill="#ffffff"/>
+<text x="40" y="80" text-anchor="start" font-size="30" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">console</text>
+<line x1="40" y1="92" x2="166.42" y2="92" stroke="#2563eb" stroke-width="4"/>
+<text x="103.21" y="122" text-anchor="middle" font-size="14" font-weight="700" fill="#2563eb" xml:space="preserve">the message area</text>
+<text x="166.42" y="80" text-anchor="start" font-size="30" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">.</text>
+<text x="184.48" y="80" text-anchor="start" font-size="30" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">log</text>
+<line x1="184.48" y1="92" x2="238.65999999999997" y2="92" stroke="#b45309" stroke-width="4"/>
+<line x1="211.57" y1="96" x2="211.57" y2="142" stroke="#b45309" stroke-width="1.5"/>
+<text x="211.57" y="158" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309" xml:space="preserve">the job</text>
+<text x="238.65999999999997" y="80" text-anchor="start" font-size="30" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">(</text>
+<text x="256.71999999999997" y="80" text-anchor="start" font-size="30" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">&quot;Hello&quot;</text>
+<line x1="256.71999999999997" y1="92" x2="383.14" y2="92" stroke="#15803d" stroke-width="4"/>
+<text x="319.92999999999995" y="122" text-anchor="middle" font-size="14" font-weight="700" fill="#15803d" xml:space="preserve">the text</text>
+<text x="383.14" y="80" text-anchor="start" font-size="30" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">)</text>
+<text x="401.2" y="80" text-anchor="start" font-size="30" font-weight="700" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">;</text>
+<line x1="401.2" y1="92" x2="419.26" y2="92" stroke="#b91c1c" stroke-width="4"/>
+<line x1="410.22999999999996" y1="96" x2="410.22999999999996" y2="142" stroke="#b91c1c" stroke-width="1.5"/>
+<text x="410.22999999999996" y="158" text-anchor="middle" font-size="14" font-weight="700" fill="#b91c1c" xml:space="preserve">end</text>
+</svg>

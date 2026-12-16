@@ -13,6 +13,7 @@
 //   *.lab.cs    a C# file typed in Visual Studio one step at a time, then pasted in to be checked
 //   *.lab.py    a Python file typed on the site one step at a time, then run in PyCharm
 //   *.lab.gd    a GDScript file typed on the site one step at a time, then run in Godot
+//   *.lab.js    a JavaScript file typed on the site one step at a time, then run in a browser
 //   *.quiz.md   a graded knowledge check
 //   *.build.md  a program or design the student makes on their own and hands in for scoring
 // course.json lists the modules and the order of the activities in each.
@@ -26,6 +27,7 @@ const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const tokenizers = {
   cs: require(path.join(root, 'js/checker.js')).tokenize,
+  js: require(path.join(root, 'js/checker.js')).js.tokenize,
   indent: require(path.join(root, 'js/checker-indent.js')).tokenize
 };
 
@@ -85,7 +87,7 @@ function findFiles(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) found.push(...findFiles(full));
-    else if (/\.(lab\.(cs|py|gd)|read\.md|quiz\.md|build\.md)$/.test(entry.name)) found.push(full);
+    else if (/\.(lab\.(cs|py|gd|js)|read\.md|quiz\.md|build\.md)$/.test(entry.name)) found.push(full);
   }
   return found.sort();
 }
@@ -94,19 +96,20 @@ function readLines(file) {
   return fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').replace(/\n$/, '').split('\n');
 }
 
-// ---------- Labs: annotated C#, Python or GDScript ----------
+// ---------- Labs: annotated C#, Python, GDScript or JavaScript ----------
 
 function parseLab(file) {
   const rel = relTo(file);
   const fail = (lineNo, message) => errors.push(`${rel}:${lineNo}: ${message}`);
   const lines = readLines(file);
-  // C# labs mark their directive lines with //: and are typed in Visual Studio. Python and GDScript
-  // labs use #: and are typed on the site.
-  const lang = file.endsWith('.py') ? 'py' : file.endsWith('.gd') ? 'gd' : 'cs';
+  // C# and JavaScript labs mark their directive lines with //: and Python and GDScript labs with #:.
+  // C# is typed in Visual Studio. The others are typed on the site.
+  const lang = file.endsWith('.py') ? 'py' : file.endsWith('.gd') ? 'gd' : file.endsWith('.js') ? 'js' : 'cs';
   const typed = lang !== 'cs';
-  const D = typed ? '#:' : '//:';
-  const tokenize = typed ? tokenizers.indent : tokenizers.cs;
-  const directiveLine = typed ? /^\s*#:(\w*)\s?(.*)$/ : /^\s*\/\/:(\w*)\s?(.*)$/;
+  const indented = lang === 'py' || lang === 'gd';
+  const D = indented ? '#:' : '//:';
+  const tokenize = indented ? tokenizers.indent : tokenizers[lang];
+  const directiveLine = indented ? /^\s*#:(\w*)\s?(.*)$/ : /^\s*\/\/:(\w*)\s?(.*)$/;
 
   let meta = null;
   const source = [];
@@ -174,6 +177,23 @@ function parseLab(file) {
         else fail(lineNo, `Put ${D}img under the step's explanation, or straight after a ${D}check line.`);
         return;
       }
+      if (name === 'page') {
+        // A whole file to copy, such as the HTML page for a JavaScript lab: its name here, then one
+        // "line" directive for each line of it.
+        const last = part.steps[part.steps.length - 1];
+        const file = text.trim();
+        const kind = (file.match(/\.(html|css|js)$/) || [])[1];
+        if (pending || !last || last.kind !== 'check') return fail(lineNo, `Put ${D}page straight after a ${D}check line.`);
+        if (!kind) return fail(lineNo, `${D}page needs a file name ending in .html, .css or .js.`);
+        last.copy = { name: file, lang: kind === 'css' ? '' : kind, code: null };
+        return;
+      }
+      if (name === 'line') {
+        const last = part.steps[part.steps.length - 1];
+        if (!last || !last.copy) return fail(lineNo, `Put ${D}line under a ${D}page line.`);
+        last.copy.code = last.copy.code === null ? text : last.copy.code + '\n' + text;
+        return;
+      }
       if (!pending) pending = { explain: [], hint: [], given: false, faded: false, lineNo };
       if (name === '') pending.explain.push(text.trim());
       else if (name === 'hint') pending.hint.push(text.trim());
@@ -215,6 +235,7 @@ function parseLab(file) {
   for (const p of parts) {
     for (const s of p.steps) {
       if (s.kind === 'check' || s.kind === 'task') {
+        if (s.copy && !s.copy.code) fail(1, `The file ${s.copy.name} has no ${D}line lines under it.`);
         if (s.kind === 'task' && !s.needs.length && !s.expects.length) fail(1, `The task "${s.explain.slice(0, 40)}" needs at least one ${D}need or ${D}expect line.`);
         continue;
       }
@@ -226,7 +247,7 @@ function parseLab(file) {
       }
       if (!s.hint) delete s.hint;
       // A typed step is checked from its first line, so no later line can sit further left than that.
-      if (typed && s.kind === 'type') {
+      if (indented && s.kind === 'type') {
         const widths = codeLines.filter((l) => l.trim() !== '' && !l.trim().startsWith('#')).map((l) => l.match(/^\s*/)[0].replace(/\t/g, '    ').length);
         if (widths.some((w) => w < widths[0])) {
           fail(1, `The step starting "${codeLines.find((l) => l.trim()).trim().slice(0, 50)}" ends further left than it starts. Split it where the indentation moves back out.`);
@@ -345,13 +366,13 @@ function parseBody(body, offset, rel) {
         });
         if (steps.length < 2) fail(first, 'A trace block needs at least two lines.');
         const trace = { t: 'trace', steps };
-        if (/^(cs|java|py|gd)$/.test(fence[2] || '')) trace.lang = fence[2];
+        if (/^(cs|java|py|gd|js)$/.test(fence[2] || '')) trace.lang = fence[2];
         target().push(trace);
         continue;
       }
       const sample = { t: 'code', code: code.join('\n'), plain: fence[1] === 'text' || fence[1] === 'output' };
       // The language picks the highlighter. Without one the course's own language is used.
-      if (/^(cs|java|py|gd)$/.test(fence[1])) sample.lang = fence[1];
+      if (/^(cs|java|py|gd|js|html)$/.test(fence[1])) sample.lang = fence[1];
       target().push(sample);
       continue;
     }
@@ -519,7 +540,7 @@ const lessons = {};
 const groups = {};   // the id used in course.json -> the activity ids it expands to
 
 for (const file of findFiles(contentDir)) {
-  const made = /\.lab\.(cs|py|gd)$/.test(file) ? parseLab(file) : file.endsWith('.read.md') ? parseReading(file)
+  const made = /\.lab\.(cs|py|gd|js)$/.test(file) ? parseLab(file) : file.endsWith('.read.md') ? parseReading(file)
     : file.endsWith('.build.md') ? parseBuild(file) : parseQuiz(file);
   if (made.length === 0) continue;
   const groupId = made[0].fileId || made[0].id;

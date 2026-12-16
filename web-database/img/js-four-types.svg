@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 955 190" width="955" height="190" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="955" height="190" fill="#ffffff"/>
+<rect x="15" y="15" width="220" height="160" rx="8" fill="#fef3c7" stroke="#1f2937" stroke-width="2"/>
+<text x="125.0" y="45" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937" xml:space="preserve">string</text>
+<text x="125.0" y="74" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">text</text>
+<text x="125.0" y="96" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve"></text>
+<text x="125.0" y="118" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">&quot;hello&quot;</text>
+<text x="125.0" y="140" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">&quot;46229&quot;</text>
+<rect x="250" y="15" width="220" height="160" rx="8" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/>
+<text x="360.0" y="45" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937" xml:space="preserve">number</text>
+<text x="360.0" y="74" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">any number</text>
+<text x="360.0" y="96" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve"></text>
+<text x="360.0" y="118" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">42</text>
+<text x="360.0" y="140" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">3.75</text>
+<rect x="485" y="15" width="220" height="160" rx="8" fill="#dcfce7" stroke="#1f2937" stroke-width="2"/>
+<text x="595.0" y="45" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937" xml:space="preserve">boolean</text>
+<text x="595.0" y="74" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">yes or no</text>
+<text x="595.0" y="96" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve"></text>
+<text x="595.0" y="118" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">true</text>
+<text x="595.0" y="140" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">false</text>
+<rect x="720" y="15" width="220" height="160" rx="8" fill="#f3f4f6" stroke="#1f2937" stroke-width="2"/>
+<text x="830.0" y="45" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937" xml:space="preserve">undefined</text>
+<text x="830.0" y="74" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">nothing stored yet</text>
+<text x="830.0" y="96" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve"></text>
+<text x="830.0" y="118" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">let nickname;</text>
+</svg>

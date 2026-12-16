@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 278" width="620" height="278" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="620" height="278" fill="#ffffff"/>
+<rect x="15" y="15" width="590" height="248" rx="6" fill="#fff" stroke="#9ca3af" stroke-width="1.5"/>
+<rect x="16" y="16" width="588" height="32" rx="5" fill="#f3f4f6"/>
+<text x="35" y="37" text-anchor="start" font-size="13" font-weight="400" fill="#6b7280" xml:space="preserve">Inspector</text>
+<text x="115" y="37" text-anchor="start" font-size="13" font-weight="700" fill="#2563eb" xml:space="preserve">Console</text>
+<rect x="107" y="45" width="70" height="3" fill="#2563eb"/>
+<text x="195" y="37" text-anchor="start" font-size="13" font-weight="400" fill="#6b7280" xml:space="preserve">Debugger</text>
+<text x="33" y="75" text-anchor="start" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">Hello, world!</text>
+<text x="591" y="75" text-anchor="end" font-size="13" font-weight="400" fill="#2563eb" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">hello.js:1:9</text>
+<text x="33" y="101" text-anchor="start" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">My page is running JavaScript.</text>
+<text x="591" y="101" text-anchor="end" font-size="13" font-weight="400" fill="#2563eb" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">hello.js:2:9</text>
+<text x="33" y="127" text-anchor="start" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">I have 3 goals this semester:</text>
+<text x="591" y="127" text-anchor="end" font-size="13" font-weight="400" fill="#2563eb" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">hello.js:3:9</text>
+<text x="33" y="153" text-anchor="start" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">1. Fix a script that won&#x27;t run</text>
+<text x="591" y="153" text-anchor="end" font-size="13" font-weight="400" fill="#2563eb" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">hello.js:4:9</text>
+<text x="33" y="179" text-anchor="start" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">2. Build a page that remembers things</text>
+<text x="591" y="179" text-anchor="end" font-size="13" font-weight="400" fill="#2563eb" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">hello.js:5:9</text>
+<text x="33" y="205" text-anchor="start" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">3. Keep my collection in a database</text>
+<text x="591" y="205" text-anchor="end" font-size="13" font-weight="400" fill="#2563eb" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">hello.js:6:9</text>
+<text x="33" y="231" text-anchor="start" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">The box is closed.</text>
+<text x="591" y="231" text-anchor="end" font-size="13" font-weight="400" fill="#2563eb" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">hello.js:8:9</text>
+</svg>

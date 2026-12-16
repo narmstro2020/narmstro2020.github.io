@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 190" width="600" height="190" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="600" height="190" fill="#ffffff"/>
+<rect x="50" y="30" width="500" height="92" rx="6" fill="#fff" stroke="#9ca3af" stroke-width="1.5"/>
+<rect x="51" y="31" width="498" height="32" rx="5" fill="#f3f4f6"/>
+<text x="70" y="52" text-anchor="start" font-size="13" font-weight="400" fill="#6b7280" xml:space="preserve">Inspector</text>
+<text x="150" y="52" text-anchor="start" font-size="13" font-weight="700" fill="#2563eb" xml:space="preserve">Console</text>
+<rect x="142" y="60" width="70" height="3" fill="#2563eb"/>
+<text x="230" y="52" text-anchor="start" font-size="13" font-weight="400" fill="#6b7280" xml:space="preserve">Debugger</text>
+<text x="68" y="90" text-anchor="start" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">Good morning!</text>
+<text x="536" y="90" text-anchor="end" font-size="13" font-weight="400" fill="#2563eb" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">hello.js:1:9</text>
+<circle cx="177" cy="18" r="13" fill="#2563eb"/><text x="177" y="23" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" xml:space="preserve">1</text>
+<line x1="60" y1="150" x2="90" y2="98" stroke="#2563eb" stroke-width="2"/>
+<circle cx="60" cy="158" r="13" fill="#2563eb"/><text x="60" y="163" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" xml:space="preserve">2</text>
+<text x="82" y="163" text-anchor="start" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">the message</text>
+<line x1="480" y1="150" x2="480" y2="98" stroke="#2563eb" stroke-width="2"/>
+<circle cx="420" cy="158" r="13" fill="#2563eb"/><text x="420" y="163" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" xml:space="preserve">3</text>
+<text x="442" y="163" text-anchor="start" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">file : line : column</text>
+</svg>

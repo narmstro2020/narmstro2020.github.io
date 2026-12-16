@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 200" width="620" height="200" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="620" height="200" fill="#ffffff"/>
+<rect x="15" y="50" width="590" height="92" rx="6" fill="#fff" stroke="#9ca3af" stroke-width="1.5"/>
+<rect x="16" y="51" width="588" height="32" rx="5" fill="#f3f4f6"/>
+<text x="35" y="72" text-anchor="start" font-size="13" font-weight="400" fill="#6b7280" xml:space="preserve">Inspector</text>
+<text x="115" y="72" text-anchor="start" font-size="13" font-weight="700" fill="#2563eb" xml:space="preserve">Console</text>
+<rect x="107" y="80" width="70" height="3" fill="#2563eb"/>
+<text x="195" y="72" text-anchor="start" font-size="13" font-weight="400" fill="#6b7280" xml:space="preserve">Debugger</text>
+<rect x="17" y="92" width="586" height="25" fill="#fee2e2"/>
+<text x="33" y="110" text-anchor="start" font-size="14" font-weight="400" fill="#b91c1c" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">Uncaught ReferenceError: totl is not defined</text>
+<text x="591" y="110" text-anchor="end" font-size="13" font-weight="400" fill="#2563eb" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">cart.js:2:13</text>
+<line x1="150" y1="165" x2="150" y2="120" stroke="#2563eb" stroke-width="2"/>
+<circle cx="60" cy="172" r="13" fill="#2563eb"/><text x="60" y="177" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" xml:space="preserve">1</text>
+<text x="80" y="177" text-anchor="start" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">the kind of error</text>
+<line x1="310" y1="165" x2="310" y2="120" stroke="#2563eb" stroke-width="2"/>
+<circle cx="250" cy="172" r="13" fill="#2563eb"/><text x="250" y="177" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" xml:space="preserve">2</text>
+<text x="270" y="177" text-anchor="start" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">what went wrong</text>
+<line x1="540" y1="165" x2="540" y2="120" stroke="#2563eb" stroke-width="2"/>
+<circle cx="440" cy="172" r="13" fill="#2563eb"/><text x="440" y="177" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" xml:space="preserve">3</text>
+<text x="460" y="177" text-anchor="start" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">file : line : column</text>
+</svg>

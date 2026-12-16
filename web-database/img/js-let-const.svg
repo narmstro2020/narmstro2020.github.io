@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 220" width="620" height="220" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect width="620" height="220" fill="#ffffff"/>
+<rect x="40" y="60" width="200" height="110" rx="8" fill="#dbeafe" stroke="#1f2937" stroke-width="2"/>
+<text x="140" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="#2563eb" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">let age</text>
+<text x="140" y="125" text-anchor="middle" font-size="32" font-weight="700" fill="#1f2937" xml:space="preserve">17</text>
+<line x1="60" y1="20" x2="100" y2="56" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="50" y="18" text-anchor="start" font-size="14" font-weight="400" fill="#15803d" xml:space="preserve">17 goes in</text>
+<line x1="185" y1="58" x2="235" y2="28" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+<text x="240" y="28" text-anchor="start" font-size="14" font-weight="400" fill="#b91c1c" xml:space="preserve">16 goes out</text>
+<rect x="380" y="60" width="200" height="110" rx="8" fill="#f3f4f6" stroke="#1f2937" stroke-width="4"/>
+<text x="480" y="200" text-anchor="middle" font-size="17" font-weight="700" fill="#b45309" xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace">const birthYear</text>
+<text x="480" y="125" text-anchor="middle" font-size="32" font-weight="700" fill="#1f2937" xml:space="preserve">2010</text>
+<rect x="465" y="48" width="30" height="24" rx="4" fill="#fbbf24" stroke="#1f2937" stroke-width="2"/>
+<path d="M472 48 v-9 a8 8 0 0 1 16 0 v9" fill="none" stroke="#1f2937" stroke-width="3"/>
+<text x="480" y="24" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937" xml:space="preserve">locked</text>
+</svg>
