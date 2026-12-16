@@ -33,12 +33,10 @@ await page.waitForSelector('a.card');
 const total = docs.filter(d => d.name.includes('/a_')).length;
 ok(await page.locator('a.card').count() === total, total + ' activities are on the map');
 
-const tasks = {
-  'm1-hello-lab': ['console.log("I have", 3, "goals this semester:");\nconsole.log("a");', 'I have 3 goals this semester: hello.js:3:9'],
-  'm1-profile-lab': ['const playerName = "Z";\nlet level = 2;\ndocument.getElementById("player-name").textContent = playerName;', 'Name: Z profile.js:6:9'],
-  'm1-price-lab': ['const taxRate = 0.07;\nlet tax = subtotal * taxRate;\nconsole.log(total.toFixed(2));', 'Total for 2: 9.00 price.js:8:9']
-};
-for (const [id, work] of Object.entries(tasks)) {
+// What to type and hand in comes from the private course, so no answers are kept in this file.
+const labs = Object.keys(data).filter(id => id.startsWith('a_') && data[id].type === 'lab').map(id => id.slice(2));
+ok(labs.length >= 3, labs.length + ' labs to play');
+for (const id of labs) {
   const lesson = data['a_' + id];
   const file = data['f_' + lesson.fileId];
   const lines = file.lines || file.file.lines;
@@ -56,8 +54,8 @@ for (const [id, work] of Object.entries(tasks)) {
       const code = lines.slice(step.from, step.to).join('\n').trim();
       const covered = await page.locator('#targetwrap.hidden').count() === 1;
       if (covered !== !!step.faded) ok(false, id + ' step ' + (i + 1) + ': the code is ' + (covered ? 'covered' : 'showing'));
-      if (id === 'm1-hello-lab' && i === 1) {
-        await page.fill('#input', "console.log('Hello, world!');");
+      if (id === 'm1-hello-lab' && i === 1) {   // the first typed step
+        await page.fill('#input', code.replace(/"/g, "'"));
         ok(/double quotation marks/.test(await page.innerText('#feedback')), 'single quotation marks get a clear message');
         await page.fill('#input', '');
       }
@@ -67,11 +65,11 @@ for (const [id, work] of Object.entries(tasks)) {
       if (!/That matches/.test(said)) { ok(false, id + ' step ' + (i + 1) + ' did not match: ' + said); break; }
       await page.keyboard.press('Enter');
     } else if (step.kind === 'task') {
-      await page.fill('#task-file', work[0]);
+      await page.fill('#task-file', step.needs.map(need => need.code).join('\n'));
       await page.fill('#task-out-0', 'nothing');
       await page.click('#check-task');
       ok(/Not there yet/.test(await page.innerText('#feedback')), id + ': the task refuses the wrong output');
-      await page.fill('#task-out-0', work[1]);
+      await page.fill('#task-out-0', step.expects[0].text);
       await page.click('#check-task');
     } else await page.click('#next');
   }
