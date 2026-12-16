@@ -11,6 +11,7 @@
       "robotics/**",
       "**/tools/**",
       "**/*.md",
+      "**/*.log",
       "**/firestore.rules",
       "**/js/course.js",
       "**/js/lessons.js",
